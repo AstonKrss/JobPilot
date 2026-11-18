@@ -342,7 +342,7 @@ async def handle_message(
             except Exception:  # noqa: BLE001 - 进度推送失败不影响主流程
                 pass
 
-    user_text = (user_text or "").strip()
+    user_text = (user_text or "").replace("\x00", "").strip()
     if not user_text:
         return {"error": "消息为空"}
 
@@ -394,6 +394,9 @@ async def handle_message(
             "会话上下文：\n" + _compact(plan_ctx) + f"\n\n用户消息：{user_text}",
             what="意图规划",
             max_tokens=800,
+            # 会话级稳定标识：服务端按 session 路由 prompt cache——
+            # 不传则每次随机 uuid，跨轮缓存从未命中（实测对话回复阶段仅 ~16%）
+            session_id=f"conv-{conversation_id}",
         )
         plan_data = parse_json_object(plan.text, what="意图规划")
     except Exception as exc:  # noqa: BLE001
@@ -684,6 +687,7 @@ async def handle_message(
                 profile_block=_profile_block(prof),
                 recall_block=slots.get("recall_block") or "",
                 cities_by_id={int(j.get("job_id") or 0): j.get("city") for j in candidate_jobs},
+                session_id=f"conv-{conversation_id}",
             )
             by_id = {int(j.get("job_id") or 0): j for j in candidate_jobs}
             jobs_payload = [
@@ -817,6 +821,7 @@ async def _compose_with_status(
     recall_block: str = "",
     direction_hits: int | None = None,
     cities_by_id: dict[int, str | None] | None = None,
+    session_id: str | None = None,
 ) -> tuple[str, bool]:
     """把检索结果写成回复，返回 (reply, 是否降级到模板)。"""
     lines: list[str] = []
@@ -866,6 +871,7 @@ async def _compose_with_status(
             f"也不要假装它们能投）：\n{near or '（无）'}",
             what="对话回复",
             max_tokens=900,
+            session_id=session_id,
         )
         text = parse_json_object(result.text, what="对话回复")
         if isinstance(text, dict):
@@ -941,7 +947,16 @@ def _is_search_command(text: str) -> bool:
     """这句话是不是「让我去搜一下」，而不是在交代长期偏好。"""
     if any(m in text for m in COMMIT_MARKERS):
         return False
-    return any(m in text for m in IMPERATIVE_MARKERS)
+    if any(m in text for m in IMPERATIVE_MARKERS):
+        return True
+    # 短「X呢」跟进式问句（如「广州的呢」「数据分析师呢」）是承接上一轮的
+    # 搜索请求——语境上必然是本轮条件而非长期偏好。12 轮长会话实测抓到：
+    # 这类消息被当成偏好陈述写进画像，turn1 的排他偏好被污染成 [佛山, 广州]。
+    # COMMIT_MARKERS 优先级更高（「以后只找佛山呢」仍判为偏好）。
+    t = text.strip()
+    if t.endswith("呢") and len(t) <= 15:
+        return True
+    return False
 
 
 def _prefs_from_profile(prof: dict, cities: list | None) -> dict:

@@ -40,8 +40,12 @@ async def get_task(task_id: int) -> dict:
 
 @router.post("/{task_id}/cancel")
 async def cancel_task(task_id: int) -> dict:
+    """取消任务。任务不存在返回 404（与其他资源端点的语义一致）。"""
     with get_pool().connection() as conn:
-        return queue.cancel(conn, task_id)
+        res = queue.cancel(conn, task_id)
+    if not res.get("ok") and "不存在" in (res.get("reason") or ""):
+        raise HTTPException(status_code=404, detail="任务不存在")
+    return res
 
 
 @router.post("")

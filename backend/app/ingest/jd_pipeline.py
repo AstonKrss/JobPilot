@@ -186,7 +186,9 @@ async def ingest_jd_text(
         raise JdIngestError(f"未知来源：{source}", status=400)
     if detail_level not in ALLOWED_DETAIL_LEVELS:
         raise JdIngestError(f"未知完整度：{detail_level}", status=400)
-    text = (raw_text or "").strip()
+    # PostgreSQL text 字段不接受 NUL(0x00)——用户粘贴/网页抓取都可能带入，
+    # 不剥掉入库时直接 500（fuzz 测试抓到）
+    text = (raw_text or "").replace("\x00", "").strip()
     if len(text) < 30:
         raise JdIngestError("JD 内容过短，至少要 30 个字符", status=400)
 

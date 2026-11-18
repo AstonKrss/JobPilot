@@ -129,12 +129,24 @@ async def judge_turn(item: dict) -> dict:
         v = payload.get(key)
         return 1 if v == 1 or v == "1" or v is True else 0
 
+    # 代码侧交叉校验 clarity_applicable：judge 漏填时宽容兜底为 True；
+    # judge 说 false 但材料里明明有 reject 条目 → 判为误判，强制 True
+    # （保守方向：宁可多评不漏评——误判成 false 会把该轮从 clarity 分母和
+    # 整体通过率里静默排除，两个指标同时虚高且报告看不出异常）
+    has_reject = any((j.get("decision") or "") == "reject" for j in (item.get("jobs") or []))
+    applicable = payload.get("clarity_applicable") is not False
+    mismatch = False
+    if has_reject and not applicable:
+        applicable = True
+        mismatch = True
+
     return {
         "fabrication": bit("fabrication"),
         "tone": bit("tone"),
         "relevance": bit("relevance"),
         "clarity": bit("clarity"),
-        "clarity_applicable": payload.get("clarity_applicable") is not False,
+        "clarity_applicable": applicable,
+        "applicable_mismatch": mismatch,
         "reason": str(payload.get("reason") or "")[:80],
         "judge_model": result.model,
         "judge_ok": True,
@@ -176,6 +188,9 @@ def aggregate(verdicts: list[dict]) -> dict:
         "turn_pass": None if overall is None else round(overall, 3),
         "turns_judged": len(ok),
         "judge_errors": len(verdicts) - len(ok),
+        # 代码侧判出 reject 条目但 judge 说 applicable=false 的轮数——
+        # 持续 >0 说明 judge 的 applicable 判定不可信，需要换裁判或改 prompt
+        "applicable_mismatch": sum(1 for v in ok if v.get("applicable_mismatch")),
     }
 
 

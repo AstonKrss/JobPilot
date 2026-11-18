@@ -9,6 +9,11 @@ from psycopg.types.json import Jsonb
 
 logger = logging.getLogger(__name__)
 
+# 数组槽位的长度上限：超过即截断（additive 只进不出，没有上限会无限膨胀）。
+# 12 的依据：目标城市/公司类型这类槽位超过 12 个已经失去筛选意义，
+# 且 12 项以内 prompt 展示可控。真想换方向用排他表述覆盖，而不是无限累加。
+MAX_PROFILE_ITEMS = 12
+
 
 def get_profile(conn: psycopg.Connection) -> dict:
     """返回 {key: {value, evidence, modality, updated_at}}。"""
@@ -88,6 +93,15 @@ def _merge(current, action: dict):
         for item in items:
             if item and item not in merged:
                 merged.append(item)
+        # 长度上限：长期使用下「XX也行」每说一次就 append 一项，数组会无限
+        # 膨胀并稀释检索过滤（第二轮暴露式测试 P3）。超出的项丢弃——
+        # 真正想要的方向用户会用排他表述（「只要 A 和 B」）重新收敛。
+        if len(merged) > MAX_PROFILE_ITEMS:
+            logger.warning(
+                "画像槽位超过上限 %d 项（现 %d 项），截断保留前 %d 项",
+                MAX_PROFILE_ITEMS, len(merged), MAX_PROFILE_ITEMS,
+            )
+            merged = merged[:MAX_PROFILE_ITEMS]
         return merged
 
     return new

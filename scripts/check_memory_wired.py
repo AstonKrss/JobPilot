@@ -107,6 +107,17 @@ def part_merge() -> None:
     check("重复值不重复加", _merge(["广州"], {"modality": "additive", "value": "广州"}) == ["广州"])
 
 
+def part_profile_cap() -> None:
+    """数组槽位长度上限：长期使用下 additive 无限累加会稀释检索过滤（第二轮暴露式测试 P3）。"""
+    from app.memory.profile_repo import MAX_PROFILE_ITEMS, _merge
+
+    print("\n== 画像数组上限 ==")
+    base = [f"城市{i}" for i in range(MAX_PROFILE_ITEMS)]
+    merged = _merge(base, {"modality": "additive", "value": ["新城市A", "新城市B"]})
+    check(f"additive 累加超过 {MAX_PROFILE_ITEMS} 项时截断", len(merged) == MAX_PROFILE_ITEMS, f"len={len(merged)}")
+    check("截断保留的是最早声明的项（先说的优先）", merged[0] == "城市0" and "新城市B" not in merged)
+
+
 def part_search_vs_pref() -> None:
     """「这一轮的搜索条件」和「长期偏好」必须分开。
 
@@ -119,9 +130,14 @@ def part_search_vs_pref() -> None:
     print("\n== 搜索请求 vs 长期偏好 ==")
     for text in ("帮我找佛山的后端实习岗位", "给我看看深圳的后端", "替我搜一下广州的测试岗"):
         check(f"祈使句判为搜索：{text}", _is_search_command(text))
+    # 短「X呢」跟进式问句：承接上一轮的搜索请求（12 轮长会话实测抓到的污染源）
+    for text in ("广州的呢", "数据分析师呢", "深圳呢"):
+        check(f"「X呢」跟进判为搜索：{text}", _is_search_command(text))
     for text in ("以后只找广州的岗位", "我想找杭州或宁波的", "佛山也行，主要想留广东",
                  "以后都帮我找佛山的", "不接受外包，记住了"):
         check(f"陈述/承诺判为偏好：{text}", not _is_search_command(text))
+    check("COMMIT 优先于「呢」跟进：「以后只找佛山呢」仍是偏好",
+          not _is_search_command("以后只找佛山呢"))
 
 
 def part_wiring() -> None:
@@ -220,6 +236,7 @@ def main() -> int:
     part_l0()
     part_prefs()
     part_merge()
+    part_profile_cap()
     part_search_vs_pref()
     part_wiring()
 
