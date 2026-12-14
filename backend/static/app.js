@@ -2146,6 +2146,234 @@ document.getElementById('chat-samples').addEventListener('click', (ev) => {
   if (btn) sendChat(btn.dataset.sample);
 });
 
+/* ---------- 长期画像（L1 记忆） ---------- */
+
+// 槽位中文名。后端 writer.LABELS 有一份同样的，但前端要做「全部槽位都列出来，
+// 没值的显示为空」——只列已写入的，用户看不出还能被记住什么
+const PROFILE_SLOTS = [
+  ['cities', '目标城市', 'list'],
+  ['job_nature', '岗位类型', 'text'],
+  ['target_roles', '目标岗位', 'list'],
+  ['salary_floor', '薪资底线', 'text'],
+  ['edu_level', '学历', 'text'],
+  ['work_auth', '届别/身份', 'text'],
+  ['hard_constraints', '硬性要求', 'list'],
+  ['excluded_companies', '排除的公司', 'list'],
+  ['accept_outsourcing', '接受外包', 'bool'],
+  ['accept_relocation', '接受异地', 'bool'],
+];
+
+function fmtSlotValue(value, kind) {
+  if (value === null || value === undefined || value === '' ) return '';
+  if (kind === 'bool') {
+    if (typeof value === 'boolean') return value ? '接受' : '不接受';
+    if (typeof value === 'string') return value;
+  }
+  return Array.isArray(value) ? value.join('、') : String(value);
+}
+
+function profileSlotsBox() {
+  return document.getElementById('profile-slots');
+}
+
+async function loadProfileDrawer() {
+  const box = profileSlotsBox();
+  box.innerHTML = '<div class="empty">加载中…</div>';
+  let data;
+  try {
+    data = await api('/api/profile');
+  } catch (err) {
+    box.innerHTML = `<div class="empty">读取失败：${esc(err.message)}</div>`;
+    return;
+  }
+  renderProfileSlots(data.profile || {});
+  renderProfileHistory(data.history || []);
+}
+
+function renderProfileSlots(profile) {
+  const box = profileSlotsBox();
+  const rows = PROFILE_SLOTS.map(([key, label, kind]) => {
+    const slot = profile[key];
+    const value = slot ? fmtSlotValue(slot.value, kind) : '';
+    const evidence = slot && slot.evidence ? slot.evidence : '';
+    // 证据放在值旁边：用户看到"目标城市：深圳、广州"，能立刻回想
+    // 是自己在哪句话里说的 —— 抽错的时候这就是唯一的定位线索
+    const evHtml = evidence
+      ? `<span class="profile-slot-ev" title="原话：${esc(evidence)}">「${esc(evidence)}」</span>`
+      : '';
+    const acts = slot
+      ? `<button class="link-btn" data-profile-edit="${key}">改</button>
+         <button class="link-btn" data-profile-del="${key}">删</button>`
+      : `<button class="link-btn" data-profile-edit="${key}">添加</button>`;
+    // 编辑区默认收起。不用 window.prompt —— 嵌入式 webview 与 iframe 里
+    // 原生弹窗常被拦截（实测返回 null，点「添加」毫无反应），
+    // 行内输入在任何宿主里都能用
+    return `<div class="profile-slot" data-slot="${key}">
+      <span class="profile-slot-key">${esc(label)}</span>
+      <span class="profile-slot-val${value ? '' : ' is-blank'}">${value ? esc(value) : '未设置'}</span>
+      ${evHtml}
+      <span class="profile-slot-acts">${acts}</span>
+      <div class="profile-slot-editor" hidden>
+        <input type="text" data-editor="${key}"
+          placeholder="${kind === 'list' ? '多个值用顿号隔开' : (kind === 'bool' ? '接受 / 不接受' : '')}">
+        <button class="primary small" data-profile-save="${key}">保存</button>
+        <button class="link-btn" data-profile-cancel="${key}">取消</button>
+      </div>
+    </div>`;
+  });
+  const count = Object.keys(profile).length;
+  box.innerHTML =
+    `<p class="hint" style="margin:0 0 8px">已记住 ${count} 项。为空表示系统还没从对话里得出这一项。</p>` +
+    rows.join('');
+}
+
+/** 展开某一行的输入框。值已存在时预填，方便微调而不是重打一遍 */
+function openProfileEditor(key) {
+  const row = profileSlotsBox().querySelector(`[data-slot="${key}"]`);
+  if (!row) return;
+  const editor = row.querySelector('.profile-slot-editor');
+  const input = row.querySelector(`[data-editor="${key}"]`);
+  const shown = row.querySelector('.profile-slot-val').textContent;
+  input.value = shown === '未设置' ? '' : shown;
+  editor.hidden = false;
+  input.focus();
+  input.select();
+}
+
+function renderProfileHistory(history) {
+  const box = document.getElementById('profile-history');
+  if (!history.length) {
+    box.innerHTML = '<div class="empty">还没有变更记录。</div>';
+    return;
+  }
+  const labelOf = (k) => (PROFILE_SLOTS.find(([key]) => key === k) || [k, k])[1];
+  box.innerHTML = history.map((h) => {
+    const when = (h.changed_at || '').replace('T', ' ').slice(5, 16);
+    const before = h.old_value === null || h.old_value === undefined
+      ? '（空）' : fmtSlotValue(h.old_value, 'text');
+    const after = h.new_value === null || h.new_value === undefined
+      ? '（清空）' : fmtSlotValue(h.new_value, 'text');
+    const ev = h.evidence ? `，依据：「${esc(h.evidence)}」` : '';
+    return `<div class="profile-hist-row">
+      <span class="profile-hist-time">${esc(when)}</span>
+      <span class="profile-hist-body"><b>${esc(labelOf(h.key))}</b>
+        ${esc(before)} → ${esc(after)}${ev}</span>
+    </div>`;
+  }).join('');
+}
+
+async function saveProfileSlot(key, raw, kind) {
+  let value = raw.trim();
+  if (!value) {
+    toast('值不能为空，不想要请点「删」', true);
+    return;
+  }
+  if (kind === 'list') {
+    value = value.split(/[、,，\s]+/).map((s) => s.trim()).filter(Boolean);
+  } else if (kind === 'bool') {
+    if (['true', '1', '是', '接受', '可以'].includes(value)) value = true;
+    else if (['false', '0', '否', '不接受', '不行'].includes(value)) value = false;
+    else {
+      toast('这一项只能填「接受」或「不接受」', true);
+      return;
+    }
+  }
+  try {
+    await api(`/api/profile/${encodeURIComponent(key)}`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ value, evidence: '用户在画像面板手动设置' }),
+    });
+    toast('已保存');
+    loadProfileDrawer();
+  } catch (err) {
+    toast(`保存失败：${err.message}`, true);
+  }
+}
+
+async function deleteProfileSlot(key) {
+  // 不用 window.confirm：嵌入式 webview 里常被拦截（返回 false 或 null），
+  // 用户点「删」会静默失效。改成按钮二次确认
+  const row = profileSlotsBox().querySelector(`[data-slot="${key}"]`);
+  if (!row) return;
+  const acts = row.querySelector('.profile-slot-acts');
+  const original = acts.innerHTML;
+  acts.innerHTML = `<span style="font-size:11.5px;color:var(--danger)">确定删除？</span>
+    <button class="link-btn" data-profile-del-confirm="${key}"
+      style="color:var(--danger);font-weight:600">删</button>
+    <button class="link-btn" data-profile-del-cancel="${key}">取消</button>`;
+  acts.dataset.prev = original;
+}
+
+async function doDeleteProfileSlot(key) {
+  try {
+    await api(`/api/profile/${encodeURIComponent(key)}`, { method: 'DELETE' });
+    toast('已删除');
+    loadProfileDrawer();
+  } catch (err) {
+    toast(`删除失败：${err.message}`, true);
+  }
+}
+
+document.getElementById('btn-profile-drawer').addEventListener('click', () => {
+  const drawer = document.getElementById('profile-drawer');
+  drawer.hidden = !drawer.hidden;
+  if (!drawer.hidden) loadProfileDrawer();
+});
+document.getElementById('btn-profile-close').addEventListener('click', () => {
+  document.getElementById('profile-drawer').hidden = true;
+});
+
+// 抽屉里的所有交互走一个委托：行是动态渲染的，
+// 每行单独绑事件会在每次重新渲染后全部失效
+profileSlotsBox().addEventListener('click', (ev) => {
+  const save = ev.target.closest('[data-profile-save]');
+  if (save) {
+    const key = save.dataset.profileSave;
+    const kind = (PROFILE_SLOTS.find(([k]) => k === key) || [key, key, 'text'])[2];
+    const input = profileSlotsBox().querySelector(`[data-editor="${key}"]`);
+    saveProfileSlot(key, input.value, kind);
+    return;
+  }
+  const cancel = ev.target.closest('[data-profile-cancel]');
+  if (cancel) {
+    const row = cancel.closest('.profile-slot');
+    row.querySelector('.profile-slot-editor').hidden = true;
+    return;
+  }
+  const edit = ev.target.closest('[data-profile-edit]');
+  if (edit) { openProfileEditor(edit.dataset.profileEdit); return; }
+
+  const del = ev.target.closest('[data-profile-del]');
+  if (del) { deleteProfileSlot(del.dataset.profileDel); return; }
+
+  const confirmDel = ev.target.closest('[data-profile-del-confirm]');
+  if (confirmDel) { doDeleteProfileSlot(confirmDel.dataset.profileDelConfirm); return; }
+
+  const cancelDel = ev.target.closest('[data-profile-del-cancel]');
+  if (cancelDel) {
+    const row = cancelDel.closest('.profile-slot');
+    const acts = row.querySelector('.profile-slot-acts');
+    // 重新渲染这一行比记住原 HTML 更可靠（外面还可能有别的状态）
+    loadProfileDrawer();
+    return;
+  }
+});
+
+// 回车直接保存，Esc 收起 —— 输入框是这一页最高频的操作
+profileSlotsBox().addEventListener('keydown', (ev) => {
+  const input = ev.target.closest('[data-editor]');
+  if (!input) return;
+  const key = input.dataset.editor;
+  const kind = (PROFILE_SLOTS.find(([k]) => k === key) || [key, key, 'text'])[2];
+  if (ev.key === 'Enter') {
+    ev.preventDefault();
+    saveProfileSlot(key, input.value, kind);
+  } else if (ev.key === 'Escape') {
+    input.closest('.profile-slot').querySelector('.profile-slot-editor').hidden = true;
+  }
+});
+
 /* ---------- 发现（岗位雷达） ---------- */
 
 // 公司分档。T0/T1 是"值得优先投入时间"的两档，T2 不是不能去，是需要单独核实，

@@ -284,6 +284,7 @@
             <span class="chat-title-sub" id="chat-conv-id">新对话</span>
           </div>
           <div class="chat-top-actions">
+            <button class="link-btn" id="btn-profile-drawer">长期画像</button>
             <div class="hist-wrap">
               <button class="link-btn" id="btn-chat-history">历史会话</button>
               <div class="hist-menu" id="chat-history-menu"></div>
@@ -291,6 +292,24 @@
             <button class="link-btn" id="btn-chat-new">＋ 新对话</button>
           </div>
         </header>
+
+        <!-- 长期画像抽屉：系统靠这些槽位理解用户，必须能看、能改、能删。
+             没有这个面板时，画像只存在于数据库和 prompt 里 ——
+             用户说不出"系统认为我想要什么"，也没法纠正抽错的值 -->
+        <div class="profile-drawer" id="profile-drawer" hidden>
+          <div class="profile-drawer-head">
+            <div>
+              <b>系统记住的求职偏好</b>
+              <p class="hint" style="margin:4px 0 0">这些值会进入每轮对话的 prompt。抽错了直接改，不想要的删掉。</p>
+            </div>
+            <button class="link-btn" id="btn-profile-close">收起</button>
+          </div>
+          <div id="profile-slots"><div class="empty">加载中…</div></div>
+          <details id="profile-history-wrap" class="profile-history">
+            <summary>变更历史（哪句话、什么时候、改成了什么）</summary>
+            <div id="profile-history"><div class="empty">加载中…</div></div>
+          </details>
+        </div>
 
         <div class="chat-scroll" id="chat-scroll">
           <div class="chat-msgs" id="chat-msgs"></div>
@@ -374,6 +393,6 @@
 </div>
 
 <div class="toast" id="toast"></div>
-<script src="./app.js?v=20261029c"></script>
+<script src="./app.js?v=20261214c"></script>
 </body>
 </html>
