@@ -35,11 +35,31 @@ from .layout import Block
 # 而是为了让单次输出保持在结构化字段可控的范围内（输出过长容易漏字段）
 MAX_CHUNK_CHARS = 1800
 
-# 段落/章节标题。命中这些的行是"新的一大块"的开始 —— 在它之前切是安全的
+# 段落/章节标题。命中这些的行是"新的一大块"的开始 —— 在它之前切是安全的。
+#
+# 为什么要收这么多变体（2026-12-14 多格式测试暴露）
+#   原来只有 18 个中文词，测试 10 种真实排版时有 2 份识别不到章节：
+#     · 英文简历：EDUCATION / WORK EXPERIENCE / PROJECTS / SKILLS 一个都不认
+#     · 密集排版：标题和内容挤在同一行（「教育经历　华南理工大学…」），
+#       因为下面的长度上限是 20 字符，整行超长就被判为"不是标题"
+#   前者导致英文简历被当成一个整块直接送模型，后者导致本该切 5 段的地方
+#   只切了 2 段 —— 段落越大，单次输出越容易漏字段。
 _SECTION_TITLES = (
-    "教育经历", "教育背景", "工作经历", "工作经验", "实习经历", "项目经历",
-    "项目经验", "专业技能", "技能特长", "掌握技能", "个人优势", "自我评价",
-    "荣誉奖项", "校园经历", "个人信息", "基本信息", "联系方式", "求职意向",
+    # 中文常见写法
+    "教育经历", "教育背景", "学历背景", "学习经历",
+    "工作经历", "工作经验", "实习经历", "实习经验", "职业经历",
+    "项目经历", "项目经验", "项目作品", "代表项目",
+    "专业技能", "技能特长", "掌握技能", "技能清单", "技术能力",
+    "个人优势", "自我评价", "个人总结", "个人简介",
+    "荣誉奖项", "获奖情况", "所获奖励", "证书",
+    "校园经历", "在校经历", "社团经历", "学生工作",
+    "个人信息", "基本信息", "个人资料", "联系方式", "求职意向",
+    # 英文（大小写不敏感，见 _looks_like_section_start 的 lower 比较）
+    "education", "work experience", "experience", "employment",
+    "professional experience", "internship", "projects", "project experience",
+    "personal projects", "skills", "technical skills", "skill set",
+    "awards", "honors", "achievements", "certifications",
+    "summary", "profile", "about me", "contact",
 )
 
 # 编号条目的开头：1. / 2、/ (3) / 一、 —— 这类行是某个列表的成员，
@@ -52,15 +72,55 @@ _CONTINUATION_PREFIX = (
     "从", "在", "为", "对", "把", "被", "使", "让", "是", "有", "了",
 )
 
+# 章节标题与正文之间的分隔符：密集排版的「教育经历　华南理工大学…」用这些隔开
+_TITLE_SEPARATORS = ("　", "：", ":", "|", "｜", "·", "—", " ", "\t")
+
+# 这些词出现在「词：内容」形态时**不算**章节标题 —— 它们是项目/经历内部的小标题。
+# 典型：「技术栈：Java / Spring Boot」、「个人职责：」、「项目介绍：」
+#
+# 为什么必须排除（2026-12-14 多格式测试实测）
+#   把「技术栈：…」当章节标题会让项目被切成「名称一段、技术栈+职责一段」，
+#   模型在后者里看不到项目名 —— 正是最开始要修的那个「博客项目只抽到半句」
+#   的同一个 bug，只是从另一个入口复发了。
+_INLINE_AMBIGUOUS = frozenset({
+    "技术栈", "个人职责", "职责", "项目介绍", "项目描述", "工作内容",
+    "实践内容", "主要工作", "负责内容", "成果", "产出", "难点", "亮点",
+    "任职要求", "岗位职责",
+})
+
 
 def _looks_like_section_start(text: str) -> bool:
-    """这一行是不是章节标题（可以在它之前安全切分）。"""
+    """这一行是不是章节标题（可以在它之前安全切分）。
+
+    两种形态都认：
+      · 整行就是标题：「教育经历」/「PROJECTS」
+      · 标题 + 分隔符 + 正文：「教育经历　华南理工大学…」/「Skills: Java, …」
+
+    第二种是密集排版的常见写法（一页塞满，标题不单独占行）。
+    原来只认第一种 + 20 字符上限，这类简历就完全识别不到章节。
+    """
     stripped = text.strip()
-    if not stripped or len(stripped) > 20:
+    if not stripped:
         return False
-    # 去掉末尾的冒号/空格再比："项目经历：" 也是标题
-    core = stripped.rstrip("：: 　")
-    return any(core == t or core.startswith(t) for t in _SECTION_TITLES)
+    lowered = stripped.lower()
+
+    # 形态一：整行就是标题（去掉末尾冒号/空格）
+    core = lowered.rstrip("：: 　")
+    if len(core) <= 24 and any(core == t for t in _SECTION_TITLES):
+        return True
+
+    # 形态二：标题在行首，后面跟分隔符 + 正文（密集排版：标题不单独占行）
+    for sep in _TITLE_SEPARATORS:
+        if sep not in lowered:
+            continue
+        head = lowered.split(sep, 1)[0].strip().rstrip("：:")
+        # 内部小标题排除：见 _INLINE_AMBIGUOUS 的说明
+        if not head or head in _INLINE_AMBIGUOUS:
+            continue
+        if any(head == t for t in _SECTION_TITLES):
+            return True
+
+    return False
 
 
 def _is_continuation(text: str) -> bool:
