@@ -1038,3 +1038,72 @@ input[type="file"]::file-selector-button {
   .badge.plat.zhaopin { background: #14291e; color: #7ade9e; }
   .badge.plat.careers { background: #241a33; color: #bfa3f0; }
 }
+
+/* ---------- 窄屏：侧栏转顶部横向条 ----------
+   之前整个文件没有任何宽度断点 —— .app 永远是 216px 侧栏 + 剩余内容。
+   390px 手机上侧栏吃掉 216px，正文只剩 174px，虽然不横向溢出但基本没法读。
+   Linear / Vercel 这类产品在窄屏都是把侧栏变成一条可横向滚动的顶栏，
+   这里照做：导航条吸顶、品牌收成只留 logo、内容占满宽度。 */
+@media (max-width: 760px) {
+  .app {
+    display: block;
+    height: auto;
+    min-height: 100vh;
+  }
+
+  .sidebar {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    flex-direction: row;
+    align-items: center;
+    gap: var(--sp-2);
+    padding: var(--sp-2) var(--sp-3);
+    border-right: 0;
+    border-bottom: 1px solid var(--border);
+    background: var(--surface-1);
+    overflow-x: auto;
+    overflow-y: hidden;
+    /* 横向滚动条在移动端隐藏，靠滑动 */
+    scrollbar-width: none;
+  }
+  .sidebar::-webkit-scrollbar { display: none; }
+
+  /* 品牌只留图标：文字竖排挤成一列是实测到的观感问题 */
+  .brand {
+    padding: 0;
+    margin-right: var(--sp-1);
+    flex: none;
+  }
+  .brand-name, .brand-sub { display: none; }
+
+  .tabs {
+    flex-direction: row;
+    gap: 2px;
+    flex: none;
+  }
+  .tab {
+    flex: none;
+    padding: 6px 10px;
+    font-size: 12.5px;
+  }
+  /* 窄屏下图标占位太大，去掉只留文字 */
+  .tab-ico { display: none; }
+
+  .sidebar-foot { display: none; }
+
+  main {
+    padding: var(--sp-3) var(--sp-3) 60px;
+    /* 侧栏 sticky 后主区不再需要独立滚动 */
+    height: auto;
+    overflow: visible;
+  }
+
+  /* 表格在窄屏改为横向滚动，比强行压缩列宽可读 */
+  .panel table,
+  .cmp-table {
+    display: block;
+    overflow-x: auto;
+    white-space: nowrap;
+  }
+}
