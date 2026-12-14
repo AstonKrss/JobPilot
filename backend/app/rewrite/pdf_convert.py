@@ -198,6 +198,16 @@ def _normalize_layout(path: Path) -> None:
     if merged:
         changed += merged
 
+    # 第五类通病：幽灵右缩进 + 段落被改成居中（2026-12-15 排版审查实测）
+    #   实测 A 的产物：实习段 right=187pt、项目段 right=230pt，
+    #   而版心只有 ~482pt —— 正文实际只用 44% 宽度，导致「2025-07 - 2025-」
+    #   在连字符处被折断、末句「68%。」单独占一行。
+    #   这是 pdf2docx 把单行标题当成"表格行"留下的残留缩进。
+    #   另外个人简介段被设成居中（jc=center），原文是左对齐。
+    fixed_ind = _clear_ghost_indent(doc)
+    changed += fixed_ind
+    changed += _restore_bullets(doc)
+
     if changed:
         doc.save(str(path))
         logger.info("已修正转换后排版 %d 处（表格 %d + 段落合并 %d）", changed, changed - merged, merged)
@@ -205,6 +215,83 @@ def _normalize_layout(path: Path) -> None:
 
 # 行首不能是这些字符：出现说明是折行，不是新段落
 _CONTINUATION_HEADS = tuple("，。；：、）)】」』,.;:!?！？%")
+
+
+def _restore_bullets(doc) -> int:
+    """把被 pdf2docx 吃掉的项目符号补回来（2026-12-15 实测）。
+
+    原件的条目是「· 内容」（U+00B7 + 空格）。转换后这个字符消失了，
+    只剩一个前导半角空格，全文「·」出现 0 次。后果：
+      · 条目和正文在视觉上分不开（都成了普通段落）
+      · 结构完全靠人眼从内容推断
+    做法：段落以「 」（半角空格）开头、且长度像一条要点（>8 字）时，
+    把前导空格换成「· 」。不动以空格缩进但不含内容的短行。
+    """
+    fixed = 0
+    for para in doc.paragraphs:
+        text = para.text
+        if not text or not text.startswith(" "):
+            continue
+        stripped = text.lstrip(" ")
+        if len(stripped) < 8:
+            continue
+        # 只处理"纯空格缩进"的情况；已经有 ·/-/• 的不动
+        if stripped[:1] in "·-•*":
+            continue
+        runs = para.runs
+        if not runs:
+            continue
+        # 前导空格可能在某个 run 的文本里（实测整行就是一个 run），
+        # 所以直接改第一个非空 run：把它自己的前导空格换成「· 」。
+        for r in runs:
+            if r.text.strip():
+                r.text = "· " + r.text.lstrip(" ")
+                fixed += 1
+                break
+        else:
+            continue
+        for r in runs[1:]:
+            r.text = r.text.lstrip(" ")
+    return fixed
+
+
+def _clear_ghost_indent(doc) -> int:
+    """清掉 pdf2docx 残留的右缩进，以及被误设的居中（2026-12-15 实测）。
+
+    为什么这是"幽灵"：正文段落本来占满版心，但 pdf2docx 把某些行原样
+    当成"表格行"处理，把表格的右边界写成了 w:ind right=4680 之类。
+    产物在 Word 里看是"每段只写到页面一半就折行"，
+    最明显的症状是日期在连字符处被切成两行。
+
+    做法保守：只在右缩进 > 版心宽度 15% 时清掉（说明是残留，不是有意的
+    缩进），且左侧不动。居中的段落只在它是"正文长度"（>30 字）时才改成
+    左对齐 —— 短标题居中可能是原设计。
+    """
+    from docx.enum.text import WD_ALIGN_PARAGRAPH
+    from docx.oxml.ns import qn
+
+    fixed = 0
+    try:
+        usable = doc.sections[0].page_width - doc.sections[0].left_margin - doc.sections[0].right_margin
+        limit_twips = int(usable * 0.15) // 635
+    except Exception:  # noqa: BLE001
+        limit_twips = 600
+
+    for para in doc.paragraphs:
+        pPr = para._p.pPr
+        if pPr is None:
+            continue
+        ind = pPr.find(qn("w:ind"))
+        if ind is not None:
+            right = ind.get(qn("w:right"))
+            if right and right.isdigit() and int(right) > limit_twips:
+                ind.set(qn("w:right"), "0")
+                fixed += 1
+        # 居中修正：长正文被居中几乎一定是转换错误
+        if para.alignment == WD_ALIGN_PARAGRAPH.CENTER and len(para.text.strip()) > 30:
+            para.alignment = WD_ALIGN_PARAGRAPH.LEFT
+            fixed += 1
+    return fixed
 
 
 def _looks_like_headline(text: str) -> bool:
@@ -253,8 +340,12 @@ def _merge_split_lines(doc) -> int:
             should_merge = True
 
         if should_merge:
-            # 保留 prev 的第一个 run 的样式，把文字拼成一段
-            joined = a + ("" if b[0] in _CONTINUATION_HEADS else " ") + b
+            # 保留 prev 的第一个 run 的样式，把文字拼成一段。
+            # 被合并的 b 如果是条目（原件以「· 」开头），补回中点符 ——
+            # pdf2docx 常把「· 」「- 」「• 」替换成半角空格，
+            # 实测产物里「·」出现 0 次，条目结构和正文分不开（2026-12-15）。
+            sep = "" if b[0] in _CONTINUATION_HEADS else " "
+            joined = a + sep + b
             runs = prev.runs
             if runs:
                 runs[0].text = joined

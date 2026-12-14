@@ -35,6 +35,22 @@ _LATIN_IN_TEXT = re.compile(r"[A-Za-z][A-Za-z0-9.+#\-]*")
 # 子串匹配的最小长度。低于此长度只允许精确相等，否则 "go" 会命中 "django"
 MIN_SUBSTRING_LEN = 3
 
+# 不具区分度的泛化词：出现这些 token 时**不能**单独作为"命中"依据。
+# 2026-12-15 端到端评审发现的 P0：
+#   JD 要求「使用过至少一款 AI 编程工具（Cursor / Copilot / Claude Code / Codex 等）」
+#   skill_tokens 抽出 'ai'，而任何写过"AI 应用开发"的简历其 token 集里也有 'ai'
+#   → 精确相等 → 命中。实测 C（AI 方向）从未用过 Cursor/Copilot，
+#   却"命中"了这条硬要求，它 5 个 pass 里有 4 个建立在这个假命中上。
+#
+# 判定标准：这个词本身不指向任何具体能力，只指向一个大领域。
+# 「AI」「ML」「IT」「开发」「技术」都属此类 —— 要求里有它们时，
+# 必须靠同一句里的**具体**词（Cursor/Copilot/PyTorch/RAG）来判断。
+_GENERIC_TOKENS = {
+    "ai", "ml", "dl", "it", "cs", "sde", "rd",
+    "技术", "开发", "研发", "工程", "系统", "平台", "工具", "框架",
+    "算法", "模型", "数据", "业务", "项目", "产品",
+}
+
 
 def skill_tokens(skill: str) -> set[str]:
     """把一条技能要求拆成检索键集合，并做别名展开。
@@ -91,8 +107,13 @@ def skill_hit(resume_tokens: set[str], skill: str) -> bool:
     这类缩写靠别名表处理，不靠子串。
     """
     for jd_token in skill_tokens(skill):
+        is_generic = jd_token in _GENERIC_TOKENS
         for resume_token in resume_tokens:
             if jd_token == resume_token:
+                # 泛化词不算命中：'ai' == 'ai' 说明两边都只说了"AI"，
+                # 没有证明任何具体能力。见 _GENERIC_TOKENS 的注释。
+                if is_generic:
+                    continue
                 return True
             # 拉丁词：只接受精确相等，或别名表里已归一的同义
             if _is_latin(jd_token) or _is_latin(resume_token):
