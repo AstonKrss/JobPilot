@@ -1400,3 +1400,27 @@
 }
 .match-steps li { margin-bottom: 8px; }
 .match-steps li b { color: var(--text-1); font-weight: 650; }
+
+/* 后台任务的时间信息：已跑 / 预计还要 + 进度条 */
+.task-timing {
+  flex-shrink: 0;
+  font-family: var(--mono);
+  font-size: 10.5px;
+  color: var(--text-4);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.task-bar {
+  height: 3px;
+  margin: 6px 0 5px;
+  border-radius: 2px;
+  background: var(--surface-3);
+  overflow: hidden;
+}
+.task-bar > i {
+  display: block;
+  height: 100%;
+  border-radius: 2px;
+  background: var(--accent);
+  transition: width .4s var(--ease);
+}

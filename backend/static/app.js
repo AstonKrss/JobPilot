@@ -3799,6 +3799,30 @@ async function loadTasks() {
   }
 }
 
+/** 任务已跑多久：优先 started_at，未开始则久 0 */
+function taskElapsed(t) {
+  const start = t.started_at || t.created_at;
+  if (!start) return '';
+  const end = t.finished_at ? new Date(t.finished_at) : new Date();
+  const ms = end - new Date(start);
+  if (!Number.isFinite(ms) || ms < 0) return '';
+  return fmtDuration(ms);
+}
+
+/** 预计还要多久：用「已跑时间 ÷ 已完成比例」外推，只在有明确 3/10 时给 */
+function taskEta(t) {
+  if (t.status !== 'running') return '';
+  const m = /(\d+)\s*\/\s*(\d+)/.exec(t.progress || '');
+  if (!m) return '';
+  const done = Number(m[1]);
+  const total = Number(m[2]);
+  if (!done || !total || done >= total) return '';
+  const start = t.started_at || t.created_at;
+  if (!start) return '';
+  const perItem = (Date.now() - new Date(start)) / done;
+  return fmtDuration(perItem * (total - done));
+}
+
 function renderTasks(items) {
   const box = document.getElementById('tasks-list');
   if (!items.length) {
@@ -3809,13 +3833,33 @@ function renderTasks(items) {
     const meta = TASK_STATUS_META[t.status] || ['', t.status];
     const canCancel = t.status === 'pending' || t.status === 'running';
     const when = (t.created_at || '').slice(5, 16);
+
+    // 长任务的三个问题：跑了多久 / 到哪一步 / 还要多久。
+    // 后端 task_queue 本来就存了 started_at / finished_at，之前只在界面上
+    // 显示了 created_at —— 用户看不到跑了多久，更看不到还剩多少。
+    const elapsed = taskElapsed(t);
+    const eta = taskEta(t);
+    const timing = [
+      elapsed ? `已跑 ${elapsed}` : '',
+      eta ? `预计还要 ${eta}` : '',
+    ].filter(Boolean).join(' · ');
+
+    // 批量定制能算出更精确的"第几个"：progress 里带 3/10
+    const stepMatch = /(\d+)\s*\/\s*(\d+)/.exec(t.progress || '');
+    const barPct = t.status === 'done' ? 100
+      : stepMatch ? Math.round((Number(stepMatch[1]) / Number(stepMatch[2])) * 100)
+      : null;
+
     return `
     <div class="item">
       <div class="item-head">
         <strong>${esc(TASK_TYPE_LABEL[t.type] || t.type)} #${t.id}</strong>
         <span class="badge ${meta[0]}">${meta[1]}${t.attempts > 1 ? ` · 第 ${t.attempts} 次尝试` : ''}</span>
+        ${timing ? `<span class="task-timing">${esc(timing)}</span>` : ''}
         ${canCancel ? `<button class="small" data-task-cancel="${t.id}" style="margin-left:auto">取消</button>` : ''}
       </div>
+      ${barPct != null && t.status !== 'done' && t.status !== 'failed'
+        ? `<div class="task-bar"><i style="width:${barPct}%"></i></div>` : ''}
       ${t.progress ? `<div class="item-meta">${esc(t.progress)}</div>` : ''}
       ${t.error ? `<div class="item-meta missed">${esc(t.error)}</div>` : ''}
       <div class="item-meta">${esc(when)}</div>
