@@ -23,6 +23,15 @@ from ..normalize.skill_alias import expand
 
 _SPLIT_RE = re.compile(r"[或/、,，;；|]+|以及|或者")
 
+# JD 技能常写成整句：「Java编程语言、面向对象思想」「Linux常用命令」
+# 「Redis、MQ、Nginx等常用中间件」。按 _SPLIT_RE 切完还是「Java编程语言」，
+# 和简历里的「Java」不相等（拉丁词刚改成精确匹配，见 skill_hit 注释）。
+# 所以再从每个片段里把**拉丁词**单独抽出来当候选 token：
+#   「Java编程语言」→ {java编程语言, java}
+#   「Linux常用命令」→ {linux常用命令, linux}
+# 只抽拉丁/数字/+#. 构成的连续串，中文不抽（中文靠子串匹配）。
+_LATIN_IN_TEXT = re.compile(r"[A-Za-z][A-Za-z0-9.+#\-]*")
+
 # 子串匹配的最小长度。低于此长度只允许精确相等，否则 "go" 会命中 "django"
 MIN_SUBSTRING_LEN = 3
 
@@ -39,6 +48,14 @@ def skill_tokens(skill: str) -> set[str]:
         key = norm_key(piece)
         if key:
             tokens |= expand(key)
+        # 从整句里抽出拉丁词作为额外候选（见 _LATIN_IN_TEXT 的说明）。
+        # 只在片段里**确实含中文**时抽 —— 片段本身就是纯拉丁词时
+        # （「Spring Boot」）不需要，否则会把 "Boot" 也当一个技能，
+        # 造成 Spring 匹配到 Spring Cloud 这类假阳性。
+        if any("一" <= ch <= "鿿" for ch in piece):
+            for latin in _LATIN_IN_TEXT.findall(piece):
+                if len(latin) >= 2:
+                    tokens |= expand(norm_key(latin))
     return tokens
 
 
