@@ -790,7 +790,7 @@ input[type="file"]::file-selector-button {
   margin-bottom: var(--sp-3);
 }
 .summary-item {
-  padding: var(--sp-3);
+  padding: var(--sp-4) var(--sp-3);
   border: 1px solid var(--border);
   border-radius: var(--r-md);
   background: var(--surface-0);

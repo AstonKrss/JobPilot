@@ -2135,26 +2135,29 @@ function renderWorkbench(jobId, job, matches, appRes, chatlogs, nextStep, simila
           )
           .join('')}</ul>`;
 
+  // 岗位头 + 下一步合成一块。
+  // 原来分两个 panel：「下一步」那张卡片里 sec-title 写"下一步"、
+  // 正文写"建议放弃" —— 层级是反的（真正的结论被当成了正文）。
+  // 现在岗位名是第一层，结论是第二层（带状态色），理由是第三层。
+  const urgencyCls = nextStep
+    ? (nextStep.urgency === 'high' ? 'go' : nextStep.urgency === 'warn' ? 'warn' : 'muted')
+    : '';
   body.innerHTML = `
-    <div class="panel">
-      <div class="item-row">
-        <div class="item-main">
-          <div class="item-title"><span class="match-title">${esc((job.profile && job.profile.title) || '未命名岗位')}</span></div>
+    <div class="panel wb-head">
+      <div class="wb-title-row">
+        <div>
+          <div class="wb-job-title">${esc((job.profile && job.profile.title) || '未命名岗位')}</div>
           <div class="item-meta">${esc(meta)}</div>
-          ${job.url ? `<a class="item-meta" href="${esc(job.url)}" target="_blank" rel="noreferrer">原站链接 ↗</a>` : ''}
         </div>
+        ${job.url ? `<a class="jd-link" href="${esc(job.url)}" target="_blank" rel="noreferrer">原站链接 ↗</a>` : ''}
       </div>
+      ${nextStep ? `
+      <div class="wb-next ${urgencyCls}">
+        <span class="wb-next-label">下一步</span>
+        <b>${esc(nextStep.action)}</b>
+        <span>${esc(nextStep.reason)}</span>
+      </div>` : ''}
     </div>
-    ${nextStep ? `
-    <div class="panel" style="border-left:3px solid ${
-      nextStep.urgency === 'high' ? 'var(--primary)'
-      : nextStep.urgency === 'warn' ? 'var(--warn)'
-      : nextStep.urgency === 'muted' ? 'var(--line-strong)'
-      : 'var(--line-strong)'}">
-      <div class="sec-title">下一步</div>
-      <div class="item-title" style="font-size:15px;margin-bottom:4px">${esc(nextStep.action)}</div>
-      <div class="item-meta">${esc(nextStep.reason)}</div>
-    </div>` : ''}
     <div class="panel">
       <div class="sec-title">匹配结论（简历 #${document.getElementById('wb-resume').value}）</div>
       ${matchHtml}

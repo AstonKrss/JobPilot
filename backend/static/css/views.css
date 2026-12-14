@@ -1322,3 +1322,63 @@
   font-size: 10.5px;
 }
 .run-reason:empty { display: none; }
+
+/* ---------- 工作台头部 ---------- */
+/* 岗位名 + 下一步结论合成一块。
+   原来分两个 panel：「下一步」那张卡里 sec-title 写"下一步"、
+   正文写"建议放弃" —— 层级反了，真正该突出的结论成了正文。 */
+
+.wb-head { padding: var(--sp-4); }
+
+.wb-title-row {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--sp-3);
+}
+.wb-title-row > div { flex: 1; min-width: 0; }
+.wb-title-row .jd-link { flex: none; }
+
+.wb-job-title {
+  font-size: var(--fs-lg);
+  font-weight: 660;
+  letter-spacing: -.02em;
+  color: var(--text-1);
+  line-height: 1.3;
+  margin-bottom: 2px;
+}
+
+/* 下一步结论条：带 3px 左线表示紧迫度，结论本身加粗放大 */
+.wb-next {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 4px var(--sp-2);
+  margin-top: var(--sp-3);
+  padding: var(--sp-2) var(--sp-3);
+  border-radius: var(--r-sm);
+  background: var(--surface-1);
+  border-left: 3px solid var(--border-strong);
+}
+.wb-next.go { border-left-color: var(--accent); background: var(--accent-weak); }
+.wb-next.warn { border-left-color: var(--warn); background: var(--warn-bg); }
+.wb-next.muted { border-left-color: var(--border-strong); }
+
+.wb-next-label {
+  flex: none;
+  font-size: 10.5px;
+  font-weight: 650;
+  letter-spacing: .04em;
+  text-transform: uppercase;
+  color: var(--text-4);
+}
+.wb-next b {
+  font-size: var(--fs-base);
+  font-weight: 650;
+  color: var(--text-1);
+}
+.wb-next > span:last-child {
+  flex-basis: 100%;
+  font-size: var(--fs-sm);
+  line-height: 1.6;
+  color: var(--text-3);
+}
