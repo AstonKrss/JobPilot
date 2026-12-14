@@ -435,12 +435,17 @@ def _merge(partials: list[ResumeExtract]) -> dict:
 #     不覆盖任何原简历的画像。
 
 
-def merge_profiles(items: list[dict]) -> dict:
+async def merge_profiles(items: list[dict], *, semantic_dedupe: bool = True) -> dict:
     """把多份简历画像合并成一份。
 
     items 的每一项形如：
         {"resume_id": 42, "file_name": "...", "updated_at": "...", "profile": {...}}
     **必须按时间从旧到新排序**（新值覆盖旧值）。
+
+    semantic_dedupe=True 时，对合并后的要点再做一次**语义归并**：
+    不同简历对同一件事的不同措辞会被压成一条（选写得最好的那条）。
+    这是必需的 —— 实测一份经历的 12 条 highlights 实际只有 3 件事，
+    机械去重（字符串相等）完全抓不到。关掉它只用于测试与离线场景。
 
     返回：
         {"basic": ..., "skills": [...], "experiences": [...],
@@ -566,8 +571,42 @@ def merge_profiles(items: list[dict]) -> dict:
     if with_city:
         basic["current_city"] = max(with_city, key=lambda e: e.get("start") or "").get("city")
 
+    # ---- 语义归并 ----
+    # 机械去重只能抓"完全相同"的字符串。实测一份经历的 12 条要点里
+    # 同一件事被 3-4 种措辞重复描述（术语、主语、详略都不同），
+    # 字符串比较一条都抓不到。所以最后过一遍模型做语义归并。
+    #
+    # 为什么在这里做而不是在单份简历的 _merge 里：
+    #   单份简历内部重复少（同一次抽取的措辞一致），
+    #   跨简历才是重复的主要来源 —— 而 _merge 看不到其他简历。
+    deduped_count = {"experiences": 0, "projects": 0}
+    if semantic_dedupe:
+        from .dedupe import dedupe_highlights
+
+        for e in experiences.values():
+            before = len(e.get("highlights") or [])
+            if before <= 1:
+                continue
+            ctx = f"{e.get('company') or ''} {e.get('title') or ''}".strip()
+            e["highlights"] = await dedupe_highlights(e["highlights"], context=ctx)
+            deduped_count["experiences"] += before - len(e["highlights"])
+
+        for p in projects.values():
+            before = len(p.get("highlights") or [])
+            if before <= 1:
+                continue
+            p["highlights"] = await dedupe_highlights(
+                p["highlights"], context=p.get("name") or ""
+            )
+            deduped_count["projects"] += before - len(p["highlights"])
+
     n = len(items)
     notes.append(f"合并了 {n} 份简历：技能 {len(skills)} 个、项目 {len(projects)} 个、经历 {len(experiences)} 段")
+    if deduped_count["experiences"] or deduped_count["projects"]:
+        notes.append(
+            f"语义归并去掉 {deduped_count['experiences'] + deduped_count['projects']} 条重复要点"
+            f"（经历 {deduped_count['experiences']} 条、项目 {deduped_count['projects']} 条）"
+        )
     notes.append("工作年限取各版本最大值；学历取最高；其余标量以最新一份为准")
     return {
         "basic": basic,

@@ -411,7 +411,9 @@ async def merge_resumes(payload: MergeRequest | None = None) -> dict:
     if not items:
         raise HTTPException(status_code=400, detail="没有可合并的简历（需要先解析完成）")
 
-    merged = merge_profiles(items)
+    # merge_profiles 是 async 的：它内部会调模型做语义归并
+    # （不同简历对同一件事的不同措辞要压成一条）
+    merged = await merge_profiles(items)
     merged["resumes"] = [
         {"resume_id": it["resume_id"], "file_name": it["file_name"], "updated_at": it["updated_at"]}
         for it in items

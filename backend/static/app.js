@@ -529,7 +529,12 @@ document.getElementById('btn-upload').addEventListener('click', async (ev) => {
  */
 async function mergeProfiles(ev) {
   const box = document.getElementById('merge-result');
-  box.innerHTML = '<div class="empty">合并中…</div>';
+  // 合并要跑语义归并（每段经历/项目一次模型调用），5 份简历约 20 秒。
+  // 不给预期时间的话，用户会以为卡死了
+  box.innerHTML = `<div class="empty">
+    合并中…正在做语义归并（同一件事的不同写法会压成一条）<br>
+    <span style="font-size:12px;color:var(--faint)">约 15–30 秒</span>
+  </div>`;
   await withLoading(ev.currentTarget, '合并中', async () => {
     let data;
     try {
