@@ -998,7 +998,7 @@ async function tailorForJob(btn) {
 // 三种来源的交代方式。用户最在意"是不是我原来那份"，所以必须说清
 const ORIGIN_NOTE = {
   docx: '在你的原 Word 上只改文字，版式与样式未改动',
-  pdf_converted: '原文件是 PDF，已按原版式转成 Word 后只改文字；极个别细节可能与原 PDF 有微小差异',
+  pdf_converted: '原文件是 PDF，已按原版式转成 Word 后只改文字。PDF 没有段落结构，转换时相邻行可能被合并成一段（尤其条目间距较紧时），下载后建议扫一眼分段',
   rebuilt: '原 PDF 无法保版式转换，这份是按内容重建的，版式不是你的原版',
 };
 

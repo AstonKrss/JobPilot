@@ -303,6 +303,21 @@ def check_must_skills(
     if upgraded:
         summary += f"（{len(upgraded)} 项由语义判定补上）"
 
+    # 技能数很少时把门槛提到 100%（2026-12-15 端到端实测）
+    #   JD 只写 2 项必备时，命中 1 项 = 50% 正好过阈值。但"缺一半"在
+    #   只有 2 项的情况下意味着**缺了一个硬性能力**，不是"覆盖不够全面"。
+    #   实测：A（Java 后端）投「测试实习生」（必备 = Java + C/C++）
+    #   命中 Java、缺 C/C++ → 1/2 → 50% → pass。
+    #   一个要求 C++ 的岗对不会 C++ 的人就是不该投，投了浪费双方时间。
+    #   3 项以上才用 50%：那时"缺 1 项"确实可能只是不全面。
+    if len(must) == 1 and ratio < 1.0:
+        return RuleCheck(
+            "must_skills",
+            "必备技能",
+            Decision.REJECT,
+            f"{summary}，岗位只列了 1 项硬性要求，缺它即不匹配（缺：{'、'.join(miss)}）",
+        )
+
     if ratio < threshold:
         return RuleCheck(
             "must_skills",
