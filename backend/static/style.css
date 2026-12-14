@@ -1723,3 +1723,42 @@ button.primary.small {
   font-size: 12px;
   border-radius: 8px;
 }
+
+/* ---------- 简历画像摘要横幅 ---------- */
+/* 作用不是"好看"，是回答两个用户最常问的问题：
+   这解析出了什么 / 解析结果用来干嘛。也顺手把"简历画像"和
+   "求职偏好"两个概念在视觉上分开（它们在两个不同页面） */
+
+.profile-summary {
+  background: var(--primary-weak);
+  border-radius: var(--radius-s);
+  padding: 13px 15px;
+  margin-bottom: 14px;
+}
+.profile-summary-main { font-size: 13px; color: var(--primary-dark); }
+.profile-summary-main b { font-weight: 650; }
+
+.profile-summary-stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin-top: 9px;
+  font-size: 12.5px;
+  color: var(--muted);
+}
+.profile-summary-stats b {
+  color: var(--text);
+  font-size: 14px;
+  font-weight: 650;
+  margin-right: 2px;
+}
+
+.profile-summary-note {
+  margin-top: 10px;
+  padding-top: 9px;
+  border-top: 1px solid rgba(79, 70, 229, .16);
+  font-size: 11.5px;
+  line-height: 1.65;
+  color: var(--muted);
+}
+.profile-summary-note b { color: var(--primary-dark); font-weight: 550; }

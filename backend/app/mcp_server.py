@@ -168,7 +168,11 @@ async def resume_matches(
 
 @server.tool(
     name="profile_summary",
-    description="求职者长期画像概要：目标城市、届别、学历、外包/异地态度等（对话链路自动维护的结构化偏好）。",
+    description=(
+        "求职偏好概要：用户在对话里说过的目标城市、届别、学历、外包/异地态度等"
+        "（结构化偏好，用来筛岗位）。注意这不是简历画像 —— 简历里的学历/技能/"
+        "项目事实请用简历相关工具查。"
+    ),
 )
 def profile_summary() -> dict[str, Any]:
     from .memory import profile_repo

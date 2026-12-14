@@ -284,7 +284,7 @@
             <span class="chat-title-sub" id="chat-conv-id">新对话</span>
           </div>
           <div class="chat-top-actions">
-            <button class="link-btn" id="btn-profile-drawer">长期画像</button>
+            <button class="link-btn" id="btn-profile-drawer">求职偏好</button>
             <div class="hist-wrap">
               <button class="link-btn" id="btn-chat-history">历史会话</button>
               <div class="hist-menu" id="chat-history-menu"></div>
@@ -293,14 +293,19 @@
           </div>
         </header>
 
-        <!-- 长期画像抽屉：系统靠这些槽位理解用户，必须能看、能改、能删。
-             没有这个面板时，画像只存在于数据库和 prompt 里 ——
-             用户说不出"系统认为我想要什么"，也没法纠正抽错的值 -->
+        <!-- 求职偏好抽屉：系统靠这些槽位筛岗位，必须能看、能改、能删。
+             注意与「简历画像」区分：简历画像是 LLM 从简历文件里抽出的
+             客观事实（学历/学校/技能/项目），在「简历」页看；
+             这里是用户在对话里说的主观意愿（目标城市/岗位类型/薪资底线） -->
         <div class="profile-drawer" id="profile-drawer" hidden>
           <div class="profile-drawer-head">
             <div>
               <b>系统记住的求职偏好</b>
-              <p class="hint" style="margin:4px 0 0">这些值会进入每轮对话的 prompt。抽错了直接改，不想要的删掉。</p>
+              <p class="hint" style="margin:4px 0 0">
+                这些是你在对话里说过的意愿，用来<b>筛岗位</b>。抽错了直接改，不想要的删掉。<br>
+                学历、学校、技能、项目这些从简历里解析出来的事实不在这里 ——
+                它们决定<b>匹配分和定制简历</b>，去「简历」页看。
+              </p>
             </div>
             <button class="link-btn" id="btn-profile-close">收起</button>
           </div>
@@ -393,6 +398,6 @@
 </div>
 
 <div class="toast" id="toast"></div>
-<script src="./app.js?v=20261214c"></script>
+<script src="./app.js?v=20261214d"></script>
 </body>
 </html>

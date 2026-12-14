@@ -271,7 +271,12 @@ async function toggleResumeDetail(btn) {
   btn.textContent = '收起';
 }
 
-/** 画像 + 系统实际读到的原文。两者并排才能判断字段抽错是版面问题还是模型问题 */
+/** 简历画像 + 系统实际读到的原文。两者并排才能判断字段抽错是版面问题还是模型问题。
+ *
+ *  这里展示的是「简历画像」—— LLM 从文件里抽出的客观事实。
+ *  别和对话页的「求职偏好」混：偏好是用户说的话（筛岗位用），
+ *  这份画像是简历里的事实（算匹配分、定制简历用）。
+ */
 function renderResumeDetail(detail) {
   const p = detail.profile;
   const fileLink = `<a class="jd-link" href="/api/resumes/${detail.id}/file" target="_blank" rel="noreferrer">打开原始 PDF ↗</a>`;
@@ -313,7 +318,26 @@ function renderResumeDetail(detail) {
         ? `<ul class="tl-list">${x.highlights.map((h) => `<li>${esc(h)}</li>`).join('')}</ul>` : ''}
     </div>`).join('');
 
+  // 摘要横幅：用户最常问的两个问题（"这解析出了什么" / "解析结果用来干嘛"）
+  // 一次说清。技能数和项目数直接给数字，比让他自己数 chips 靠谱
+  const summary = `<div class="profile-summary">
+    <div class="profile-summary-main">
+      <b>简历画像</b>：从这份文件里解析出的客观事实
+    </div>
+    <div class="profile-summary-stats">
+      <span><b>${kv.length}</b> 项基本信息</span>
+      <span><b>${skills.length}</b> 个技能</span>
+      <span><b>${(p.projects || []).length}</b> 个项目</span>
+      <span><b>${(p.experiences || []).length}</b> 段经历</span>
+    </div>
+    <div class="profile-summary-note">
+      这份画像用来<b>算匹配分</b>、<b>跟 JD 比对技能缺口</b>、<b>定制简历</b>。
+      你在对话里说的求职意愿（目标城市、岗位类型）不在这里，去「对话」页右上角「求职偏好」看。
+    </div>
+  </div>`;
+
   return `
+    ${summary}
     <div class="jd-meta">${fileLink}</div>
     <div class="kv">
       ${kv.map(([k, v]) => `<div class="kv-item"><span class="k">${esc(k)}</span><span class="v">${esc(v)}</span></div>`).join('')}
@@ -2146,7 +2170,12 @@ document.getElementById('chat-samples').addEventListener('click', (ev) => {
   if (btn) sendChat(btn.dataset.sample);
 });
 
-/* ---------- 长期画像（L1 记忆） ---------- */
+/* ---------- 求职偏好（L1 记忆，对话里说的） ---------- */
+
+// 命名区分（很重要，用户被绕晕过）：
+//   求职偏好（本模块）   = 用户在对话里说的主观意愿 → 用来筛岗位
+//   简历画像（简历页）   = LLM 从简历文件抽出的客观事实 → 用来算匹配分和定制简历
+// 两者存在不同的表（user_profile / resume_profile），用途也不同
 
 // 槽位中文名。后端 writer.LABELS 有一份同样的，但前端要做「全部槽位都列出来，
 // 没值的显示为空」——只列已写入的，用户看不出还能被记住什么

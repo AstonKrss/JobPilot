@@ -362,7 +362,7 @@ async def handle_message(
             conn, conversation_id, settings.history_window_turns * 2
         )
 
-        # 长期画像：每次都要加载（它是唯一权威，且体量很小）
+        # 求职偏好：每次都要加载（它是唯一权威，且体量很小）
         try:
             prof = profile_repo.get_flat_profile(conn)
         except Exception as exc:  # noqa: BLE001
@@ -385,7 +385,7 @@ async def handle_message(
 
     # ---- PlanAgent：拆意图（一次模型调用） ----
     await step("理解你的需求…")
-    # 长期画像也进规划阶段：原来规划器看不到画像，用户说过"以后只找佛山"
+    # 求职偏好也进规划阶段：原来规划器看不到偏好，用户说过"以后只找佛山"
     # 它也只会看本轮消息和槽位，导致每次都要靠 clarify 再问一遍。
     # 画像在 prompt 里排第二段（稳定度仅次于召回背景），不会打碎缓存。
     plan_user = _render_plan_prompt(
@@ -795,7 +795,7 @@ def _render_plan_prompt(
 
     顺序不是随手排的 —— 服务端 KV-Cache 按**前缀**匹配，前缀一变后面全废：
         ① 召回背景（会话开场定一次，之后永不改）
-        ② 长期画像（低频变化）
+        ② 求职偏好（用户在对话里说的意愿，低频变化）
         ③ 最近对话（append-only，上一轮的内容成为下一轮的前缀）
         ④ 会话槽位（每轮都可能变）
         ⑤ 本轮消息（必变）
@@ -821,7 +821,7 @@ def _render_plan_prompt(
             # build_recall_block 自带「【过往结论，按相关度从上到下】」表头
             parts.append(recall_block.strip())
         if profile_block:
-            # _profile_block 自带「【求职者长期画像】」表头
+            # _profile_block 自带「【求职偏好（你在对话里说的）】」表头
             parts.append(profile_block.strip())
         if hist:
             lines = []
@@ -1063,9 +1063,15 @@ def _prefs_from_profile(prof: dict, cities: list | None) -> dict:
 
 
 def _profile_block(prof: dict) -> str:
-    """把画像拼成给模型看的一小段（约 300 token）。
+    """把**求职偏好**拼成给模型看的一小段（约 300 token）。
 
-    放在 prompt 最前面且内容稳定：画像变化是低频事件，
+    注意这里的「偏好」不是「简历画像」：简历画像（学历/学校/技能/项目）
+    存在 resume_profile 表，是 LLM 从简历文件里抽出来的客观事实；
+    这里是用户在对话里说的主观意愿（目标城市/岗位类型/薪资底线）。
+    两者用途不同 —— 偏好用来筛岗位，简历画像用来算匹配分和定制简历。
+    早年这段表头写作「求职者长期画像」，与简历画像撞名，已改。
+
+    放在 prompt 最前面且内容稳定：偏好变化是低频事件，
     所以不会因为这段而反复让服务端缓存失效。
     """
     if not prof:
@@ -1076,7 +1082,7 @@ def _profile_block(prof: dict) -> str:
         "hard_constraints": "硬性要求", "excluded_companies": "排除的公司",
         "accept_outsourcing": "接受外包", "accept_relocation": "接受异地",
     }
-    lines = ["【求职者长期画像】"]
+    lines = ["【求职偏好（你在对话里说的）】"]
     for key, value in prof.items():
         if value in (None, "", [], {}):
             continue
