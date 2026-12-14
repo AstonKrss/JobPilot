@@ -36,7 +36,7 @@ def list_current_job_profiles(conn: psycopg.Connection) -> list[dict]:
         SELECT j.id, p.title, p.company, p.city, p.job_nature, p.edu_level,
                p.edu_fulltime_required, p.exp_min, p.exp_max,
                p.must_have_skills, p.nice_to_have_skills, p.hard_constraint_evidence, j.detail_level,
-               j.url
+               j.url, p.salary_raw
           FROM job j
           JOIN job_profile p ON p.job_id = j.id AND p.is_current
          ORDER BY j.id
@@ -58,6 +58,10 @@ def list_current_job_profiles(conn: psycopg.Connection) -> list[dict]:
             "hard_constraint_evidence": r[11] or {},
             "detail_level": r[12] or "unknown",
             "url": r[13],
+            # 薪资：对话里的「工资要一天 200 以上」靠它过滤。
+            # 之前这里没 SELECT 这一列，tools_recall 读 j.get("salary_text")
+            # 永远是 None，整条薪资筛选是死代码 —— 用户提了条件，系统静默忽略。
+            "salary_raw": r[14],
         }
         for r in rows
     ]

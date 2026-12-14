@@ -77,13 +77,29 @@ def city_key(text: str | None) -> str:
     return s
 
 
+# 明显是街道地址而非城市名的特征：门牌号、路/街/道、楼/座/层、园区。
+# 真实库里有 6 个岗位的 city 是「储鑫路15号浙数文化科技园A座」——
+# 对任何期望城市都不匹配（既误杀杭州岗，又可能匹配到路名含城市名的）。
+_ADDRESS_RE = re.compile(r"\d+号|[路街道巷]\d*[号弄]?|\d+[楼座层]|园区|大厦|广场|中心$")
+
+
 def city_match(resume_city: str | None, jd_city: str | None) -> bool:
     a, b = city_key(resume_city), city_key(jd_city)
     if not a or not b:
         return False
     if a == b:
         return True
-    # 「北京」与「北京海淀」视为同城。限定长度 >= 2，避免单字误命中
+
+    # 「南京」不该匹配「南京东路」。JD 侧是地址串时，只认完全相等或
+    # 「城市 + 区」的形式（地址串一律不算同城，交给 NEED_CONFIRM）。
+    if _ADDRESS_RE.search(str(jd_city or "")):
+        return False
+
+    # 「北京」与「北京海淀」视为同城。
+    # 边界：这里允许「北京上海」也被判同城 —— 真实 JD 不会把两个城市连写在
+    # city 字段里（那种情况在原始 JD 里是「北京/上海」，归一后仍有 / 分隔）。
+    # 想彻底区分需要一份城市名表做反向校验，成本大于收益，先不做。
+    # 地址串（南京东路、储鑫路15号…）已经在上面按 _ADDRESS_RE 挡掉了。
     return (len(a) >= 2 and a in b) or (len(b) >= 2 and b in a)
 
 

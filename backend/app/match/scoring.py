@@ -167,5 +167,13 @@ def info_completeness(job: dict) -> tuple[float, list[str]]:
     而写得认真的岗位因为要求多、命中不满反而被扣。
     现在把"可评性"独立成一个维度：分数只在字段足够时才对外可见。
     """
-    missing = [f for f in INFO_FIELDS if not job.get(f)]
+    # 判缺失用 `is None`，不用 `not` —— 后者会把 exp_min=0 当成缺失。
+    # 0 是合法值（"应届 / 经验不限"），真实库里有 13 个这样的岗位，
+    # 它们全是校招/实习岗，也就是这个产品的主要目标岗。用 `not` 会让
+    # 这些岗位系统性掉到 confidence 0.67/0.5，甚至不给参考分。
+    _ZERO_OK = {"exp_min", "exp_max"}
+    missing = [
+        f for f in INFO_FIELDS
+        if (job.get(f) is None if f in _ZERO_OK else not job.get(f))
+    ]
     return round(1 - len(missing) / len(INFO_FIELDS), 2), missing

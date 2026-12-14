@@ -309,7 +309,15 @@ def get_radar(
             profile = match_repo.get_current_profile(conn, rid)
             if profile:
                 engine_jobs = [_engine_view(j) for j in jobs]
+                # accept_relocation=True 是刻意的，不是漏改：
+                # 雷达把「城市」交给 distance 轴算分（weight_distance），
+                # 如果这里再按城市硬否决一次，同一件事会被罚两遍。
+                # 匹配页没有 distance 轴，城市必须是硬约束 —— 所以两边结论
+                # 允许在"城市"这一维上不同，页面上有文案说明这个差别。
                 for r in rank(profile, engine_jobs, {"accept_relocation": True,
+                                                    # 实习开关与匹配页同源（都用 stage 推），
+                                                    # 这一条必须一致，否则会出现
+                                                    # 「雷达说达标、工作台说只找全职」的矛盾
                                                     "accept_outsourcing": pref["accept_outsourcing"],
                                                     "accept_internship": pref["stage"] != "campus",
                                                     "accept_parttime": False,

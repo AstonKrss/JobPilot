@@ -149,18 +149,33 @@ def recall_and_rank(
 
     filtered: dict[str, int] = {}
     # 薪资下限过滤：只过滤**明确低于预期**的，未知薪资的保留（不惩罚信息缺失）
+    #
+    # 2026-12-14 修：库里的字段名是 salary_raw（job_profile 列），
+    # 而这里原来读 salary_text / salary —— 两个键都不存在，
+    # _parse_salary_monthly 永远拿到 None，整段过滤是死代码。
+    # 用户说「工资要一天 200 以上」，系统照常返回日薪不明的岗位，
+    # 回复里也不提「薪资条件没生效」。现在三处都认。
     if salary_min_daily:
         floor = salary_min_daily * 22
         kept: list[dict] = []
         dropped = 0
+        unknown = 0
         for j in candidates:
-            monthly = _parse_salary_monthly(j.get("salary_text") or j.get("salary"))
-            if monthly is not None and monthly < floor:
+            raw = j.get("salary_raw") or j.get("salary_text") or j.get("salary")
+            monthly = _parse_salary_monthly(raw)
+            if monthly is None:
+                unknown += 1
+                kept.append(j)
+                continue
+            if monthly < floor:
                 dropped += 1
                 continue
             kept.append(j)
         if dropped:
-            filtered[f"薪资低于 {salary_min_daily} 元/天"] = dropped
+            filtered[f"薪资低于 {salary_min_daily} 元/天（按 22 天算月薪）"] = dropped
+        # 未知薪资要如实报出来，否则用户以为筛选生效了
+        if unknown and dropped == 0:
+            filtered[f"薪资未标注、未参与过滤"] = unknown
         candidates = kept
 
     # 四层判定
