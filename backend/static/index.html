@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>小新求职 · 本地求职副驾</title>
 <link rel="icon" href="./logo96.png" type="image/png">
-<link rel="stylesheet" href="./style.css?v=20261029c">
+<link rel="stylesheet" href="./style.css?v=20261214v9">
 </head>
 <body>
 
@@ -20,13 +20,58 @@
       </span>
     </div>
     <nav class="tabs">
-      <button class="tab active" data-view="resumes">简历</button>
-      <button class="tab" data-view="jobs">岗位</button>
-      <button class="tab" data-view="radar">发现</button>
-      <button class="tab" data-view="match">匹配</button>
-      <button class="tab" data-view="workbench">工作台</button>
-      <button class="tab" data-view="review">建议</button>
-      <button class="tab" data-view="chat">对话</button>
+      <button class="tab active" data-view="resumes">
+        <svg class="tab-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/>
+          <path d="M14 3v5h5"/><path d="M9 13h6"/><path d="M9 17h4"/>
+        </svg>
+        <span>简历</span>
+      </button>
+      <button class="tab" data-view="jobs">
+        <svg class="tab-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <rect x="2.5" y="7" width="19" height="13" rx="2.5"/>
+          <path d="M8.5 7V5.5A1.5 1.5 0 0 1 10 4h4a1.5 1.5 0 0 1 1.5 1.5V7"/>
+          <path d="M2.5 12.5h19"/>
+        </svg>
+        <span>岗位</span>
+      </button>
+      <button class="tab" data-view="radar">
+        <svg class="tab-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4.5"/>
+          <path d="M12 12 18.4 5.6"/>
+        </svg>
+        <span>发现</span>
+      </button>
+      <button class="tab" data-view="match">
+        <svg class="tab-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/>
+          <circle cx="12" cy="12" r="1.4" fill="currentColor" stroke="none"/>
+        </svg>
+        <span>匹配</span>
+      </button>
+      <button class="tab" data-view="workbench">
+        <svg class="tab-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <rect x="3" y="4" width="7.5" height="7" rx="1.6"/>
+          <rect x="13.5" y="4" width="7.5" height="4.4" rx="1.6"/>
+          <rect x="3" y="13.6" width="7.5" height="6.4" rx="1.6"/>
+          <rect x="13.5" y="11" width="7.5" height="9" rx="1.6"/>
+        </svg>
+        <span>工作台</span>
+      </button>
+      <button class="tab" data-view="review">
+        <svg class="tab-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M12 3.5l1.9 4.2 4.6.6-3.4 3.2.9 4.5L12 13.9 8 16l.9-4.5L5.5 8.3l4.6-.6z"/>
+          <path d="M18.5 17.5v3"/><path d="M20 19h-3"/>
+        </svg>
+        <span>建议</span>
+      </button>
+      <button class="tab" data-view="chat">
+        <svg class="tab-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M20.5 11.6c0 4.2-3.8 7.6-8.5 7.6-1 0-2-.15-2.9-.44L4.5 20.4l1.2-3.5A7.2 7.2 0 0 1 3.5 11.6C3.5 7.4 7.3 4 12 4s8.5 3.4 8.5 7.6z"/>
+          <path d="M8.5 11.5h.01"/><path d="M12 11.5h.01"/><path d="M15.5 11.5h.01"/>
+        </svg>
+        <span>对话</span>
+      </button>
     </nav>
     <div class="sidebar-foot">
       <div class="health" id="health" title="本地服务与数据状态">检查中</div>
@@ -414,6 +459,6 @@
 </div>
 
 <div class="toast" id="toast"></div>
-<script src="./app.js?v=20261214e"></script>
+<script src="./app.js?v=20261214v9"></script>
 </body>
 </html>

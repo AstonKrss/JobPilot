@@ -69,16 +69,34 @@ function setStatus(id, text, kind = '') {
   node.className = 'status' + (kind ? ' ' + kind : '');
 }
 
+/**
+ * 骨架屏：数据在路上时先给形状，比「加载中…」一行灰字更有反馈感。
+ *
+ * 为什么只在首次加载用
+ *   刷新（比如重解析后重拉）如果也闪骨架屏，页面会一直抖。
+ *   已经有数据时应该保持旧内容，静默替换 —— 这是列表刷新和首次加载的区别。
+ */
+function showSkeleton(box, rows = 3) {
+  if (!box) return;
+  box.innerHTML = Array.from({ length: rows })
+    .map(() => '<div class="skeleton skeleton-row"></div>')
+    .join('');
+}
+
 /** 按钮执行期间禁用并改文案，避免长任务被重复点击 */
 async function withLoading(btn, label, fn) {
   const original = btn.textContent;
   btn.disabled = true;
   btn.textContent = label;
+  // 转圈动画靠这个 class（见 style.css 的 button.is-loading）：
+  // 纯文字「匹配中…」在按钮里不构成"还在动"的信号
+  btn.classList.add('is-loading');
   try {
     return await fn();
   } finally {
     btn.disabled = false;
     btn.textContent = original;
+    btn.classList.remove('is-loading');
   }
 }
 
@@ -88,6 +106,59 @@ async function withLoading(btn, label, fn) {
 // 点 tab 没反应、hash 也恢复不了 —— 加「工作台」时就漏了，查了两轮才定位
 const VIEWS = ['resumes', 'jobs', 'radar', 'match', 'workbench', 'review', 'chat'];
 
+/**
+ * 给列表项注入错峰序号，配合 CSS 的 animation-delay 做入场动画。
+ *
+ * 为什么用 JS 注入 --i 而不是 CSS nth-child
+ *   列表长度是动态的（简历 8 份、岗位 116 个）。CSS 只能硬编码前 N 项，
+ *   第 N+1 项突然没动画会显得很突兀。而且重渲染之后序号要重算，
+ *   CSS 做不到"每次渲染都从头开始错峰"。
+ *
+ * 只对屏幕内可见的项做动画：116 个岗位全部参与动画会让主线程卡一下，
+ * 而且用户也看不到下面那些。
+ */
+function staggerList(container, selector = '.item', limit = 14) {
+  if (!container) return;
+  const items = container.querySelectorAll(selector);
+  items.forEach((el, i) => {
+    if (i < limit) {
+      el.style.setProperty('--i', String(i));
+      // 重设动画：同一次渲染内元素是新插入的，但如果是"复用已有 DOM 更新内容"
+      // 就要显式重置，否则动画只在第一次播
+      el.style.animation = 'none';
+      void el.offsetWidth;  // 强制 reflow，让上面的 none 生效
+      el.style.animation = '';
+    } else {
+      el.style.setProperty('--i', '0');
+    }
+  });
+}
+
+/**
+ * 滚动揭示：卡片进入视口时淡入上浮。
+ *
+ * 用 IntersectionObserver 而不是监听 scroll：
+ *   scroll 事件每帧都触发，要在回调里做 getBoundingClientRect（强制同步布局），
+ *   长列表下会明显掉帧。IO 是浏览器内部算好的，回调只在真正进入/离开时跑。
+ */
+let revealObserver = null;
+function observeReveal(root = document) {
+  if (!('IntersectionObserver' in window)) return;
+  if (!revealObserver) {
+    revealObserver = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (!entry.isIntersecting) return;
+        entry.target.classList.add('reveal-in');
+        revealObserver.unobserve(entry.target);  // 只播一次
+      });
+    }, { rootMargin: '0px 0px -8% 0px', threshold: 0.04 });
+  }
+  root.querySelectorAll('.panel:not(.reveal):not(.reveal-in)').forEach((el) => {
+    el.classList.add('reveal');
+    revealObserver.observe(el);
+  });
+}
+
 function activateView(name) {
   if (!VIEWS.includes(name)) return;
   document.querySelectorAll('.tab').forEach((t) => {
@@ -96,6 +167,10 @@ function activateView(name) {
   document.querySelectorAll('.view').forEach((v) => {
     v.classList.toggle('active', v.id === 'view-' + name);
   });
+  // 切到新视图后，把该视图里的卡片重新纳入观察（新视图的卡片之前是 display:none，
+  // IO 对隐藏元素不会触发回调）
+  const view = document.getElementById('view-' + name);
+  if (view) observeReveal(view);
 }
 
 /**
@@ -192,6 +267,8 @@ function renderResumes() {
         <div class="resume-body" data-body="${r.id}"></div>
       </div>`;
   }).join('');
+
+  staggerList(box);
 
   box.querySelectorAll('[data-view-resume]').forEach((btn) => {
     btn.addEventListener('click', () => toggleResumeDetail(btn));
@@ -724,6 +801,8 @@ function renderJobs() {
           <div class="jd-body" data-job-body="${j.id}"></div>
         </div>`;
     }).join('');
+
+    staggerList(box);
 
     box.querySelectorAll('[data-view-job]').forEach((btn) => {
       btn.addEventListener('click', () => toggleJobDetail(btn));
@@ -3207,6 +3286,12 @@ window.addEventListener('hashchange', () => {
   }
 });
 
+// 首屏先铺骨架屏，再拉数据。
+// 直接等 fetch 的话，用户会看到约 100ms 的空白 + 一次布局跳动；
+// 骨架屏把这段时间变成"内容正在成形"，感知等待更短
+showSkeleton(document.getElementById('resume-list'), 4);
+showSkeleton(document.getElementById('job-list'), 5);
+
 loadResumes().then(fillWorkbenchSelects).catch(() => {});
 loadJobs()
   .then(() => {
@@ -3214,3 +3299,6 @@ loadJobs()
     if (initialView === 'workbench') loadWorkbenchStats();
   })
   .catch(() => {});
+
+// 首屏卡片纳入滚动揭示观察
+observeReveal();
