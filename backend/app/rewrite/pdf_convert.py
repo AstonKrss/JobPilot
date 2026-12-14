@@ -189,9 +189,86 @@ def _normalize_layout(path: Path) -> None:
         # 等比缩完之后再单独把邮箱列拉够，否则 @qq.com 必然折行
         changed += _widen_email_column(table, table_usable)
 
+    # 第四类通病：把一行拆成两三个段落。
+    # 实测（2026-12-14）：原件「系统工程师实习」是一行，转换后变成
+    # 「系统工程师」+「实习」两段；项目名「JobPilot | 智能求职决策 Agent」
+    # 被断成三行。这类断行肉眼一看就知道是错的，但会污染句子的可读性，
+    # 也让下游按段落改写时把半句话当成完整句子。
+    merged = _merge_split_lines(doc)
+    if merged:
+        changed += merged
+
     if changed:
         doc.save(str(path))
-        logger.info("已修正转换后表格的行高/列宽 %d 处", changed)
+        logger.info("已修正转换后排版 %d 处（表格 %d + 段落合并 %d）", changed, changed - merged, merged)
+
+
+# 行首不能是这些字符：出现说明是折行，不是新段落
+_CONTINUATION_HEADS = tuple("，。；：、）)】」』,.;:!?！？%")
+
+
+def _looks_like_headline(text: str) -> bool:
+    """短、无句号、不像正文的行 —— 大概是小标题/姓名/职位名。"""
+    t = text.strip()
+    if not t or len(t) > 24:
+        return False
+    return not t.endswith(("。", ".", "；", "；", "!", "！"))
+
+
+def _merge_split_lines(doc) -> int:
+    """把被 pdf2docx 误拆的段落合回去。
+
+    只做两种最保守的合并，宁可不合也不乱合：
+
+      1. 上一段很短（≤12 字，像人名/职位名）、下一段也很短且
+         以汉字或字母开头 —— 典型的「系统工程师」/「实习」拆开。
+      2. 下一段以标点开头（逗号/句号/右括号）或上一段以逗号结尾 ——
+         任何情况下新段落都不会这么开头。
+
+    跳过表格内的段落：表格的每个单元格本来就该是独立段落。
+    """
+    from docx import Document  # noqa: F401 - 仅为类型提示
+
+    paras = doc.paragraphs
+    if len(paras) < 2:
+        return 0
+
+    merged = 0
+    i = 1
+    while i < len(paras):
+        prev, cur = paras[i - 1], paras[i]
+        a, b = prev.text.strip(), cur.text.strip()
+        if not a or not b:
+            i += 1
+            continue
+
+        should_merge = False
+        if _looks_like_headline(a) and len(a) <= 12 and not a.endswith(_CONTINUATION_HEADS):
+            # 上一行短且不是完整句，下一行开头不是大写标题词
+            if b[0] in _CONTINUATION_HEADS:
+                should_merge = True
+            elif len(b) <= 8 and _looks_like_headline(b):
+                should_merge = True
+        if b[0] in _CONTINUATION_HEADS:
+            should_merge = True
+
+        if should_merge:
+            # 保留 prev 的第一个 run 的样式，把文字拼成一段
+            joined = a + ("" if b[0] in _CONTINUATION_HEADS else " ") + b
+            runs = prev.runs
+            if runs:
+                runs[0].text = joined
+                for r in runs[1:]:
+                    r.text = ""
+            else:
+                prev.add_run(joined)
+            # 删掉 cur 这个段落元素
+            cur._element.getparent().remove(cur._element)
+            merged += 1
+            continue
+        i += 1
+
+    return merged
 
 
 def convert_pdf_to_docx(src: Path, dst: Path) -> bool:
