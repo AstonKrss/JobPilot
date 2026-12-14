@@ -74,6 +74,20 @@ def main() -> int:
         print(f"[{'PASS' if ok else 'FAIL'}] 中文数字解析 {text} = {expect}，实际 {got}")
         cases.append(ok)
 
+    # ===== 纯中文伪造的穿透案例 =====
+    # 来源：2026-12-14 白盒审计 + 简历改写审查两个 agent 独立实测
+    # 旧实现只查数字和拉丁专名，以下全部能通过 —— 而 prompt 里写着"不得提高职责"。
+    # 这些不是假想，是实际构造出来并写进 docx 验证过的。
+    forgery = [
+        ("主导 Kafka 集群架构设计与容量规划", False, "参与→主导 + 凭空加架构设计"),
+        ("在阿里巴巴负责交易系统稳定性建设", False, "凭空加中文公司名"),
+        ("带领十人团队完成核心系统重构", False, "单字数词「十人」"),
+        ("服务亿级用户", False, "单字数词「亿级」"),
+        ("主导支付核心链路的稳定性与性能优化", False, "负责→主导（抬高）"),
+    ]
+    for text, should_pass, note in forgery:
+        cases.append(run(f"拦截伪造：{note}", text, should_pass))
+
     total = sum(cases)
     print(f"\n{total}/{len(cases)} 通过")
     return 0 if total == len(cases) else 1
