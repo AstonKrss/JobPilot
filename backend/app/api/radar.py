@@ -346,7 +346,7 @@ def get_radar(
                 continue
             items.append(item)
 
-        # 排序和匹配引擎同口径：先按结论（可达 > 勉强 > 待确认 > 不可达），
+        # 排序和匹配引擎同口径：先按结论（达标 > 够一够 > 待确认 > 不可达），
         # 再按雷达分。只按分排会把"字段缺失、结论不可信"的岗位顶到前面，
         # 而它们恰恰是最不该先看的
         order = {"reachable": 0, "stretch": 1, "unknown": 2, "blocked": 3}
@@ -373,6 +373,19 @@ def get_radar(
         },
         "items": keep,
     }
+
+
+def _tally(items: list[dict]) -> str:
+    """把"能投"拆成达标和够一够两个数。
+
+    直接说"能投 17 个"会和首页「可达岗位 14」打架 —— 后者只算 reachable。
+    两个数都对，但用户会以为有一个是错的，所以这里必须说清构成。
+    """
+    reach = sum(1 for i in items if i["gate"]["grade"] == "reachable")
+    stretch = sum(1 for i in items if i["gate"]["grade"] == "stretch")
+    if stretch:
+        return f"达标 {reach} + 够一够 {stretch}"
+    return f"达标 {reach}"
 
 
 def _verdict(items: list[dict], counts: Counter, offtopic: int) -> dict:
@@ -405,7 +418,7 @@ def _verdict(items: list[dict], counts: Counter, offtopic: int) -> dict:
         return {
             "level": "warn",
             "text": (
-                f"只有 {len(good)} 个能投，而且都不在你的首选公司里。"
+                f"只有 {len(good)} 个能投（{_tally(items)}），而且都不在你的首选公司里。"
                 f"剩下 {blocked} 个岗位卡在硬条件上（其中 {offtopic} 个方向不对口）。"
                 "继续按现有关键词搜增量有限，建议改按公司名直搜。"
             ),
@@ -414,14 +427,14 @@ def _verdict(items: list[dict], counts: Counter, offtopic: int) -> dict:
         return {
             "level": "warn",
             "text": (
-                f"可投 {len(good)} 个，但没有一个来自你设为优先梯队的公司。"
+                f"能投 {len(good)} 个（{_tally(items)}），但没有一个来自你设为优先梯队的公司。"
                 f"另有 {blocked} 个已排除（{offtopic} 个方向不对口，其余卡在届别、经验或城市上）。"
             ),
         }
     return {
         "level": "ok",
         "text": (
-            f"可投 {len(good)} 个，其中 {len(strong)} 个来自你设为优先梯队的公司。"
+            f"能投 {len(good)} 个（{_tally(items)}），其中 {len(strong)} 个来自你设为优先梯队的公司。"
             f"另有 {blocked} 个已排除（{offtopic} 个方向不对口），不会占用你的注意力。"
         ),
     }

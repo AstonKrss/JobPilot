@@ -504,9 +504,21 @@ def list_jobs(
 
 
 def count_jobs_by_source(conn: psycopg.Connection) -> dict[str, int]:
-    """各平台岗位数，用于界面上的分类标签。"""
+    """各平台岗位数，用于界面上的分类标签。
+
+    口径必须与 list_jobs 一致：只算有画像的岗位。聊天同步会建只有标题的
+    骨架 job 行（没有 job_profile），它们不会出现在列表里 —— 如果这里把
+    它们算进去，"全部平台"的总数会比列表实际条数多，用户会看到
+    「全部平台 151」但列表只有 149 条。
+    """
     rows = conn.execute(
-        "SELECT source, count(*) FROM job GROUP BY source ORDER BY count(*) DESC"
+        """
+        SELECT j.source, count(*)
+          FROM job j
+          JOIN job_profile p ON p.job_id = j.id AND p.is_current
+         GROUP BY j.source
+         ORDER BY count(*) DESC
+        """
     ).fetchall()
     return {str(r[0] or "unknown"): int(r[1]) for r in rows}
 

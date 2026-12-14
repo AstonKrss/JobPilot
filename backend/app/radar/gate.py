@@ -28,7 +28,7 @@ EXP_STRETCH_MAX = 2
 # 超过这个值判为社招岗，校招/实习不投
 EXP_BLOCK_MIN = 3
 
-GRADE_LABEL = {"reachable": "可达", "stretch": "勉强", "blocked": "不可达", "unknown": "待确认"}
+GRADE_LABEL = {"reachable": "达标", "stretch": "够一够", "blocked": "不可达", "unknown": "待确认"}
 
 # ---------------------------------------------------------------------------
 # 先判方向，再判门槛

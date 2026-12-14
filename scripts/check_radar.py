@@ -105,7 +105,7 @@ def main() -> int:
     g = gate.evaluate(job(exp_min=3), PREF)
     check("要求 3 年 → 不可达（社招岗）", g["grade"] == "blocked", g["blockers"])
     g = gate.evaluate(job(exp_min=2), PREF)
-    check("要求 2 年 → 勉强", g["grade"] == "stretch", g["cautions"])
+    check("要求 2 年 → 够一够", g["grade"] == "stretch", g["cautions"])
     g = gate.evaluate(job(exp_min=None), PREF)
     check("经验未标 → 不因经验被否", g["grade"] != "blocked")
 

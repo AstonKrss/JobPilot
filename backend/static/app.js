@@ -1020,6 +1020,7 @@ const PLATFORM_META = {
   boss: { label: 'BOSS直聘', cls: 'boss' },
   liepin: { label: '猎聘', cls: 'liepin' },
   zhaopin: { label: '智联招聘', cls: 'zhaopin' },
+  careers: { label: '官网', cls: 'careers' },
   manual: { label: '手动粘贴', cls: 'manual' },
 };
 
@@ -1055,8 +1056,6 @@ function renderPlatformBar() {
 function renderJobs() {
   const box = document.getElementById('job-list');
   const scored = Object.keys(state.jobScores).length > 0;
-  document.getElementById('job-count').textContent =
-    state.jobs.length ? `共 ${state.jobs.length} 个` : '';
 
   // 有分数时排序：默认按分数降序（最直观），也可切成"通过优先"（与匹配页同口径）。
   // 分数是本地规则算的，切换简历可以即时重排，不花模型调用
@@ -1065,6 +1064,14 @@ function renderJobs() {
   const visible = state.jobSource
     ? state.jobs.filter((j) => (j.source || 'manual') === state.jobSource)
     : state.jobs;
+
+  // 计数必须跟着筛选走。原来固定用 state.jobs.length，
+  // 点「官网」筛出 36 条，头上还写「共 149 个」—— 看起来像筛选没生效。
+  document.getElementById('job-count').textContent = !state.jobs.length
+    ? ''
+    : state.jobSource
+      ? `共 ${visible.length} 个 / 全库 ${state.jobs.length} 个`
+      : `共 ${state.jobs.length} 个`;
 
   const jobs = scored
     ? [...visible].sort((a, b) => {
@@ -1378,6 +1385,11 @@ function renderMatches(data) {
       <div class="summary-item reject"><div class="n">${counts.reject || 0}</div><div class="t">否决</div></div>
       <div class="summary-item"><div class="n">${data.total_jobs || 0}</div><div class="t">已比对岗位</div></div>
     </div>
+    <p class="hint">
+      这里的「通过」比发现页的「达标」少，是两个口径：
+      发现页只过<b>硬门槛</b>（学历/城市/性质/届别），这里还要过<b>技能缺口 ≥50%</b>。
+      所以岗位可能过硬门槛、但技能差太远 —— 那是 3 和 14 的差别，不是算错。
+    </p>
     <div class="cmp-bar" id="cmp-bar" hidden>
       已选 <b id="cmp-count">0</b> 个岗位
       <button id="btn-cmp" class="small primary" disabled>至少选 2 个</button>
@@ -1627,6 +1639,9 @@ async function runMatch(force) {
         ? `命中缓存 · ${formatWhen(data.cached_at)}算的`
         : `实算 ${((data.elapsed_ms || 0) / 1000).toFixed(1)}s`;
       setStatus('match-status', `已比对 ${data.total_jobs} 个岗位 · ${how}`, 'done');
+      // 有结果了就把引导块收起来，别让它占着视线
+      const emptyBox = document.getElementById('match-empty');
+      if (emptyBox) emptyBox.style.display = 'none';
       renderMatches(data);
       loadAdvice(resumeId);
     } catch (e) {
@@ -3089,8 +3104,8 @@ const TIER_META = {
 };
 
 const GRADE_META = {
-  reachable: { cls: 'ok', label: '可达' },
-  stretch: { cls: 'warn', label: '勉强' },
+  reachable: { cls: 'ok', label: '达标' },
+  stretch: { cls: 'warn', label: '够一够' },
   unknown: { cls: 'info', label: '待确认' },
   blocked: { cls: 'bad', label: '已排除' },
 };
@@ -3142,14 +3157,28 @@ function renderRadarVerdict(data) {
     `<span class="stat-chip ${cls}"><b>${n}</b>${label}</span>`;
   const gaps = data.data_gaps || {};
 
+  // 四个数字是同一次分档的结果，必须让用户能一眼对上账：
+  //   可达 + 够一够 + 待确认 + 已排除 = 全库。
+  // 之前 chip 写「个勉强」——「勉强」是我当初判"能不能投"时的口语，
+  // 用户读成"不建议投"，和 stretch 的语义（够一够能到）相反。
+  const sum = (counts.reachable || 0) + (counts.stretch || 0)
+            + (counts.unknown || 0) + (counts.blocked || 0);
+  const balanced = sum === (data.total_jobs || 0);
+
   box.innerHTML = `
     <div class="panel verdict-panel ${v.level}">
       <div class="verdict-text">${esc(v.text)}</div>
       <div class="verdict-stats">
-        ${chip(counts.reachable || 0, '个可达', 'ok')}
-        ${chip(counts.stretch || 0, '个勉强', 'warn')}
+        ${chip(counts.reachable || 0, '个达标', 'ok')}
+        ${chip(counts.stretch || 0, '个够一够', 'warn')}
         ${chip(counts.unknown || 0, '个待确认', 'info')}
         ${chip(counts.blocked || 0, '个已排除', 'bad')}
+      </div>
+      <div class="verdict-gap">
+        全库 ${data.total_jobs || 0} 个：
+        ${counts.reachable || 0} 达标 + ${counts.stretch || 0} 够一够 + ${counts.unknown || 0} 待确认 + ${counts.blocked || 0} 已排除
+        = ${sum}${balanced ? ' ✓' : '（对不上，这是 bug）'}。
+        首页的「可达岗位」只算达标那一档。
       </div>
       ${gaps.no_company
         ? `<div class="verdict-gap">其中 ${gaps.no_company} 个岗位没抓到公司名，无法评价公司质量；点开原站详情页重新抓一次就能补上。</div>`

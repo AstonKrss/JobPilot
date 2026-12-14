@@ -738,6 +738,7 @@ input[type="file"]::file-selector-button {
 .badge.plat.boss { background: #e8f3ff; border-color: transparent; color: #1069c8; }
 .badge.plat.liepin { background: #fff0e6; border-color: transparent; color: #b8560f; }
 .badge.plat.zhaopin { background: #e9f7ec; border-color: transparent; color: #1c7a3d; }
+.badge.plat.careers { background: #f3ecff; border-color: transparent; color: #6a3db8; }
 .badge.plat.manual { background: var(--surface-3); border-color: transparent; color: var(--text-3); }
 
 /* 空状态：不要虚线框（那是"坏掉了"的语感），用居中浅色文字 */
@@ -1035,4 +1036,5 @@ input[type="file"]::file-selector-button {
   .badge.plat.boss { background: #16243a; color: #7cc0ff; }
   .badge.plat.liepin { background: #2c1e12; color: #f5a86b; }
   .badge.plat.zhaopin { background: #14291e; color: #7ade9e; }
+  .badge.plat.careers { background: #241a33; color: #bfa3f0; }
 }

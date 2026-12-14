@@ -106,28 +106,32 @@
         <div class="skeleton" style="height:82px"></div>
       </div>
 
+      <!-- 面板按高度配对，别按"业务重要度"排。
+           「下一步」和「记忆」内容都长，放一行；「该跟进」和「分数校准」
+           都只有一两行，放一行。原来的排法是下一步(高)|该跟进(矮) 和
+           记忆(中)|校准(矮)，右栏一路留洞 —— 截图看起来像加载失败。 -->
       <div class="home-grid">
         <div class="panel" id="home-next">
           <div class="panel-head"><h2>下一步</h2></div>
           <div id="home-next-box"><div class="empty">加载中…</div></div>
         </div>
 
-        <div class="panel" id="home-followups">
-          <div class="panel-head">
-            <h2>该跟进</h2>
-            <span class="count" id="home-followups-count"></span>
-          </div>
-          <div id="home-followups-box"><div class="empty">加载中…</div></div>
-        </div>
-      </div>
-
-      <div class="home-grid">
         <div class="panel" id="home-memory">
           <div class="panel-head">
             <h2>记忆</h2>
             <span class="count">画像 + 情节</span>
           </div>
           <div id="home-memory-box"><div class="empty">加载中…</div></div>
+        </div>
+      </div>
+
+      <div class="home-grid">
+        <div class="panel" id="home-followups">
+          <div class="panel-head">
+            <h2>该跟进</h2>
+            <span class="count" id="home-followups-count"></span>
+          </div>
+          <div id="home-followups-box"><div class="empty">加载中…</div></div>
         </div>
 
         <div class="panel" id="home-calib">
@@ -408,6 +412,23 @@
           <span class="hint" style="margin:0">期望城市留空时，按简历推断的当前城市判断。</span>
         </div>
         <p class="status" id="match-status"></p>
+      </div>
+      <!-- 空状态：没跑过匹配时这里原本是一片空白，看起来像页面没加载完。
+           先说清"点一下会得到什么"，用户才知道值不值得等这 5-20 秒。 -->
+      <div class="panel match-empty" id="match-empty">
+        <div class="empty-state">
+          <h3>点「开始匹配」后会发生什么</h3>
+          <ol class="match-steps">
+            <li><b>先过四道硬门槛</b> —— 学历、城市、工作性质、必备技能。任一条不符就直接排除，
+              <b>不会用"技能很强"加分抵消</b>：学历不够就是不够。</li>
+            <li><b>再按信息完整度压序</b> —— 只抓到摘要的岗位排在有完整 JD 的后面，
+              因为"信息不全的高分"不可信。</li>
+            <li><b>最后才会给参考分</b> —— 必备技能 60 + 加分技能 20 + 经验年限 20。
+              这个分数是<b>相对排序</b>，不是录用概率。</li>
+          </ol>
+          <p class="hint">全库 149 个岗位，纯本地规则跑一遍约 5-20 秒（取决于要不要调模型判技能）。
+            不会花模型调用。</p>
+        </div>
       </div>
       <div id="advice-box"></div>
       <div id="cmp-panel"></div>

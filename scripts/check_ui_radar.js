@@ -72,7 +72,7 @@ const RADAR = {
       },
       gate: {
         grade: 'reachable',
-        label: '可达',
+        label: '达标',
         offtopic: false,
         distance: 1,
         distance_label: '同城',
@@ -100,7 +100,7 @@ const RADAR = {
       company_score: { score: 50, tier: 'T2', label: '保底', reasons: ['没有识别出公司，无法评价'] },
       gate: {
         grade: 'stretch',
-        label: '勉强',
+        label: '够一够',
         offtopic: false,
         distance: 0.5,
         distance_label: '城市未标注',
