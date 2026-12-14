@@ -58,6 +58,22 @@ class CompanyUpdate(BaseModel):
 
 
 def _load_pref(conn: psycopg.Connection) -> dict:
+    """读雷达偏好。**城市以「求职偏好」为准**，radar_pref 只做兜底。
+
+    为什么必须这样（2026-12-14 用户实测提出）
+        用户在对话页「求职偏好」里设了「深圳、广州」，
+        发现页却提示「深圳 超出你设定的通勤范围（佛山/广州）」——
+        因为雷达有自己的 radar_pref.cities，和求职偏好是两份数据。
+
+        同一个概念存两份，改一份另一份不变。这是设计缺陷：
+        用户改完偏好，发现页的判定还按旧城市跑，而他完全看不出为什么。
+
+    统一规则
+        · cities：直接用 user_profile.cities（求职偏好的唯一权威）
+        · radar_pref.cities 只在求职偏好为空时兜底（兼容旧数据）
+        · nearby_cities 保留在 radar_pref：它是「可接受的邻市」，
+          属于雷达特有的通勤语义，求职偏好里没有对应槽位
+    """
     row = conn.execute(
         """
         SELECT cities, nearby_cities, graduation_year, edu_level, stage,
@@ -69,8 +85,25 @@ def _load_pref(conn: psycopg.Connection) -> dict:
         conn.execute("INSERT INTO radar_pref (id) VALUES (1) ON CONFLICT DO NOTHING")
         conn.commit()
         return _load_pref(conn)
+
+    # 求职偏好是城市的第一来源
+    from ..memory import profile_repo
+
+    pref_cities: list[str] = []
+    try:
+        flat = profile_repo.get_flat_profile(conn)
+        raw = flat.get("cities")
+        if isinstance(raw, list):
+            pref_cities = [str(c).strip() for c in raw if str(c).strip()]
+        elif isinstance(raw, str) and raw.strip():
+            pref_cities = [raw.strip()]
+    except Exception:  # noqa: BLE001 - 读偏好失败不该让雷达整体不可用
+        logger.warning("读取求职偏好失败，回退到 radar_pref.cities", exc_info=True)
+
+    cities = pref_cities or (row[0] or [])
+
     return {
-        "cities": row[0] or [],
+        "cities": cities,
         "nearby_cities": row[1] or [],
         "graduation_year": row[2],
         "edu_level": row[3],
@@ -79,6 +112,8 @@ def _load_pref(conn: psycopg.Connection) -> dict:
         "weight_company": row[6],
         "weight_match": row[7],
         "weight_distance": row[8],
+        # 城市来源标记：前端据此提示"这些来自求职偏好"
+        "cities_source": "profile" if pref_cities else "radar_pref",
     }
 
 
@@ -700,6 +735,8 @@ def search_plan(resume_id: int | None = None) -> dict:
     return {
         "stage": stage,
         "cities": cities,
+        # 城市来源：前端据此提示「这些来自求职偏好」，让用户知道去哪改
+        "cities_source": pref.get("cities_source"),
         "nearby_cities": pref.get("nearby_cities") or [],
         "keywords": keywords,
         "company_targets": targets,

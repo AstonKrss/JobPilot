@@ -181,7 +181,21 @@ def main() -> int:
 
         plan = get("/api/radar/plan")
         check("搜索计划有关键词", len(plan.get("keywords") or []) > 0)
-        check("搜索计划含公司直搜", any(c["company"] == "美云智数" for c in plan.get("company_targets") or []))
+        # 公司直搜只包含「在通勤城市内」的 T0/T1 公司。
+        # 原来这里硬断言「美云智数」（佛山公司）—— 它能否出现取决于当前
+        # 设定的城市。城市改成深圳/广州后这条就假红了（2026-12-14 实测）。
+        # 正确的是断言**逻辑**：所有直搜公司都在通勤城市内。
+        targets = plan.get("company_targets") or []
+        reach = set(plan.get("cities") or []) | set(plan.get("nearby_cities") or [])
+        check(
+            "公司直搜的公司都在通勤城市内",
+            all((c.get("city") or "") in reach for c in targets) if reach else True,
+            f"目标城市={sorted(reach)}，越界={[c['company'] for c in targets if (c.get('city') or '') not in reach]}",
+        )
+        check(
+            "公司直搜的公司分档都是 T0/T1",
+            all(c.get("tier") in ("T0", "T1") for c in targets),
+        )
         check("搜索计划避免外包", "外包驻场" in (plan.get("filters") or {}).get("avoid", []))
 
         companies = get("/api/radar/companies")

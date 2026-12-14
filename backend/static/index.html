@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>小新求职 · 本地求职副驾</title>
 <link rel="icon" href="./logo96.png" type="image/png">
-<link rel="stylesheet" href="./style.css?v=20261214v9">
+<link rel="stylesheet" href="./style.css?v=20261214vd">
 </head>
 <body>
 
@@ -271,7 +271,8 @@
               </select>
             </label>
             <label class="field">城市
-              <input id="radar-cities" size="18" placeholder="佛山,广州">
+              <input id="radar-cities" size="18" placeholder="从求职偏好读取">
+              <span id="radar-cities-hint" class="field-hint"></span>
             </label>
             <label class="field">届别
               <input id="radar-year" type="number" size="8" placeholder="2028">
@@ -289,7 +290,7 @@
         <div class="form-actions">
           <button id="btn-radar-save" class="primary">保存口径</button>
           <button id="btn-radar-refresh">重新扫描</button>
-          <span class="hint" style="margin:0">届别与学历留空时自动取主简历的值。</span>
+          <span class="hint" style="margin:0">城市优先取「对话 → 求职偏好」里的目标城市；在这里改了只影响发现页。届别与学历留空时自动取主简历的值。</span>
         </div>
         <p class="status" id="radar-status"></p>
       </div>
@@ -459,6 +460,6 @@
 </div>
 
 <div class="toast" id="toast"></div>
-<script src="./app.js?v=20261214va"></script>
+<script src="./app.js?v=20261214vc"></script>
 </body>
 </html>

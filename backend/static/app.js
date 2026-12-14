@@ -2357,22 +2357,84 @@ document.getElementById('chat-samples').addEventListener('click', (ev) => {
 
 // 槽位中文名。后端 writer.LABELS 有一份同样的，但前端要做「全部槽位都列出来，
 // 没值的显示为空」——只列已写入的，用户看不出还能被记住什么
+/* 槽位定义。字段顺序：
+     [key, 标签, 控件类型, 可选项?, 说明?]
+
+   为什么按类型给不同控件（用户实测提出「这里不应该是有选项可以选择的吗
+   你这里做的也太简单了吧」）
+     原来所有槽位都是同一个裸文本框 —— 用户要手打「深圳、广州」，
+     还得记住顿号分隔。而「岗位类型」只有实习/校招/社招三种可能，
+     「接受外包」只有接受/不接受两种 —— 这些本来就该点选。
+     裸文本框还有个隐患：手打「深圳」和「深圳市」会被当成两个城市。
+
+   控件类型：
+     multi  多选（点 chip 切换），值存成数组
+     single 单选（点 chip 切换），值存字符串
+     bool   二态开关，值存 true/false
+     text   自由文本（薪资底线这种确实没有枚举） */
 const PROFILE_SLOTS = [
-  ['cities', '目标城市', 'list'],
-  ['job_nature', '岗位类型', 'text'],
-  ['target_roles', '目标岗位', 'list'],
-  ['salary_floor', '薪资底线', 'text'],
-  ['edu_level', '学历', 'text'],
-  ['work_auth', '届别/身份', 'text'],
-  ['hard_constraints', '硬性要求', 'list'],
-  ['excluded_companies', '排除的公司', 'list'],
-  ['accept_outsourcing', '接受外包', 'bool'],
-  ['accept_relocation', '接受异地', 'bool'],
+  {
+    key: 'cities', label: '目标城市', kind: 'multi',
+    options: ['深圳', '广州', '佛山', '东莞', '珠海', '惠州', '中山',
+              '北京', '上海', '杭州', '成都', '武汉', '南京', '苏州', '西安'],
+    hint: '点选你愿意去的城市，可多选',
+  },
+  {
+    key: 'job_nature', label: '岗位类型', kind: 'single',
+    options: ['实习', '校招', '社招', '兼职', '远程'],
+    hint: '点选你的求职类型',
+  },
+  {
+    key: 'target_roles', label: '公司偏好', kind: 'multi',
+    options: ['大厂', '国企', '央企', '外企', '上市公司', '创业公司',
+              '研究院', '甲方', '乙方'],
+    hint: '你倾向的公司类型，可多选',
+  },
+  {
+    key: 'salary_floor', label: '薪资底线', kind: 'text',
+    placeholder: '如 8k、15万/年',
+    hint: '低于这个数的不看（可留空）',
+  },
+  {
+    key: 'edu_level', label: '学历', kind: 'single',
+    options: ['大专', '本科', '硕士', '博士'],
+    hint: '你目前的最高学历',
+  },
+  {
+    key: 'work_auth', label: '届别/身份', kind: 'single',
+    options: ['2026 届', '2027 届', '2028 届', '2029 届', '应届', '往届'],
+    hint: '决定校招/实习能不能投',
+  },
+  {
+    key: 'hard_constraints', label: '硬性要求', kind: 'multi',
+    options: ['双休', '不加班', '五险一金', '远程', '弹性工作',
+              '班车', '包住', '965', '955'],
+    hint: '必须满足的条件，可多选',
+  },
+  {
+    key: 'excluded_companies', label: '排除的公司', kind: 'multi',
+    options: ['字节', '腾讯', '阿里', '美团', '华为', '京东',
+              '百度', '网易', '小米', '滴滴', '拼多多'],
+    hint: '不想去的公司，可多选',
+  },
+  {
+    key: 'accept_outsourcing', label: '接受外包', kind: 'bool',
+    hint: '外包/人力派遣岗位要不要',
+  },
+  {
+    key: 'accept_relocation', label: '接受异地', kind: 'bool',
+    hint: '是否接受需要搬家的城市',
+  },
 ];
 
+/** 按 key 取槽位定义 */
+function slotDef(key) {
+  return PROFILE_SLOTS.find((s) => s.key === key) || { key, label: key, kind: 'text' };
+}
+
 function fmtSlotValue(value, kind) {
-  if (value === null || value === undefined || value === '' ) return '';
-  if (kind === 'bool') {
+  if (value === null || value === undefined || value === '') return '';
+  if (kind === 'bool' || typeof value === 'boolean') {
     if (typeof value === 'boolean') return value ? '接受' : '不接受';
     if (typeof value === 'string') return value;
   }
@@ -2399,7 +2461,8 @@ async function loadProfileDrawer() {
 
 function renderProfileSlots(profile) {
   const box = profileSlotsBox();
-  const rows = PROFILE_SLOTS.map(([key, label, kind]) => {
+  const rows = PROFILE_SLOTS.map((def) => {
+    const { key, label, kind, options, hint, placeholder } = def;
     const slot = profile[key];
     const value = slot ? fmtSlotValue(slot.value, kind) : '';
     const evidence = slot && slot.evidence ? slot.evidence : '';
@@ -2412,19 +2475,19 @@ function renderProfileSlots(profile) {
       ? `<button class="link-btn" data-profile-edit="${key}">改</button>
          <button class="link-btn" data-profile-del="${key}">删</button>`
       : `<button class="link-btn" data-profile-edit="${key}">添加</button>`;
-    // 编辑区默认收起。不用 window.prompt —— 嵌入式 webview 与 iframe 里
-    // 原生弹窗常被拦截（实测返回 null，点「添加」毫无反应），
-    // 行内输入在任何宿主里都能用
+
     return `<div class="profile-slot" data-slot="${key}">
       <span class="profile-slot-key">${esc(label)}</span>
       <span class="profile-slot-val${value ? '' : ' is-blank'}">${value ? esc(value) : '未设置'}</span>
       ${evHtml}
       <span class="profile-slot-acts">${acts}</span>
       <div class="profile-slot-editor" hidden>
-        <input type="text" data-editor="${key}"
-          placeholder="${kind === 'list' ? '多个值用顿号隔开' : (kind === 'bool' ? '接受 / 不接受' : '')}">
-        <button class="primary small" data-profile-save="${key}">保存</button>
-        <button class="link-btn" data-profile-cancel="${key}">取消</button>
+        ${renderSlotEditor(def, slot ? slot.value : null)}
+        <div class="slot-editor-foot">
+          <p class="profile-slot-hint">${esc(hint || '')}</p>
+          <button class="primary small" data-profile-save="${key}">保存</button>
+          <button class="link-btn" data-profile-cancel="${key}">取消</button>
+        </div>
       </div>
     </div>`;
   });
@@ -2434,17 +2497,83 @@ function renderProfileSlots(profile) {
     rows.join('');
 }
 
-/** 展开某一行的输入框。值已存在时预填，方便微调而不是重打一遍 */
+/** 按控件类型渲染编辑区。
+ *
+ *  为什么不用一个通用 input：
+ *    · 城市/公司类型/硬性要求是**有限枚举** —— 手打会造出"深圳"和"深圳市"两个值
+ *    · 岗位类型/学历/届别是**单选** —— 手打容易造出"本科在读"这种下游认不出的值
+ *    · 接受外包/异地是**二态** —— 三段式下拉（未设置/接受/不接受）比输入"是"更清楚
+ *  只有薪资底线确实没有枚举，才用文本框。
+ */
+function renderSlotEditor(def, currentValue) {
+  const { key, kind, options, placeholder } = def;
+
+  if (kind === 'bool') {
+    const cur = currentValue === true ? 'true' : currentValue === false ? 'false' : '';
+    return `<div class="slot-choice" data-choice-key="${key}" data-kind="bool">
+      ${[['', '未设置'], ['true', '接受'], ['false', '不接受']].map(([v, t]) =>
+        `<button type="button" class="slot-opt${cur === v ? ' on' : ''}"
+           data-opt-value="${v}">${t}</button>`).join('')}
+    </div>`;
+  }
+
+  if (kind === 'single' || kind === 'multi') {
+    const chosen = kind === 'multi'
+      ? (Array.isArray(currentValue) ? currentValue : (currentValue ? [currentValue] : []))
+      : [currentValue == null ? '' : String(currentValue)];
+    const chosenSet = new Set(chosen.filter((c) => c !== '' && c != null));
+    // 已有值不在预置选项里时补一个 chip，否则用户改的时候会"看不见自己原来的值"
+    const extra = kind === 'multi'
+      ? [...chosenSet].filter((c) => !options.includes(c))
+      : (chosen[0] && !options.includes(chosen[0]) ? [chosen[0]] : []);
+    const allOpts = [...options, ...extra];
+    return `<div class="slot-choice" data-choice-key="${key}" data-kind="${kind}">
+      ${allOpts.map((opt) =>
+        `<button type="button" class="slot-opt${chosenSet.has(opt) ? ' on' : ''}"
+           data-opt-value="${esc(opt)}">${esc(opt)}</button>`).join('')}
+    </div>`;
+  }
+
+  // text：确实没有枚举的槽位
+  return `<input type="text" data-editor="${key}" placeholder="${esc(placeholder || '')}"
+    value="${esc(currentValue == null ? '' : String(currentValue))}">`;
+}
+
+/** 展开某一行的编辑区。text 类型预填当前值，点选类型直接显示当前选中项 */
 function openProfileEditor(key) {
   const row = profileSlotsBox().querySelector(`[data-slot="${key}"]`);
   if (!row) return;
   const editor = row.querySelector('.profile-slot-editor');
-  const input = row.querySelector(`[data-editor="${key}"]`);
-  const shown = row.querySelector('.profile-slot-val').textContent;
-  input.value = shown === '未设置' ? '' : shown;
   editor.hidden = false;
-  input.focus();
-  input.select();
+  const input = row.querySelector(`[data-editor="${key}"]`);
+  if (input) {
+    input.focus();
+    input.select();
+  }
+}
+
+/** 把点选结果转成后端要的值 */
+function readSlotEditorValue(key) {
+  const def = slotDef(key);
+  const row = profileSlotsBox().querySelector(`[data-slot="${key}"]`);
+  if (!row) return null;
+
+  if (def.kind === 'bool') {
+    const on = row.querySelector('.slot-opt.on');
+    const v = on ? on.dataset.optValue : '';
+    if (v === 'true') return true;
+    if (v === 'false') return false;
+    return null;  // 未设置 → 后端按"删除该槽位"处理
+  }
+  if (def.kind === 'multi') {
+    return [...row.querySelectorAll('.slot-opt.on')].map((b) => b.dataset.optValue);
+  }
+  if (def.kind === 'single') {
+    const on = row.querySelector('.slot-opt.on');
+    return on ? on.dataset.optValue : '';
+  }
+  const input = row.querySelector(`[data-editor="${key}"]`);
+  return input ? input.value.trim() : '';
 }
 
 function renderProfileHistory(history) {
@@ -2453,7 +2582,7 @@ function renderProfileHistory(history) {
     box.innerHTML = '<div class="empty">还没有变更记录。</div>';
     return;
   }
-  const labelOf = (k) => (PROFILE_SLOTS.find(([key]) => key === k) || [k, k])[1];
+  const labelOf = (k) => slotDef(k).label;
   box.innerHTML = history.map((h) => {
     const when = (h.changed_at || '').replace('T', ' ').slice(5, 16);
     const before = h.old_value === null || h.old_value === undefined
@@ -2469,27 +2598,32 @@ function renderProfileHistory(history) {
   }).join('');
 }
 
-async function saveProfileSlot(key, raw, kind) {
-  let value = raw.trim();
-  if (!value) {
+/** 保存某个槽位。value 由 readSlotEditorValue 按控件类型产出，这里只做校验与提交。 */
+async function saveProfileSlot(key, value) {
+  const def = slotDef(key);
+
+  // null 表示"未设置"（bool 三态选了「未设置」）→ 直接删掉这个槽位
+  if (value === null) {
+    await doDeleteProfileSlot(key, { silent: true });
+    return;
+  }
+  if (def.kind === 'multi') {
+    if (!Array.isArray(value) || !value.length) {
+      toast('至少选一项，不想要请点「删」', true);
+      return;
+    }
+  } else if (def.kind === 'bool') {
+    // readSlotEditorValue 已转成 true/false，这里不会走到
+  } else if (typeof value === 'string' && !value.trim()) {
     toast('值不能为空，不想要请点「删」', true);
     return;
   }
-  if (kind === 'list') {
-    value = value.split(/[、,，\s]+/).map((s) => s.trim()).filter(Boolean);
-  } else if (kind === 'bool') {
-    if (['true', '1', '是', '接受', '可以'].includes(value)) value = true;
-    else if (['false', '0', '否', '不接受', '不行'].includes(value)) value = false;
-    else {
-      toast('这一项只能填「接受」或「不接受」', true);
-      return;
-    }
-  }
+
   try {
     await api(`/api/profile/${encodeURIComponent(key)}`, {
       method: 'PUT',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ value, evidence: '用户在画像面板手动设置' }),
+      body: JSON.stringify({ value, evidence: '用户在偏好面板手动设置' }),
     });
     toast('已保存');
     loadProfileDrawer();
@@ -2534,12 +2668,26 @@ document.getElementById('btn-profile-close').addEventListener('click', () => {
 // 抽屉里的所有交互走一个委托：行是动态渲染的，
 // 每行单独绑事件会在每次重新渲染后全部失效
 profileSlotsBox().addEventListener('click', (ev) => {
+  // 点选 chip：单选是把同组其他项取消，多选是切换
+  const opt = ev.target.closest('.slot-opt');
+  if (opt) {
+    const group = opt.closest('.slot-choice');
+    const kind = group.dataset.kind;
+    if (kind === 'single' || kind === 'bool') {
+      group.querySelectorAll('.slot-opt').forEach((b) => b.classList.remove('on'));
+      // 再点一次同一个 = 取消选择（bool 的「未设置」本身就是空值按钮）
+      if (!opt.classList.contains('on')) opt.classList.add('on');
+      else if (kind === 'single') opt.classList.add('on');
+    } else {
+      opt.classList.toggle('on');
+    }
+    return;
+  }
+
   const save = ev.target.closest('[data-profile-save]');
   if (save) {
     const key = save.dataset.profileSave;
-    const kind = (PROFILE_SLOTS.find(([k]) => k === key) || [key, key, 'text'])[2];
-    const input = profileSlotsBox().querySelector(`[data-editor="${key}"]`);
-    saveProfileSlot(key, input.value, kind);
+    saveProfileSlot(key, readSlotEditorValue(key));
     return;
   }
   const cancel = ev.target.closest('[data-profile-cancel]');
@@ -2572,10 +2720,9 @@ profileSlotsBox().addEventListener('keydown', (ev) => {
   const input = ev.target.closest('[data-editor]');
   if (!input) return;
   const key = input.dataset.editor;
-  const kind = (PROFILE_SLOTS.find(([k]) => k === key) || [key, key, 'text'])[2];
   if (ev.key === 'Enter') {
     ev.preventDefault();
-    saveProfileSlot(key, input.value, kind);
+    saveProfileSlot(key, readSlotEditorValue(key));
   } else if (ev.key === 'Escape') {
     input.closest('.profile-slot').querySelector('.profile-slot-editor').hidden = true;
   }
@@ -2623,6 +2770,18 @@ function fillRadarPref(pref) {
   document.getElementById('radar-year').value = pref.graduation_year || '';
   document.getElementById('radar-edu').value = pref.edu_level || '本科';
   document.getElementById('radar-outsourcing').checked = !!pref.accept_outsourcing;
+
+  // 城市来源提示（2026-12-14 修的真 bug）
+  //   原来发现页读的是自己的 radar_pref.cities，和对话页的「求职偏好」
+  //   是两份数据。用户偏好设了深圳+广州，发现页却提示「深圳超出通勤范围
+  //   （佛山/广州）」—— 因为那份配置是早先存的，界面上根本没有入口能改。
+  //   现在城市统一以求职偏好为准，这里标出来源，用户才知道去哪改。
+  const hint = document.getElementById('radar-cities-hint');
+  if (hint) {
+    const fromProfile = pref.cities_source === 'profile';
+    hint.textContent = fromProfile ? '来自求职偏好' : '来自发现页配置';
+    hint.className = 'field-hint' + (fromProfile ? ' from-profile' : '');
+  }
 }
 
 function renderRadarVerdict(data) {
