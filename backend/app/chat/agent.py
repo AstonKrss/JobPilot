@@ -346,6 +346,21 @@ async def handle_message(
     if not user_text:
         return {"error": "消息为空"}
 
+    # ---- 多目标请求分流 ----
+    # 用户可能在一句话里提多件事（查岗 + 没有就抓 + 改简历 + 记偏好）。
+    # 单目标路径（一次规划定一个出口）处理不了，实测会撞到 clarify：
+    #   「先帮我查深圳有没有适合我的岗位…然后如果库里没有就主动发现…」
+    #   → route=clarify，回复「想找什么方向的岗位？」，六件事一件没做。
+    # 这里先判断，命中就走多步执行器；没命中走原来的路径（行为不变）。
+    from .planner import detect_multi_goal
+
+    if detect_multi_goal(user_text):
+        try:
+            return await _handle_multi_goal(user_text, conversation_id, steps, step)
+        except Exception as exc:  # noqa: BLE001 - 多步失败要能退回单目标
+            logger.exception("多步执行失败，回退单目标路径")
+            await step(f"多步执行出错（{type(exc).__name__}），回退常规处理")
+
     with get_pool().connection() as conn:
         if conversation_id:
             conv = conversation_repo.get(conn, conversation_id)
@@ -781,6 +796,195 @@ async def handle_message(
     }
     out.update(direction_payload)
     return out
+
+
+async def _handle_multi_goal(
+    user_text: str,
+    conversation_id: int | None,
+    steps: list[str],
+    step,
+) -> dict:
+    """多目标请求：规划 → 逐步执行 → 汇总回复。
+
+    模型调用固定 2 次：任务规划 + 汇总回复。
+    search / discover / tailor / update_profile 全是确定性代码，
+    所以整条链路的调用次数与步骤数无关 —— 这正是「不循环」的含义。
+
+    与单目标路径的区别在于「多了一个条件分支」：
+    「库里没有就去官网抓」这类请求必须能按上一步结果决定下一步做不做，
+    否则只能靠模型在文本里假装执行过。
+    """
+    from . import executor as exec_mod
+    from .planner import make_plan
+
+    # 1) 规划
+    await step("拆解你的需求…")
+    ctx = ""
+    with get_pool().connection() as conn:
+        prof = profile_repo.get_flat_profile(conn)
+        if prof:
+            ctx = "当前求职偏好：" + "、".join(
+                f"{k}={v}" for k, v in prof.items() if v not in (None, "", [], {})
+            )
+    plan = await make_plan(user_text, context=ctx)
+    step_lines = " → ".join(
+        f"{s.index}.{s.type}" + (f"({s.run_if})" if s.run_if != "always" else "")
+        for s in plan.steps
+    )
+    await step(f"计划 {len(plan.steps)} 步：{step_lines}")
+
+    # 2) 执行
+    outcome = await exec_mod.execute_plan(plan, user_text=user_text,
+                                          conversation_id=conversation_id,
+                                          notify=step)
+
+    # 3) 汇总回复（第 2 次模型调用）
+    await step("整理结果…")
+    reply = await _compose_multi_reply(user_text, plan, outcome)
+
+    # 4) 落库
+    jobs_payload = []
+    for j in outcome.get("jobs") or []:
+        jobs_payload.append({
+            "job_id": j.get("job_id"),
+            "title": j.get("title"),
+            "company": j.get("company"),
+            "city": j.get("city"),
+            "url": j.get("url"),
+            "score": j.get("score"),
+            "decision": j.get("decision"),
+            "missed_skills": j.get("missed_skills") or [],
+            "column": j.get("column") or "fit",
+        })
+    for j in outcome.get("blocked") or []:
+        jobs_payload.append({
+            "job_id": j.get("job_id"),
+            "title": j.get("title"),
+            "company": j.get("company"),
+            "city": j.get("city"),
+            "url": j.get("url"),
+            "score": j.get("score"),
+            "decision": j.get("decision"),
+            "missed_skills": j.get("missed_skills") or [],
+            "column": "blocked",
+        })
+
+    cid = conversation_id
+    with get_pool().connection() as conn:
+        if not cid:
+            cid = conversation_repo.create(conn, user_text[:30] or None, {})
+            conn.commit()
+        conversation_repo.add_message(conn, cid, "user", user_text)
+        conversation_repo.add_message(conn, cid, "assistant", reply)
+        conn.commit()
+
+    for label in outcome.get("lines") or []:
+        if label not in steps:
+            pass  # 已经在执行器里逐条推过进度
+
+    return {
+        "conversation_id": cid,
+        "reply": reply,
+        "jobs": jobs_payload,
+        "slots": {},
+        "steps": steps,
+        "trace": {
+            "route": "multi_step",
+            "degraded": [],
+            "plan": outcome.get("plan"),
+            "tailor": outcome.get("tailor"),
+        },
+        "direction_hits": None,
+        "intent": "",
+    }
+
+
+async def _compose_multi_reply(user_text: str, plan, outcome: dict) -> str:
+    """把多步执行结果写成一段人话。
+
+    不用 ComposeAgent 的短 prompt —— 那段是为「检索结果」设计的
+    （最多 5 个岗位一行一个）。多步结果要交代「做了什么 / 结果如何 /
+    哪步没成」，结构完全不同。
+
+    汇总失败时退回模板拼接，保证用户总能拿到可读的结果。
+    """
+    done = [s for s in plan.steps if s.status == "done"]
+    skipped = [s for s in plan.steps if s.status == "skipped"]
+    failed = [s for s in plan.steps if s.status == "failed"]
+
+    facts: list[str] = []
+    for s in done:
+        if s.detail and s.type != "reply":
+            facts.append(f"- {s.type}：{s.detail}")
+    for s in skipped:
+        facts.append(f"- {s.type}：跳过（{s.detail}）")
+    for s in failed:
+        facts.append(f"- {s.type}：失败（{s.detail}）")
+
+    jobs = outcome.get("jobs") or []
+    job_lines = [
+        f"- {j.get('title')}（{j.get('city') or '城市未标注'}，"
+        f"{j.get('company') or ''}，{j.get('score') if j.get('score') is not None else '-'} 分）"
+        for j in jobs[:5]
+    ]
+
+    tailor = outcome.get("tailor") or {}
+    tailor_note = ""
+    if tailor:
+        rejected_n = len(tailor.get("rejected") or [])
+        tailor_note = (
+            f"定制简历已生成：{tailor.get('job_title') or ''}，"
+            f"共 {tailor.get('accepted') or 0} 处改动被采纳"
+            + (f"，{rejected_n} 处被拒" if rejected_n else "")
+        )
+
+    nl = chr(10)
+    fallback_parts: list[str] = []
+    if facts:
+        fallback_parts.append("我按步骤做了这些：" + nl + nl.join(facts))
+    if job_lines:
+        fallback_parts.append("能投的岗位：" + nl + nl.join(job_lines))
+    if tailor_note:
+        fallback_parts.append(tailor_note)
+    fallback = (nl + nl).join(fallback_parts) or "这次没有可执行的动作。"
+
+    try:
+        prompt_user = (
+            f"用户的要求：{user_text}" + nl + nl + "执行记录：" + nl + nl.join(facts)
+        )
+        if job_lines:
+            prompt_user += nl + nl + "能投的岗位：" + nl + nl.join(job_lines)
+        if tailor_note:
+            prompt_user += nl + nl + tailor_note
+
+        result = await chat_json(
+            COMPOSE_MULTI_SYSTEM,
+            prompt_user,
+            what="多步汇总",
+            max_tokens=700,
+        )
+        text = parse_json_object(result.text, what="多步汇总")
+        if isinstance(text, dict):
+            for key in ("reply", "content", "text"):
+                if isinstance(text.get(key), str) and text[key].strip():
+                    return text[key]
+        return fallback
+    except Exception as exc:  # noqa: BLE001
+        logger.warning("多步汇总生成失败，用模板：%s", exc)
+        return fallback
+
+
+COMPOSE_MULTI_SYSTEM = """你是求职助手。用户在一句话里提了多件事，你刚按计划逐件执行完。
+现在要把「做了什么、结果如何、哪一步没成」讲清楚。
+
+要求：
+1. 按用户提的顺序讲，先说结论
+2. **说清每一步的实际结果**：找到几个岗、抓没抓到、简历改了几处、画像改成了什么
+3. 哪一步跳过或失败了，如实说原因，不要含糊
+4. 最后给一句可执行的建议（下一步做什么）
+5. 不要在正文里贴 URL（卡片会展示）
+6. 控制在 300 字以内
+7. 只输出 JSON：{"reply": "..."}"""
 
 
 def _render_plan_prompt(
