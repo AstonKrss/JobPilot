@@ -16,6 +16,7 @@ from fastapi.responses import StreamingResponse
 from pydantic import BaseModel
 
 from ..chat.agent import handle_message
+from ..llm.errors import set_retry_hook
 from ..db import conversation_repo
 from ..db.pool import get_pool
 
@@ -47,11 +48,35 @@ async def chat_stream(payload: ChatRequest) -> StreamingResponse:
 
     queue: asyncio.Queue = asyncio.Queue()
 
-    async def notify(label: str) -> None:
-        await queue.put({"type": "step", "label": label})
+    async def notify(label: str, timing: dict | None = None) -> None:
+        """推一条进度事件。
+
+        timing 是 agent 侧算好的 {label, elapsed_ms, step_ms}。
+        前端靠它显示"已经跑了 8.2 秒 / 当前这步花了 1.3 秒"——
+        只发 label 的话，界面只能显示"在做什么"，回答不了"用了多久"。
+        """
+        event = {"type": "step", "label": label}
+        if timing:
+            event.update({
+                "elapsed_ms": timing.get("elapsed_ms"),
+                "step_ms": timing.get("step_ms"),
+            })
+        await queue.put(event)
+
+    def retry_progress(msg: str) -> None:
+        """重试进度直接塞进队列（同步回调，不能 await）。
+
+        用 put_nowait：钩子在 llm.errors 里是同步调用，且不能因为队列满而阻塞
+        重试逻辑。队列无界，不会失败。
+        """
+        try:
+            queue.put_nowait({"type": "step", "label": msg})
+        except Exception:  # noqa: BLE001
+            pass
 
     async def run() -> None:
         try:
+            set_retry_hook(retry_progress)
             result = await handle_message(
                 payload.message.strip(), payload.conversation_id, notify=notify
             )
@@ -63,6 +88,7 @@ async def chat_stream(payload: ChatRequest) -> StreamingResponse:
                     "jobs": result.get("jobs") or [],
                     "slots": result.get("slots") or {},
                     "steps": result.get("steps") or [],
+                    "timings": result.get("timings") or [],
                     # direction_hits 决定前端卡片排序（方向内有能投的不把 blocked 置顶）
                     "direction_hits": result.get("direction_hits"),
                 }
@@ -71,6 +97,7 @@ async def chat_stream(payload: ChatRequest) -> StreamingResponse:
             logger.exception("对话流处理失败")
             await queue.put({"type": "error", "message": f"对话处理失败：{exc}"})
         finally:
+            set_retry_hook(None)   # 一定要清：钩子是进程级状态
             await queue.put(None)  # 结束哨兵
 
     async def gen():

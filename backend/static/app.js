@@ -2518,17 +2518,109 @@ function appendAssistant() {
   return { root: wrap, body: wrap.querySelector('.msg-body') };
 }
 
-/** 执行过程：进行中展开显示最新一步，完成后收成一行「已完成 N 步」 */
-function traceHtml(steps, running) {
+/**
+ * 执行过程时间线。
+ *
+ * 用户原话：「我调用一个长任务我就会想知道 agent 现在到哪里了、用时多少」。
+ * 所以这里必须显示三样东西，缺一不可：
+ *   ① 到哪了   —— 当前步骤文字 + 第几步/已用时间
+ *   ② 用了多久 —— 实时累加的计时器 + 每步的毫秒数
+ *   ③ 哪步最慢 —— 每步一条按耗时缩放的细条，慢的自动更长
+ *
+ * timings 为空时（旧的非流式响应）退回只显示步骤文字，不报错。
+ *
+ * @param steps    步骤文字数组
+ * @param running  是否进行中
+ * @param timings  [{label, elapsed_ms, step_ms}]，与 steps 同序
+ */
+function traceHtml(steps, running, timings, retries) {
   if (!steps.length && !running) return '';
-  const last = steps.length ? steps[steps.length - 1] : '准备中…';
+  timings = timings || [];
+
+  // 后端在回复生成完会打一条「完成」收尾 —— 它只用来算总时长，
+  // 不该在列表里显示成一个只有 0ms 的空步骤。
+  // 后端在回复生成完会打一条「完成」收尾 —— 它不该显示成一个空步骤，
+  // 但它的耗时必须并回上一步：否则「整理结果、生成回复…」显示 0ms，
+  // 而实际那 2.7 秒是回复生成花掉的（实测踩到）。
+  const isCoda = (t) => t === '完成';
+  const merged = [];
+  steps.forEach((label, i) => {
+    const t = timings[i] || {};
+    if (isCoda(label)) {
+      const prev = merged[merged.length - 1];
+      if (prev) prev.t = { ...prev.t, step_ms: (prev.t.step_ms || 0) + (t.step_ms || 0) };
+      return;
+    }
+    merged.push({ label, t: { ...t } });
+  });
+  const steps2 = merged.map((x) => x.label);
+  const timings2 = merged.map((x) => x.t);
+
+  const last = steps2.length ? steps2[steps2.length - 1] : '准备中…';
+  const totalMs = timings.length
+    ? timings[timings.length - 1].elapsed_ms
+    : 0;
+  const totalTxt = totalMs ? fmtDuration(totalMs) : '';
+
   const summary = running
-    ? `<span class="trace-spin"></span><span>${esc(last)}</span>`
-    : `<span>已完成 ${steps.length} 步</span>`;
+    ? `<span class="trace-spin"></span><span class="trace-now">${esc(last)}</span>`
+      + (totalTxt ? `<span class="trace-elapsed" data-t0="${Date.now() - totalMs}">${totalTxt}</span>` : '')
+    : `<span>已完成 ${steps2.length} 步</span>`
+      + (totalTxt ? `<span class="trace-elapsed">${totalTxt}</span>` : '');
+
+  // 每步耗时条：最长的那步占满，其余按比例。让人一眼看出慢在哪
+  const maxStep = timings2.reduce((m, t) => Math.max(m, t.step_ms || 0), 0) || 1;
+  const rows = steps2.map((label, i) => {
+    const t = timings2[i] || {};
+    const ms = t.step_ms;
+    const barW = ms ? Math.max(3, Math.round((ms / maxStep) * 100)) : 0;
+    const left = ms != null
+      ? `<span class="trace-step-ms">${fmtDuration(ms)}</span>`
+      : '';
+    const bar = barW
+      ? `<span class="trace-bar" style="width:${barW}%"></span>`
+      : '';
+    const cls = running && i === steps2.length - 1 ? ' class="trace-current"' : '';
+    return `<li${cls}><span class="trace-step-text">${esc(label)}</span>`
+      + `<span class="trace-step-right">${bar}${left}</span></li>`;
+  }).join('');
+
+  // 重试提示：不占步骤序号，用警示色单列。放在列表最下方 ——
+  // 它说明"为什么看起来卡住了"，而不是"流程走到了第几步"。
+  const retryRows = (retries || []).map((r) =>
+    `<li class="trace-retry"><span class="trace-step-text">${esc(r)}</span></li>`
+  ).join('');
+
   return `<details class="chat-trace"${running ? ' open' : ''}>
     <summary>${summary}</summary>
-    <ol>${steps.map((s) => `<li>${esc(s)}</li>`).join('')}</ol>
+    <ol class="trace-list">${rows}${retryRows}</ol>
   </details>`;
+}
+
+/** 毫秒 → 人话时长：820ms / 8.2s / 1m 12s */
+function fmtDuration(ms) {
+  if (ms == null) return '';
+  if (ms < 1000) return `${Math.round(ms)}ms`;
+  const s = ms / 1000;
+  if (s < 60) return `${s.toFixed(1)}s`;
+  const m = Math.floor(s / 60);
+  return `${m}m ${Math.round(s - m * 60)}s`;
+}
+
+/** 进行中时让计时器自己跑，不依赖服务端再推事件 */
+let traceTicker = null;
+function startTraceTicker(root) {
+  stopTraceTicker();
+  const el = root && root.querySelector('.trace-elapsed[data-t0]');
+  if (!el) return;
+  const t0 = Number(el.dataset.t0) || Date.now();
+  traceTicker = setInterval(() => {
+    if (!document.body.contains(el)) { stopTraceTicker(); return; }
+    el.textContent = fmtDuration(Date.now() - t0);
+  }, 200);
+}
+function stopTraceTicker() {
+  if (traceTicker) { clearInterval(traceTicker); traceTicker = null; }
 }
 
 /** 岗位以紧凑卡片嵌在回复里，可点链接投递 */
@@ -2676,8 +2768,12 @@ async function sendChat(text) {
   const ctx = appendAssistant();
 
   const steps = [];
+  const timings = [];
+  const retries = [];
   const paint = (running) => {
-    ctx.body.innerHTML = traceHtml(steps, running);
+    ctx.body.innerHTML = traceHtml(steps, running, timings, retries);
+    if (running) startTraceTicker(ctx.body);
+    else stopTraceTicker();
     scrollToBottom();
   };
   paint(true);
@@ -2705,7 +2801,19 @@ async function sendChat(text) {
         if (!frame.startsWith('data:')) continue;
         const evt = JSON.parse(frame.slice(5).trim());
         if (evt.type === 'step') {
-          steps.push(evt.label);
+          // 重试提示单独收集，不混进正常步骤序号 ——
+          // 它是"卡住了正在重试"的信号，不是流程的一步。
+          // steps 保持字符串数组：下游（最终 steps、历史重放）都假定它是字符串。
+          if (/失败（.*秒后重试/.test(evt.label)) {
+            retries.push(evt.label);
+          } else {
+            steps.push(evt.label);
+          }
+          timings.push({
+            label: evt.label,
+            elapsed_ms: evt.elapsed_ms,
+            step_ms: evt.step_ms,
+          });
           paint(true);
         } else if (evt.type === 'done') {
           finished = true;
@@ -2713,8 +2821,9 @@ async function sendChat(text) {
           localStorage.setItem('chatConversationId', String(evt.conversation_id));
           document.getElementById('chat-conv-id').textContent = `会话 #${evt.conversation_id}`;
           const finalSteps = evt.steps || steps;
+          stopTraceTicker();
           ctx.body.innerHTML =
-            `${traceHtml(finalSteps, false)}<div class="msg-text">${linkify(esc(evt.reply || '')).replace(/\n/g, '<br>')}</div>` +
+            `${traceHtml(finalSteps, false, evt.timings || timings)}<div class="msg-text">${linkify(esc(evt.reply || '')).replace(/\n/g, '<br>')}</div>` +
             renderChatJobs(evt.jobs, evt.direction_hits);
           addMsgActions(ctx, evt.reply || '');
           scrollToBottom();
@@ -2735,8 +2844,9 @@ async function sendChat(text) {
       localStorage.setItem('chatConversationId', String(data.conversation_id));
       document.getElementById('chat-conv-id').textContent = `会话 #${data.conversation_id}`;
       const finalSteps = data.steps || steps;
+      stopTraceTicker();
       ctx.body.innerHTML =
-        `${traceHtml(finalSteps, false)}<div class="msg-text">${linkify(esc(data.reply || '')).replace(/\n/g, '<br>')}</div>` +
+        `${traceHtml(finalSteps, false, data.timings || timings)}<div class="msg-text">${linkify(esc(data.reply || '')).replace(/\n/g, '<br>')}</div>` +
         renderChatJobs(data.jobs, data.direction_hits);
       addMsgActions(ctx, data.reply || '');
     } catch (e2) {

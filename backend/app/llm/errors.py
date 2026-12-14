@@ -112,6 +112,30 @@ def classify_exception(exc: Exception) -> AppError:
     return BugError("内部处理异常", detail=f"{type(exc).__name__}: {exc}")
 
 
+# 重试进度钩子：由调用链最外层（SSE 接口）注入，重试时推一条进度给前端。
+# 为什么用模块级变量而不是加参数：call_with_retry 被 deepseek.chat_json 调用，
+# 而 chat_json 又被 agent/ingest/rewrite 等十几个地方调用 —— 穿透传一个
+# 只在流式场景才需要的回调会污染所有签名。钩子是进程内的、SSE 请求自己
+# 设置与清理，单用户本地工具不存在并发串台问题（连接池 max=4，
+# 但同一时刻只有一个流式请求在跑）。
+_RETRY_HOOK: Callable[[str], None] | None = None
+
+
+def set_retry_hook(hook: Callable[[str], None] | None) -> None:
+    """安装/清除重试进度钩子。传 None 清除。"""
+    global _RETRY_HOOK
+    _RETRY_HOOK = hook
+
+
+def _emit_retry(msg: str) -> None:
+    if _RETRY_HOOK is None:
+        return
+    try:
+        _RETRY_HOOK(msg)
+    except Exception:  # noqa: BLE001 - 进度反馈失败不能影响重试本身
+        pass
+
+
 async def call_with_retry(
     func: Callable[[], Awaitable[T]],
     *,
@@ -137,6 +161,13 @@ async def call_with_retry(
             delay = RETRY_DELAYS[attempt - 1]
             logger.warning(
                 "[%s] 可恢复错误，%.0fs 后重试 (%d/%d): %s", what, delay, attempt, total, err
+            )
+            # 让界面显示"正在重试 3/6，12 秒后再试"。
+            # 没有这一条，用户只看到"理解你的需求…"一动不动 59 秒，
+            # 会以为程序卡死（实测就是这么发生的）。
+            _emit_retry(
+                f"{what}失败（{err.user_message}），"
+                f"{delay:.0f} 秒后重试（{attempt}/{total - 1}）"
             )
             await asyncio.sleep(delay)
 

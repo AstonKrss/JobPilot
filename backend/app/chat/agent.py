@@ -331,14 +331,39 @@ async def handle_message(
 
     notify 是可选的异步回调，执行过程中每完成一步就推一条人话进度，
     供流式接口实时展示。不传就是旧行为（一次性返回）。
+
+    进度事件带时间戳（2026-12-14 加）
+        用户原话：「我调用一个长任务我就会想知道 agent 现在到哪里了、
+        用时多少」。光有文字标签回答不了"用时多少"，所以每条事件带
+        elapsed_ms（距本轮开始）和 step_ms（这一步花了多久）。
+        前端据此画阶段耗时条，也让"哪一步慢"在界面上直接可见。
     """
+    import time as _time
+
     steps: list[str] = []
+    timings: list[dict] = []
+    _t0 = _time.monotonic()
+    _last = _t0
 
     async def step(label: str) -> None:
+        nonlocal _last
+        now = _time.monotonic()
         steps.append(label)
+        timings.append({
+            "label": label,
+            "elapsed_ms": int((now - _t0) * 1000),
+            "step_ms": int((now - _last) * 1000),
+        })
+        _last = now
         if notify is not None:
             try:
-                await notify(label)
+                await notify(label, timings[-1])
+            except TypeError:
+                # 兼容只收一个参数的旧回调
+                try:
+                    await notify(label)
+                except Exception:  # noqa: BLE001
+                    pass
             except Exception:  # noqa: BLE001 - 进度推送失败不影响主流程
                 pass
 
@@ -540,7 +565,9 @@ async def handle_message(
         jobs_payload: list[dict] = []
         await step("主动扫描官网招聘源…")
         try:
-            summary = await discover_agent.run_round(trigger="chat", notify=notify)
+            # 传 step 而不是原始 notify：discover 的进度也要进 timings，
+            # 否则"抓取"这段在界面上的耗时显示为 0（它是长任务里最慢的一段）
+            summary = await discover_agent.run_round(trigger="chat", notify=step)
         except RuntimeError as exc:
             # 上一轮还在跑（模块级锁）。如实相告，不假装跑完
             reply = str(exc)
@@ -709,6 +736,10 @@ async def handle_message(
                 cities_by_id={int(j.get("job_id") or 0): j.get("city") for j in candidate_jobs},
                 session_id=f"conv-{conversation_id}",
             )
+            # 收尾打点：没有这一条，timings 的最后一项停在"开始生成回复"，
+            # 用户看到总耗时 5.0s 而实际等了 9.3s —— 差的那 4.3 秒正是生成回复本身。
+            # "用时多少"这个需求的全部意义就是让这段可见（2026-12-14 实测发现）。
+            await step("完成")
             by_id = {int(j.get("job_id") or 0): j for j in candidate_jobs}
             jobs_payload = [
                 {
@@ -792,6 +823,8 @@ async def handle_message(
         "jobs": jobs_payload,
         "slots": slots,
         "steps": steps,
+        # 每步的耗时明细（label / elapsed_ms / step_ms），前端画阶段条用
+        "timings": timings,
         "trace": trace_payload,
     }
     out.update(direction_payload)
@@ -841,6 +874,8 @@ async def _handle_multi_goal(
     # 3) 汇总回复（第 2 次模型调用）
     await step("整理结果…")
     reply = await _compose_multi_reply(user_text, plan, outcome)
+    # 收尾打点：让总耗时覆盖到"回复生成完"，否则用户看到的总时长比实际短一大截
+    await step("完成")
 
     # 4) 落库
     jobs_payload = []
@@ -888,6 +923,7 @@ async def _handle_multi_goal(
         "jobs": jobs_payload,
         "slots": {},
         "steps": steps,
+        "timings": timings,
         "trace": {
             "route": "multi_step",
             "degraded": [],
