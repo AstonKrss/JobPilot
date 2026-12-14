@@ -37,7 +37,7 @@ def main() -> int:
     from app.config import settings
     from app.db.pool import init_schema
     from app.tasks import queue
-    from app.tasks.handlers import TASK_HANDLERS
+    from app.tasks.handlers import TASK_HANDLERS, USER_ENQUEUEABLE
     from app.tasks.queue import TaskCancelled
 
     init_schema()
@@ -147,10 +147,15 @@ def main() -> int:
             f"实际 {len(enqueue_hits)} 处",
         )
         check("不再使用 BackgroundTasks 执行解析", "background.add_task" not in resumes_src)
+        # 断言行为而不是精确集合：新增 handler 不该让这条红。
+        # 真要紧的是「parse_resume 不能手动入队」（会绕过文件校验），
+        # 以及「注册表里每个类型都真的有 handler」。
         check("手动入队白名单不含 parse_resume（防绕过文件校验）",
-              "parse_resume" not in {"discover_run", "match_rebuild"})
-        check("三个 handler 已注册",
-              set(TASK_HANDLERS) == {"parse_resume", "discover_run", "match_rebuild"})
+              "parse_resume" not in USER_ENQUEUEABLE)
+        check("必备 handler 已注册",
+              {"parse_resume", "discover_run", "match_rebuild"} <= set(TASK_HANDLERS))
+        check("白名单里的类型都有 handler",
+              USER_ENQUEUEABLE <= set(TASK_HANDLERS))
     finally:
         conn.execute("DELETE FROM task_queue WHERE type = ANY(%s)", (list(TEST_TYPES),))
         conn.commit()

@@ -85,12 +85,71 @@ async def _match_rebuild_handler(task: dict, progress: ProgressFn) -> dict:
     }
 
 
+async def _tailor_batch_handler(task: dict, progress: ProgressFn) -> dict:
+    """批量定制简历。payload: {resume_id, job_ids: [...]}
+
+    为什么做成后台任务而不是循环调单岗接口
+        单岗定制约 40 秒。匹配页筛出 10 个"可以投"，串行点 10 次要等 7 分钟，
+        而且中途切页就断了。放进队列后：可以离开、可以取消、进度可见。
+        Postgres 队列（FOR UPDATE SKIP LOCKED）本来就在，不需要新依赖。
+
+    每个岗位之间留 1 秒间隔：不是防招聘平台（我们只读），是防模型端点限流。
+
+    单个岗位失败不中断整批 —— 求职者要的是"其余几个都成功"，
+    而不是"第 3 个失败所以第 4-10 个也没做"。
+    """
+    import asyncio
+
+    from ..rewrite.tailor import tailor_for_job
+
+    resume_id = int(task["payload"].get("resume_id") or 0)
+    job_ids = [int(j) for j in (task["payload"].get("job_ids") or []) if str(j).isdigit()]
+    if not resume_id or not job_ids:
+        raise ValueError(f"payload 缺少 resume_id/job_ids：{task['payload']}")
+
+    done: list[dict] = []
+    failed: list[dict] = []
+    total = len(job_ids)
+
+    for index, job_id in enumerate(job_ids, start=1):
+        # progress() 内部做协作式取消检查：用户点取消会在这里抛 TaskCancelled，
+        # runner 落 cancelled 终态，已完成的部分留在 result 里
+        await progress(f"定制简历 {index}/{total}（岗位 #{job_id}）…")
+        try:
+            result = await tailor_for_job(resume_id, job_id)
+        except Exception as exc:  # noqa: BLE001 - 单个失败不该中断整批
+            logger.warning("批量定制：岗位 #%s 失败 %s", job_id, exc)
+            failed.append({"job_id": job_id, "error": str(exc)[:200]})
+        else:
+            if result.get("error"):
+                failed.append({"job_id": job_id, "error": str(result["error"])[:200]})
+            else:
+                done.append({
+                    "job_id": job_id,
+                    "job_title": result.get("job_title"),
+                    "accepted": result.get("accepted"),
+                    "rejected": len(result.get("rejected") or []),
+                    "download_url": result.get("download_url"),
+                })
+        if index < total:
+            await asyncio.sleep(1)
+
+    await progress(f"完成 {len(done)}/{total}，失败 {len(failed)}")
+    return {
+        "resume_id": resume_id,
+        "total": total,
+        "done": done,
+        "failed": failed,
+    }
+
+
 # type → handler。加新任务类型在这里登记；API 手动入队只放行 USER_ENQUEUEABLE 里的类型
 TASK_HANDLERS: dict[str, Callable[[dict, ProgressFn], Awaitable[dict]]] = {
     "parse_resume": _parse_resume_handler,
     "discover_run": _discover_run_handler,
     "match_rebuild": _match_rebuild_handler,
+    "tailor_batch": _tailor_batch_handler,
 }
 
 # 手动入队白名单：parse_resume 由上传/重解析流程自动入队，不开放手动塞
-USER_ENQUEUEABLE = {"discover_run", "match_rebuild"}
+USER_ENQUEUEABLE = {"discover_run", "match_rebuild", "tailor_batch"}
