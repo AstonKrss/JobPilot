@@ -1,0 +1,218 @@
+/* ============================================================================
+   概览页
+   ----------------------------------------------------------------------------
+   为什么要有这一页（用户反馈「页面很普通」的根因）
+     后端 15+ 接口前端没调过：记忆总览、分数校准、该跟进、搜索计划……
+     用户要判断「我现在该做什么」，得在 7 个页面之间来回翻。
+     概览只回答三个问题：当前状态 / 该做什么 / 系统有多了解我。
+   ========================================================================== */
+
+/* 四个指标：一排大数字。用 grid 而不是 flex，
+   让它们在窄屏自动折行而不是挤压 */
+.home-metrics {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: var(--sp-2);
+  margin-bottom: var(--sp-3);
+}
+
+.home-metric {
+  padding: var(--sp-3);
+  border: 1px solid var(--border);
+  border-radius: var(--r-md);
+  background: var(--surface-0);
+}
+.home-metric .v {
+  font-family: var(--font-mono);
+  font-size: 26px;
+  font-weight: 680;
+  line-height: 1.1;
+  letter-spacing: -.03em;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-1);
+}
+.home-metric .t {
+  margin-top: 3px;
+  font-size: var(--fs-sm);
+  font-weight: 550;
+  color: var(--text-2);
+}
+.home-metric .d {
+  margin-top: 1px;
+  font-size: 10.5px;
+  color: var(--text-4);
+}
+/* 指标的状态色只给数字，不给整卡上色 —— 整卡上色会让四张卡抢注意力 */
+.home-metric.ok .v { color: var(--ok); }
+.home-metric.info .v { color: var(--accent); }
+
+/* 两栏布局：窄屏自动堆叠 */
+.home-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+  gap: var(--sp-2);
+  margin-bottom: var(--sp-3);
+}
+.home-grid:last-child { margin-bottom: 0; }
+.home-grid .panel { margin-bottom: 0; }
+
+/* 下一步清单 */
+.next-item {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--sp-3);
+  padding: var(--sp-3) 0;
+  border-top: 1px solid var(--border);
+}
+.next-item:first-child { border-top: 0; padding-top: 0; }
+.next-item:last-child { padding-bottom: 0; }
+
+.next-idx {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  margin-top: 1px;
+  border-radius: 50%;
+  background: var(--accent-weak);
+  color: var(--accent);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 650;
+}
+.next-body { flex: 1; min-width: 0; }
+.next-title {
+  font-size: var(--fs-base);
+  font-weight: 600;
+  color: var(--text-1);
+  line-height: 1.5;
+}
+.next-desc {
+  margin-top: 2px;
+  font-size: var(--fs-sm);
+  line-height: 1.65;
+  color: var(--text-3);
+}
+.next-item > button {
+  flex: none;
+  margin-top: 1px;
+}
+
+/* 记忆：左侧标签、右侧值的两列表 */
+.mem-row {
+  display: flex;
+  align-items: baseline;
+  gap: var(--sp-2);
+  padding: 5px 0;
+  border-bottom: 1px solid var(--border);
+  font-size: var(--fs-sm);
+}
+.mem-row:last-of-type { border-bottom: 0; }
+.mem-row .k {
+  flex: none;
+  width: 62px;
+  font-size: var(--fs-xs);
+  color: var(--text-4);
+}
+.mem-row .v {
+  flex: 1;
+  min-width: 0;
+  font-weight: 550;
+  color: var(--text-1);
+  overflow-wrap: anywhere;
+}
+
+/* 最近情节：卡片块 */
+.mem-eps {
+  margin-top: var(--sp-3);
+  padding-top: var(--sp-3);
+  border-top: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+}
+.mem-ep {
+  padding: var(--sp-2) 10px;
+  border-radius: var(--r-sm);
+  background: var(--surface-1);
+}
+.mem-ep-topic {
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  color: var(--text-2);
+}
+.mem-ep-sum {
+  margin-top: 1px;
+  font-size: 10.5px;
+  line-height: 1.6;
+  color: var(--text-4);
+}
+
+/* 分数校准：横向条形 */
+.home-grid .cal-box,
+#home-calib-box {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+.home-grid .cal-row {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  font-size: var(--fs-xs);
+}
+.home-grid .cal-label {
+  flex: none;
+  width: 66px;
+  color: var(--text-3);
+}
+.home-grid .cal-bar {
+  flex: 1;
+  height: 6px;
+  border-radius: 3px;
+  background: var(--surface-3);
+  overflow: hidden;
+}
+.home-grid .cal-bar i {
+  display: block;
+  height: 100%;
+  border-radius: 3px;
+  background: var(--accent);
+  transition: width 400ms var(--ease);
+}
+.home-grid .cal-num {
+  flex: none;
+  width: 96px;
+  text-align: right;
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-4);
+}
+
+/* 概览页的空状态要更紧凑（它是面板内的一块，不是整页） */
+.home-grid .empty {
+  padding: var(--sp-4) var(--sp-3);
+}
+
+/* 概览面板里的空状态：左对齐。
+   居中的多行长文本（"投够 20-30 家之后…"）读起来很费力，
+   左对齐更像"说明"而不是"错误提示" */
+#home-calib-box .empty,
+#home-memory-box .empty {
+  text-align: left;
+  padding: var(--sp-2) 0;
+  line-height: 1.7;
+}
+
+/* 记忆面板的指标行再紧一档：一屏要放下 6 个槽位 + 2 条情节 */
+.mem-row { padding: 4px 0; }
+
+/* 情节卡片：标题与摘要之间的层级要拉开 */
+.mem-ep { padding: var(--sp-2) 11px; }
+.mem-ep-topic {
+  font-size: var(--fs-sm);
+  font-weight: 620;
+}
+.mem-ep-sum { font-size: var(--fs-xs); }

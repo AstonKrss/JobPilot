@@ -8,6 +8,7 @@
 <link rel="stylesheet" href="./css/base.css?v=20261215e">
 <link rel="stylesheet" href="./css/chat.css?v=20261215f">
 <link rel="stylesheet" href="./css/views.css?v=20261215m">
+<link rel="stylesheet" href="./css/home.css?v=20261215b">
 </head>
 <body>
 
@@ -22,7 +23,13 @@
       </span>
     </div>
     <nav class="tabs">
-      <button class="tab active" data-view="resumes">
+      <button class="tab active" data-view="home">
+        <svg class="tab-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M3.5 11.5 12 4l8.5 7.5"/><path d="M5.5 10v9.5h13V10"/>
+        </svg>
+        <span>概览</span>
+      </button>
+      <button class="tab" data-view="resumes">
         <svg class="tab-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/>
           <path d="M14 3v5h5"/><path d="M9 13h6"/><path d="M9 17h4"/>
@@ -83,8 +90,58 @@
 
   <main>
 
+    <!-- 概览：把散落在各页的关键数据集中起来。
+         之前用户要判断"我现在该做什么"，得在 7 个页面之间来回翻。
+         这里给一份"当前状态 + 下一步建议"。 -->
+    <section class="view active" id="view-home">
+      <header class="page-head">
+        <h1>概览</h1>
+        <p>当前求职进展、该优先处理的事，以及系统对你的了解程度。</p>
+      </header>
+
+      <div class="home-metrics" id="home-metrics">
+        <div class="skeleton" style="height:82px"></div>
+        <div class="skeleton" style="height:82px"></div>
+        <div class="skeleton" style="height:82px"></div>
+        <div class="skeleton" style="height:82px"></div>
+      </div>
+
+      <div class="home-grid">
+        <div class="panel" id="home-next">
+          <div class="panel-head"><h2>下一步</h2></div>
+          <div id="home-next-box"><div class="empty">加载中…</div></div>
+        </div>
+
+        <div class="panel" id="home-followups">
+          <div class="panel-head">
+            <h2>该跟进</h2>
+            <span class="count" id="home-followups-count"></span>
+          </div>
+          <div id="home-followups-box"><div class="empty">加载中…</div></div>
+        </div>
+      </div>
+
+      <div class="home-grid">
+        <div class="panel" id="home-memory">
+          <div class="panel-head">
+            <h2>记忆</h2>
+            <span class="count">画像 + 情节</span>
+          </div>
+          <div id="home-memory-box"><div class="empty">加载中…</div></div>
+        </div>
+
+        <div class="panel" id="home-calib">
+          <div class="panel-head">
+            <h2>分数校准</h2>
+            <span class="count">按实际回应率</span>
+          </div>
+          <div id="home-calib-box"><div class="empty">加载中…</div></div>
+        </div>
+      </div>
+    </section>
+
     <!-- 简历 -->
-    <section class="view active" id="view-resumes">
+    <section class="view" id="view-resumes">
       <header class="page-head">
         <h1>简历</h1>
         <p>上传 PDF 或 Word 后自动解析成结构化画像。Word / 文本层 PDF 约 1 秒；扫描件走本地 OCR 需要 1–2 分钟。想按岗位定制简历，优先传 Word（能在原文件上改）。</p>
@@ -508,6 +565,6 @@
 </div>
 
 <div class="toast" id="toast"></div>
-<script src="./app.js?v=20261215i"></script>
+<script src="./app.js?v=20261215j"></script>
 </body>
 </html>
