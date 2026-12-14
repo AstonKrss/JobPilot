@@ -793,48 +793,7 @@
   .kv { grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); }
 }
 
-/* ---------- 深色模式 ---------- */
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --surface-0: #1c1c22;
-    --surface-1: #212128;
-    --surface-2: #16161b;
-    --surface-3: #2a2a33;
-    --surface-inverse: #f0f0f4;
-
-    --border: #2c2c36;
-    --border-strong: #3a3a46;
-
-    --text-1: #f0f0f5;
-    --text-2: #c2c2ce;
-    --text-3: #8e8e9d;
-    --text-4: #62626f;
-
-    --accent: #8b8bf0;
-    --accent-hover: #a0a0f5;
-    --accent-weak: #26263a;
-    --accent-border: #3d3d6b;
-
-    --ok: #4ade80;
-    --ok-bg: #14291e;
-    --warn: #fbbf24;
-    --warn-bg: #2c2413;
-    --danger: #f87171;
-    --danger-bg: #2d1717;
-    --info: #60a5fa;
-    --info-bg: #16243a;
-
-    --shadow-pop: 0 4px 12px -2px rgba(0, 0, 0, .5), 0 12px 32px -8px rgba(0, 0, 0, .6);
-  }
-  ::selection { background: #2d2d50; }
-  .msg-user .bubble { background: #f0f0f4; color: #17171c; }
-  .toast { background: #f0f0f4; color: #17171c; }
-  .toast.error { background: #7f1d1d; color: #fecaca; }
-  .badge.plat.boss { background: #16243a; color: #7cc0ff; }
-  .badge.plat.liepin { background: #2c1e12; color: #f5a86b; }
-  .badge.plat.zhaopin { background: #14291e; color: #7ade9e; }
-}
 
 /* ---------- 简历上传区 ---------- */
 /* 原来是一个 input + 一个按钮，占了一整张卡片却只有两个控件 ——
