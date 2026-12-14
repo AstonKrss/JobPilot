@@ -118,6 +118,33 @@ def part_profile_cap() -> None:
     check("截断保留的是最早声明的项（先说的优先）", merged[0] == "城市0" and "新城市B" not in merged)
 
 
+def part_dedup_updates() -> None:
+    """同键变更去重：模型吐出两条同 key 变更时只能执行一次（真实使用抓到重复回显）。"""
+    from app.memory.extract import clean_updates
+
+    print("\n== 同键变更去重 ==")
+    raw = [
+        {"key": "cities", "op": "replace", "value": ["深圳", "广州"], "modality": "additive", "evidence": "广州或者深圳"},
+        {"key": "cities", "op": "replace", "value": ["深圳", "广州"], "modality": "additive", "evidence": "广州或者深圳"},
+    ]
+    cleaned = clean_updates(raw)
+    check("两条同键变更去重为一条", len(cleaned) == 1, f"len={len(cleaned)}")
+
+    raw2 = [
+        {"key": "cities", "value": ["广州"], "modality": "exclusive", "evidence": "只找广州"},
+        {"key": "cities", "value": ["佛山"], "modality": "exclusive", "evidence": "改成佛山"},
+        {"key": "job_nature", "value": "实习", "modality": "exclusive", "evidence": "要实习"},
+    ]
+    cleaned2 = clean_updates(raw2)
+    keys = [c["key"] for c in cleaned2]
+    check("同键保留最后一条（更明确的表述在后）",
+          len(cleaned2) == 2 and cleaned2[0]["value"] == ["佛山"], str(cleaned2))
+    check("不同键不受影响，顺序保持", keys == ["cities", "job_nature"], str(keys))
+
+    check("非法槽位仍被过滤",
+          clean_updates([{"key": "not_a_slot", "value": 1}]) == [])
+
+
 def part_search_vs_pref() -> None:
     """「这一轮的搜索条件」和「长期偏好」必须分开。
 
@@ -237,6 +264,7 @@ def main() -> int:
     part_prefs()
     part_merge()
     part_profile_cap()
+    part_dedup_updates()
     part_search_vs_pref()
     part_wiring()
 

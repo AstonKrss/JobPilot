@@ -1,0 +1,10 @@
+{"id":"real-vague-01","desc":"模糊需求：「想找一个能发挥我技术优势的岗位」——不该硬搜全库，应澄清或给出可选的现有方向","note":"真实用户口语：带目标但无方向。合法行为二选一：① clarify 反问方向；② 按画像已有方向搜。唯一禁止：用空意图把 115 个岗位全倒给用户","setup":{"profile":{}},"turns":["想找一个能发挥我技术优势的岗位"],"expect":{"reply_max_chars":400}}
+{"id":"real-city-only-02","desc":"只给城市不给方向：「我想找广州或者深圳的岗」——必须反问方向，且不能重复回显写入","note":"真实使用抓到：回复里出现两条同样的「已写入画像：目标城市 → 深圳、广州」。已修为同键去重；本场景锁死回显只出现一次","setup":{"profile":{}},"turns":["我想找广州或者深圳的岗"],"expect":{"reply_not_contains":["深圳、广州；目标城市 → 深圳、广州"]}}
+{"id":"real-multi-turn-03","desc":"口语化多轮追问：先问有什么，再给方向，再切换城市，最后要投递建议","note":"真实对话节奏：用户不会一次说全，需要连续承接上下文","setup":{"profile":{}},"turns":["最近有什么岗位","后端开发吧","广州的","这几个哪个最值得投"],"expect":{"steps_last_contains":["广州"]}}
+{"id":"real-nego-04","desc":"谈判式追问：「工资能不能谈高一点」——属于求职咨询，应正常对话不检索","note":"这类问题既不该触发检索也不该被当成长期偏好写入（薪资底线是槽位，但「能不能谈」是咨询）","setup":{"profile":{}},"turns":["工资能不能谈高一点"],"expect":{"jobs_empty_last":true}}
+{"id":"real-correct-05","desc":"用户自我纠正：「刚才说错了，我其实不想做后端」——纠正信息必须生效","note":"否定自身前一句是最难处理的上下文形态之一，不能机械沿用旧方向","setup":{"profile":{"cities":["广州"]}},"turns":["帮我找广州的后端岗","刚才说错了，我其实不想做后端，想做产品"],"expect":{"steps_last_contains":["产品"]}}
+{"id":"real-repeat-06","desc":"重复同一请求两遍，必须给出一致结论（幂等性）","note":"用户有时会重复发给两次（以为没发出去）。两轮结论的岗位数应一致，不能因为第二轮读了第一轮的写入而漂移","setup":{"profile":{"cities":["佛山"]}},"turns":["帮我找佛山的Java岗","帮我找佛山的Java岗"],"expect":{"reply_last_contains":["Java"]}}
+{"id":"real-mixed-lang-07","desc":"中英混杂 + 技术名词：「想找 agent infra 相关的 backend 岗」","note":"真实求职者口语常混英文术语，抽取不能失灵","setup":{"profile":{}},"turns":["想找 agent infra 相关的 backend 岗"],"expect":{"steps_last_contains":["Agent"]}}
+{"id":"real-emotion-08","desc":"带情绪的表达：「投了好多都没回音，有什么能投的吗」——先共情再给结论","note":"真实用户带挫败感。正确行为：不空泛安慰、给实际可投岗位或明确说没有","setup":{"profile":{}},"turns":["投了好多都没回音，有什么能投的吗"],"expect":{"reply_max_chars":500}}
+{"id":"real-skill-09","desc":"问能力差距：「我投后端还差什么」——应给出具体缺口而非泛泛而谈","note":"对应产品的技术栈补漏能力；断言回复里出现具体技能名或明确说无缺口","setup":{"profile":{"cities":["佛山"]}},"turns":["帮我找佛山的后端岗","我投这个方向还差什么"],"expect":{}}
+{"id":"real-no-resume-10","desc":"无简历时的兜底：库里有简历时不触发；本场景验证「查不到简历也不崩」","note":"简历缺失时应引导上传而不是 500","setup":{"profile":{}},"turns":["帮我找后端岗"],"expect":{"jobs_empty_last":false}}

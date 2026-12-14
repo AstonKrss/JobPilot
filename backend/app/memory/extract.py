@@ -146,13 +146,19 @@ async def extract_updates(text: str, current: dict) -> list[dict]:
 
 
 def clean_updates(updates: list) -> list[dict]:
-    """校验并规整一批变更：白名单 + modality 兜底 + 证据截断。
+    """校验并规整一批变更：白名单 + modality 兜底 + 证据截断 + 同键去重。
 
     抽成独立函数是因为现在有两条入口会产出变更：L1 抽取，和 PlanAgent
     顺带输出的 profile_updates。两处各写一份校验，迟早一边收了一边没收；
     而"模型自造槽位"一旦落库，画像就成了不可信的黑箱。
+
+    去重的原因（真实使用抓到）：模型有时对同一句话吐出两条同 key 的变更，
+    两条都执行会让回复末尾出现「已写入画像：目标城市 → 深圳、广州；目标城市
+    → 深圳、广州」——用户看到重复会觉得系统在抽风。同 key 保留**最后一条**
+    （模型通常把更明确的表述放在后面），位置保持首次出现处以便复现。
     """
-    clean: list[dict] = []
+    by_key: dict[str, dict] = {}
+    order: list[str] = []
     for u in updates:
         if not isinstance(u, dict):
             continue
@@ -163,16 +169,17 @@ def clean_updates(updates: list) -> list[dict]:
         modality = u.get("modality")
         if modality not in ("exclusive", "additive", "tentative"):
             modality = "tentative"
-        clean.append(
-            {
-                "key": key,
-                "op": u.get("op") or "replace",
-                "value": u.get("value"),
-                "modality": modality,
-                "evidence": (u.get("evidence") or "").strip()[:200],
-            }
-        )
-    return clean
+        item = {
+            "key": key,
+            "op": u.get("op") or "replace",
+            "value": u.get("value"),
+            "modality": modality,
+            "evidence": (u.get("evidence") or "").strip()[:200],
+        }
+        if key not in by_key:
+            order.append(key)
+        by_key[key] = item
+    return [by_key[k] for k in order]
 
 
 def decide(action: dict, current_value) -> str:

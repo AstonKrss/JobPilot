@@ -258,8 +258,11 @@ def evaluate_expectations(conn, case: dict, turns_out: list[dict], hist_before: 
             problems.append(f"最后一轮岗位卡片为空 = {empty}，期望 {expect['jobs_empty_last']}")
     if "steps_last_contains" in expect:
         steps_text = "\n".join(turns_out[-1]["steps"]) if turns_out else ""
+        # 大小写不敏感：意图里 Agent/agent/AGENT 是同一个东西，
+        # 断言不该因为模型的大小写习惯假红（真实使用抓到）
+        steps_low = steps_text.lower()
         for sub in expect["steps_last_contains"]:
-            if sub not in steps_text:
+            if sub.lower() not in steps_low:
                 problems.append(f"最后一轮执行进度里没有「{sub}」（进度：{steps_text[:120]}）")
     return problems
 
