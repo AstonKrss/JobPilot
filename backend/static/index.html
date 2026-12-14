@@ -5,7 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>小新求职 · 本地求职副驾</title>
 <link rel="icon" href="./logo96.png" type="image/png">
-<link rel="stylesheet" href="./style.css?v=20261214vd">
+<link rel="stylesheet" href="./css/base.css?v=20261215d">
+<link rel="stylesheet" href="./css/chat.css?v=20261215e">
+<link rel="stylesheet" href="./css/views.css?v=20261215k">
 </head>
 <body>
 
@@ -88,8 +90,17 @@
         <p>上传 PDF 或 Word 后自动解析成结构化画像。Word / 文本层 PDF 约 1 秒；扫描件走本地 OCR 需要 1–2 分钟。想按岗位定制简历，优先传 Word（能在原文件上改）。</p>
       </header>
 
-      <div class="panel">
-        <div class="row">
+      <div class="panel upload-panel">
+        <div class="upload-zone" id="upload-zone">
+          <svg class="upload-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+               stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+            <path d="M7 9l5-5 5 5"/><path d="M12 4v12"/>
+          </svg>
+          <div class="upload-text">
+            <b>拖入简历，或点击选择文件</b>
+            <span>PDF / DOCX · 文本层约 1 秒，扫描件走本地 OCR 需 1–2 分钟</span>
+          </div>
           <input type="file" id="resume-file" accept=".pdf,.docx">
           <button id="btn-upload" class="primary">上传并解析</button>
         </div>
@@ -380,16 +391,31 @@
 
         <div class="chat-scroll" id="chat-scroll">
           <div class="chat-msgs" id="chat-msgs"></div>
+          <!-- 空状态用两栏：左边欢迎 + 示例，右边能力说明。
+               单栏居中在 1400px 宽屏上左右各空 400px，
+               看起来像"页面没加载完"（实测截图就是这个观感）。
+               右栏是静态说明，不占交互成本，但把横向空间用起来了。 -->
           <div class="chat-empty" id="chat-empty">
-            <img class="chat-empty-mark" src="./logo96.png" alt="">
-            <h2>想找什么样的工作？</h2>
-            <p>说方向、城市和偏好，我会挑简历、检索岗位、算匹配，再告诉你怎么改、去哪投。</p>
-            <div class="chat-samples" id="chat-samples">
-              <button data-sample="我想找 AI Agent 方向的后端开发，目标城市深圳">找 AI Agent 方向的后端岗</button>
-              <button data-sample="看一下我现在的简历适合投什么岗位">看看我的简历适合投什么</button>
-              <button data-sample="佛山有哪些 Java 后端岗位">佛山有哪些 Java 岗位</button>
-              <button data-sample="我投这个方向还差什么">我投这个方向还差什么</button>
+            <div class="empty-main">
+              <img class="chat-empty-mark" src="./logo96.png" alt="">
+              <h2>想找什么样的工作？</h2>
+              <p>说方向、城市和偏好，我会挑简历、检索岗位、算匹配，再告诉你怎么改、去哪投。</p>
+              <div class="chat-samples" id="chat-samples">
+                <button data-sample="我想找 AI Agent 方向的后端开发，目标城市深圳">找 AI Agent 方向的后端岗</button>
+                <button data-sample="看一下我现在的简历适合投什么岗位">看看我的简历适合投什么</button>
+                <button data-sample="佛山有哪些 Java 后端岗位">佛山有哪些 Java 岗位</button>
+                <button data-sample="我投这个方向还差什么">我投这个方向还差什么</button>
+              </div>
             </div>
+            <aside class="empty-aside">
+              <div class="aside-title">它还能做这些</div>
+              <ul class="aside-list">
+                <li><b>多步任务</b><span>「查岗 → 没有就上官网抓 → 改简历 → 记住偏好」一句话说完</span></li>
+                <li><b>按岗定制</b><span>在原 Word 上逐段改写，不重排版式，每条改动可追溯</span></li>
+                <li><b>缺口分析</b><span>4 层硬约束判定，告诉你卡在学历、城市还是技能</span></li>
+                <li><b>主动发现</b><span>去公司官网抓新岗位入库，不依赖招聘平台推荐</span></li>
+              </ul>
+            </aside>
           </div>
         </div>
 
@@ -447,19 +473,41 @@
         </div>
         <p class="status" id="review-status"></p>
       </div>
+      <!-- 空状态引导：还没生成建议时告诉用户"这里会出什么"，
+           而不是留一片白。三张卡说明三种产出的形态。 -->
+      <div id="review-empty" class="review-intro">
+        <div class="intro-card">
+          <div class="intro-title">改写示例</div>
+          <p class="intro-desc">按目标岗位的缺口，逐条给出「原文 → 改写」对照，每条都过事实核查。被拒的会标出原因。</p>
+        </div>
+        <div class="intro-card">
+          <div class="intro-title">事实核查</div>
+          <p class="intro-desc">改写里出现的每个数字、公司、时间都能在原文找到出处。找不到的一律标红拒收。</p>
+        </div>
+        <div class="intro-card">
+          <div class="intro-title">ATS 检查</div>
+          <p class="intro-desc">关键词覆盖、格式可读性、硬性要求命中。投递前跑一遍，避免被机器筛掉。</p>
+        </div>
+      </div>
       <div id="review-result"></div>
 
-      <details class="panel" id="gap-priority-panel">
-        <summary class="sec-title">学习优先级（跨岗位技能自查聚合）</summary>
-        <p class="hint">被多个在架岗位同时要求、而自评还没过的具体能力，按岗位数排序 —— 回答「我先学什么」。自评在工作台「展开为具体能力」里做，条目是常见考察点推断，不是企业真实标准。</p>
+      <div class="panel" id="gap-priority-panel">
+        <div class="panel-head">
+          <h2>学习优先级</h2>
+          <span class="count">跨岗位技能自查聚合</span>
+        </div>
+        <p class="hint" style="margin-top:0">
+          被多个在架岗位同时要求、而自评还没过的具体能力，按岗位数排序 —— 回答「我先学什么」。
+          自评在工作台「展开为具体能力」里做；条目是常见考察点推断，不是企业真实标准。
+        </p>
         <div id="gap-priority-box"><div class="empty">加载中…</div></div>
-      </details>
+      </div>
     </section>
 
   </main>
 </div>
 
 <div class="toast" id="toast"></div>
-<script src="./app.js?v=20261214vc"></script>
+<script src="./app.js?v=20261215i"></script>
 </body>
 </html>

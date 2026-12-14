@@ -499,11 +499,58 @@ function fillResumeSelects() {
   }
 }
 
+// 拖放上传：整块 upload-zone 都是投放目标。
+// 为什么必须支持拖放：用户的简历通常就在桌面/文件夹里，
+// 拖进来比"点开文件对话框再找三层目录"快得多。
+const uploadZone = document.getElementById('upload-zone');
+if (uploadZone) {
+  ['dragenter', 'dragover'].forEach((ev) => {
+    uploadZone.addEventListener(ev, (e) => {
+      e.preventDefault();
+      uploadZone.classList.add('dragover');
+    });
+  });
+  ['dragleave', 'drop'].forEach((ev) => {
+    uploadZone.addEventListener(ev, (e) => {
+      e.preventDefault();
+      uploadZone.classList.remove('dragover');
+    });
+  });
+  uploadZone.addEventListener('drop', async (e) => {
+    const file = e.dataTransfer?.files?.[0];
+    if (!file) return;
+    // 把文件塞进 input，复用后面的上传逻辑
+    const dt = new DataTransfer();
+    dt.items.add(file);
+    const input = document.getElementById('resume-file');
+    input.files = dt.files;
+    uploadZone.classList.add('has-file');
+    document.querySelector('.upload-text b').textContent = file.name;
+    await doUpload(document.getElementById('btn-upload'));
+  });
+  // 选了文件后显示文件名（否则用户看不出选了什么）
+  document.getElementById('resume-file').addEventListener('change', (e) => {
+    const f = e.target.files?.[0];
+    if (!f) return;
+    uploadZone.classList.add('has-file');
+    document.querySelector('.upload-text b').textContent = f.name;
+  });
+}
+
 document.getElementById('btn-upload').addEventListener('click', async (ev) => {
   const input = document.getElementById('resume-file');
   if (!input.files.length) { toast('先选择一个 PDF 或 DOCX 文件', true); return; }
 
-  await withLoading(ev.currentTarget, '上传中', async () => {
+  await doUpload(ev.currentTarget);
+});
+
+async function doUpload(btn) {
+  const input = document.getElementById('resume-file');
+  if (!input.files.length) {
+    toast('先选择一个 PDF 或 DOCX 文件', true);
+    return;
+  }
+  await withLoading(btn, '上传中', async () => {
     const form = new FormData();
     form.append('file', input.files[0]);
     setStatus('upload-status', '上传中…', 'busy');
@@ -512,12 +559,13 @@ document.getElementById('btn-upload').addEventListener('click', async (ev) => {
       setStatus('upload-status',
         res.reused ? `已存在，复用 #${res.resume_id} 并重新解析` : `已接收 #${res.resume_id}，正在解析…`, 'busy');
       input.value = '';
+      document.getElementById('upload-zone')?.classList.remove('has-file');
       await loadResumes();
     } catch (e) {
       setStatus('upload-status', e.message, 'error');
     }
   });
-});
+}
 
 /** 合并多份简历成一份统一画像。
  *
@@ -1332,53 +1380,58 @@ function renderAdvice(box, d) {
   // 「补技能解决不了」是个劝退型结论，用暖色；其余用主色
   const accent = /解决不了|方向不对/.test(diag.verdict || '') ? 'var(--warn)' : 'var(--primary)';
 
+  // 四块内容用 2×2 网格排：原来是纵向堆 4 段纯文字，
+  // 每段只有一个小标题，扫读时要一行行找"哪块是搜索词、哪块是缺口"。
+  // 网格让四类建议在视觉上并列，一眼能定位。
+  const cell = (title, body, tone = '') => `
+    <div class="advice-cell ${tone}">
+      <div class="advice-cell-title">${title}</div>
+      ${body}
+    </div>`;
+
+  const cells = [];
+
+  if (terms.length) {
+    cells.push(cell('建议搜索词', `
+      <p class="advice-note">点一下复制，去招聘网站搜</p>
+      <div class="advice-chips">
+        ${terms.map((t) =>
+          `<button class="plan-chip" data-copy="${esc(t.term)}" title="${esc(t.why)}">${esc(t.term)} ⧉</button>`
+        ).join('')}
+      </div>`, 'wide'));
+  }
+
+  if (trap.count) {
+    cells.push(cell('要避开的标题词', `
+      <div class="advice-words">${(trap.words || []).map((w) =>
+        `<span class="chip chip-avoid">${esc(w)}</span>`).join('')}</div>
+      <p class="advice-note">${trap.count} 个被否决的岗位标题里带这些词</p>`, 'warn'));
+  }
+
+  if (fill.length) {
+    cells.push(cell('会但没写', `
+      <ul class="advice-list">${fill.map((x) =>
+        `<li><b>${esc(x.skill)}</b><span>简历里有 ${esc(
+          (x.related || []).map((r) => r.name).join('、'))}</span></li>`
+      ).join('')}</ul>
+      <p class="advice-note">改简历就能改善匹配分</p>`, 'ok'));
+  }
+
+  if (miss.length) {
+    cells.push(cell('够不着的', `
+      <div class="advice-words">${miss.map((x) =>
+        `<span class="chip">${esc(x.skill)}</span>`).join('')}</div>
+      <p class="advice-note">补技能，或避开要求这些的岗位</p>`, 'danger'));
+  }
+
   box.innerHTML = `
-    <div class="panel" style="border-left:3px solid ${accent}">
+    <div class="panel advice-panel ${/解决不了|方向不对/.test(diag.verdict || '') ? 'warn' : ''}">
       <div class="panel-head">
         <h2>搜索策略</h2>
-        <span class="badge warn">${esc(diag.verdict || '')}</span>
+        <span class="badge ${/解决不了|方向不对/.test(diag.verdict || '') ? 'warn' : 'info'}">${esc(diag.verdict || '')}</span>
       </div>
-      <p class="hint" style="margin-top:0">${esc(diag.reason || '')}</p>
-
-      ${terms.length ? `
-      <div style="margin-top:14px">
-        <div class="sec-title">建议搜索词（点击复制）</div>
-        <div class="row wrap" style="gap:8px;margin-top:6px">
-          ${terms
-            .map(
-              (t) =>
-                `<button class="small" data-copy="${esc(t.term)}" title="${esc(t.why)}">${esc(t.term)} ⧉</button>`,
-            )
-            .join('')}
-        </div>
-      </div>` : ''}
-
-      ${trap.count ? `
-      <div style="margin-top:14px">
-        <div class="sec-title">要避开的标题词</div>
-        <p class="hint" style="margin:2px 0 0">
-          ${esc((trap.words || []).join(' · '))} —— ${trap.count} 个否决岗位的标题里带这些词
-        </p>
-      </div>` : ''}
-
-      ${fill.length ? `
-      <div style="margin-top:14px">
-        <div class="sec-title">会但没写（改简历就能改善）</div>
-        <ul class="reason-list">${fill
-          .map(
-            (x) =>
-              `<li>${esc(x.skill)}<span class="item-meta"> — 简历里有 ${esc(
-                (x.related || []).map((r) => r.name).join('、'),
-              )}</span></li>`,
-          )
-          .join('')}</ul>
-      </div>` : ''}
-
-      ${miss.length ? `
-      <div style="margin-top:14px">
-        <div class="sec-title">够不着的（补，或避开这类岗位）</div>
-        <ul class="reason-list">${miss.map((x) => `<li>${esc(x.skill)}</li>`).join('')}</ul>
-      </div>` : ''}
+      <p class="advice-reason">${esc(diag.reason || '')}</p>
+      ${cells.length ? `<div class="advice-grid">${cells.join('')}</div>` : ''}
     </div>`;
 
   box.querySelectorAll('[data-copy]').forEach((btn) => {
@@ -1423,6 +1476,9 @@ function formatWhen(iso) {
 }
 
 function renderReview(data, resumeId, jobId, fromCache) {
+  // 有结果了就把引导卡收起来 —— 它只在"还没跑过"时有意义
+  const intro = document.getElementById('review-empty');
+  if (intro) intro.hidden = true;
   const box = document.getElementById('review-result');
   if (!data.items || !data.items.length) {
     box.innerHTML = '<div class="panel"><div class="empty">没有产出建议。</div></div>';
@@ -1714,14 +1770,20 @@ function loadGapPriority() {
       box.innerHTML = '<div class="empty">还没有可排的条目：先在工作台「展开为具体能力」里自评几条。</div>';
       return;
     }
+    // 一行一条：左侧状态点 + 能力描述，右侧岗位数。
+    // 原来每条是两行文字 + 两个 badge，21 条排下来像日志。
     box.innerHTML = d.items.map((it) => `
-      <div class="item">
-        <div class="item-meta">
-          <b>${esc(it.item)}</b>
-          <span class="badge ${it.status === 'never' ? 'bad' : 'warn'}">${esc(it.status_label)}</span>
-          <span style="margin-left:auto">${it.jobs_n} 个在架岗位要求</span>
+      <div class="gap-row">
+        <span class="gap-dot ${it.status === 'never' ? 'never' : 'partial'}"></span>
+        <div class="gap-body">
+          <div class="gap-item">${esc(it.item)}</div>
+          <div class="gap-meta">${esc(it.skill)}${it.sample_jobs && it.sample_jobs.length
+            ? ` · ${esc(it.sample_jobs.slice(0, 2).join('、'))}${it.sample_jobs.length > 2 ? ' 等' : ''}`
+            : ''}</div>
         </div>
-        <div class="item-meta">${esc(it.skill)}${it.sample_jobs && it.sample_jobs.length ? ` · 例如：${esc(it.sample_jobs.join('、'))}` : ''}</div>
+        <div class="gap-count">
+          <b>${it.jobs_n}</b><span>岗</span>
+        </div>
       </div>`).join('');
   }).catch((e) => {
     box.innerHTML = `<div class="empty">${esc(e.message || '加载失败')}</div>`;
@@ -1943,25 +2005,25 @@ async function loadWorkbenchStats() {
     const notApplied = Math.max(s.tracked - s.applied, 0);
     box.innerHTML = `
       <div class="panel">
-        <div class="sec-title">投递进展</div>
+        <div class="panel-head"><h2>投递进展</h2></div>
         <div class="summary-bar">
           <div class="summary-item"><div class="n">${s.applied}</div><div class="t">已投</div></div>
-          <div class="summary-item pass"><div class="n">${s.replied}</div><div class="t">有回应</div></div>
+          <div class="summary-item ${s.replied ? 'pass' : 'plain'}"><div class="n">${s.replied}</div><div class="t">有回应</div></div>
           <div class="summary-item"><div class="n">${notApplied}</div><div class="t">未投</div></div>
         </div>
         ${s.by_source.length ? `
-          <table style="width:100%;font-size:12px;border-collapse:collapse">
-            <tr style="color:#6b7078;text-align:left">
-              <th style="font-weight:500;padding:4px 8px">平台</th>
-              <th style="font-weight:500;padding:4px 8px">已投</th>
-              <th style="font-weight:500;padding:4px 8px">有回应</th>
-            </tr>
-            ${s.by_source.map((r) => `
-              <tr style="border-top:1px solid #eef0f3">
-                <td style="padding:4px 8px">${esc(r.label)}</td>
-                <td style="padding:4px 8px">${r.total}</td>
-                <td style="padding:4px 8px">${r.replied}</td>
-              </tr>`).join('')}
+          <table class="data-table">
+            <thead>
+              <tr><th>平台</th><th class="num-col">已投</th><th class="num-col">有回应</th></tr>
+            </thead>
+            <tbody>
+              ${s.by_source.map((r) => `
+                <tr>
+                  <td>${esc(r.label)}</td>
+                  <td class="num-col">${r.total}</td>
+                  <td class="num-col">${r.replied}</td>
+                </tr>`).join('')}
+            </tbody>
           </table>
           <p class="hint">「有回应」指该岗位的聊天记录里出现过 HR 的消息，由浏览器扩展同步。</p>`
         : '<p class="hint">同步聊天记录后（在招聘网站沟通页打开「帮我回复」），这里会显示各平台有回应的岗位数。</p>'}
@@ -3436,7 +3498,12 @@ checkHealth();
 // 而且控制台没有任何提示，完全查不出来。
 const initialView = (location.hash || '').replace('#', '');
 if (initialView) activateView(initialView);
+// 深链接进入时要触发该视图的加载逻辑。原来只处理了 radar ——
+// 刷新在 #review 上时"学习优先级"永远停在"加载中"（实测踩到）。
+// 这里与下面 hashchange 里的分支保持一致。
 if (initialView === 'radar') enterRadar();
+if (initialView === 'review') loadGapPriority();
+if (initialView === 'workbench') { fillWorkbenchSelects(); loadWorkbenchStats(); }
 
 // hash 变化也要跟：用户点浏览器后退/前进、或手动改地址栏时，视图跟着走。
 // 没有这一行，#radar 深链接在已加载页面上不生效（使用模拟发现的盲区）
