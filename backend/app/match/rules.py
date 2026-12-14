@@ -219,6 +219,17 @@ def check_job_nature(job: dict, prefs: dict) -> RuleCheck:
 
     这条做成一票否决而不是扣分：不接受外包的人，看到外包岗完全没有意义，
     排在列表后段也只是噪音。
+
+    三态的坑（2026-12-14 实测）
+        原来实习和兼职的默认值写的是 False，语义变成"用户没说接受就否决"，
+        而雷达那边 stage 默认 internship（"现阶段以实习为主"）—— **两处默认相反**。
+        结果同一个岗位：雷达判"达标"，工作台判"这是实习岗位，你已设置只找全职"，
+        可用户的求职偏好里岗位类型根本没设置过。用户按哪一页行动都可能错。
+
+        现在的口径分三层，逐层覆盖：
+          1. prefs 里有明确布尔值 → 用它（用户在界面上点过）
+          2. prefs 里是 None/缺键 → 看画像推断（≥2 年经验视为社招，不推实习）
+          3. 画像也判断不了 → 放行（应届生的默认场景就是实习/校招）
     """
     nature = (job.get("job_nature") or "").strip()
     evidence = _evidence(job, "job_nature")
@@ -226,12 +237,22 @@ def check_job_nature(job: dict, prefs: dict) -> RuleCheck:
     if not nature:
         return RuleCheck("job_nature", "工作性质", Decision.PASS, "岗位未标注工作性质", None)
 
-    if nature == "外包" and not prefs.get("accept_outsourcing", True):
+    accept_intern = prefs.get("accept_internship")
+    if accept_intern is None:
+        # 没有 API 层填的 stage 时（单测、场景回放），用画像兜底
+        hinted = prefs.get("_inferred_accept_internship")
+        accept_intern = hinted
+
+    # 注意：这里必须用 `is False` 而不是 `not`。
+    # 前者只把"明确说过不接受"当成拒绝，None/缺键都放行。
+    if nature == "外包" and prefs.get("accept_outsourcing") is False:
         return RuleCheck("job_nature", "工作性质", Decision.REJECT, "这是外包岗位，你已设置不接受外包", evidence)
-    if nature == "实习" and not prefs.get("accept_internship", False):
-        return RuleCheck("job_nature", "工作性质", Decision.REJECT, "这是实习岗位，你已设置只找全职", evidence)
-    if nature == "兼职" and not prefs.get("accept_parttime", False):
-        return RuleCheck("job_nature", "工作性质", Decision.REJECT, "这是兼职岗位，你已设置只找全职", evidence)
+    if nature == "实习" and accept_intern is False:
+        return RuleCheck("job_nature", "工作性质", Decision.REJECT, "这是实习岗位，按你的经历/设置不投实习", evidence)
+    if nature == "兼职" and (prefs.get("accept_parttime") is False or (
+        prefs.get("accept_parttime") is None and prefs.get("_inferred_accept_internship") is False
+    )):
+        return RuleCheck("job_nature", "工作性质", Decision.REJECT, "这是兼职岗位，按你的经历/设置不投兼职", evidence)
 
     return RuleCheck("job_nature", "工作性质", Decision.PASS, f"工作性质：{nature}", evidence)
 
@@ -284,9 +305,37 @@ def evaluate_hard_constraints(
 ) -> list[RuleCheck]:
     """四条硬约束一次算完。任一 REJECT 即出局，不进入评分。"""
     basic = resume_profile.get("basic") or {}
+    # 画像侧的实习推断挂进 prefs（不改调用方传进来的 dict 之外的东西，
+    # 用副本避免污染缓存键）
+    prefs = dict(prefs or {})
+    if prefs.get("accept_internship") is None and "_inferred_accept_internship" not in prefs:
+        inferred = infer_accept_internship(resume_profile)
+        if inferred is not None:
+            prefs["_inferred_accept_internship"] = inferred
     return [
         check_education(basic, job),
         check_city(basic, job, prefs),
         check_job_nature(job, prefs),
         check_must_skills(resume_profile, job, prefs, semantic_hits),
     ]
+
+
+def infer_accept_internship(resume_profile: dict) -> bool | None:
+    """从画像推断"这个人找不找实习"。
+
+    为什么不在 rules 里直接读 prefs
+        规则层要能被单独测试（eval 直接调 evaluate，不经过 API）。
+        API 层已经把求职偏好的 stage 填进 prefs，但单测/场景回放没有那一步。
+        所以这里给一个画像侧的兜底信号：有 2 年以上工作经验的人，
+        推实习岗没有意义 —— 那不是"差一点"，是路子不对。
+
+    返回 None 表示画像本身也判断不了（应届/无经历），交给调用方决定。
+    """
+    basic = (resume_profile or {}).get("basic") or {}
+    try:
+        years = float(basic.get("work_years") or 0)
+    except (TypeError, ValueError):
+        return None
+    if years >= 2:
+        return False
+    return None

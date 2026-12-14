@@ -13,6 +13,7 @@ from pathlib import Path
 
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import JSONResponse
 from fastapi.staticfiles import StaticFiles
 
 from .api import (
@@ -37,6 +38,7 @@ from .api import (
 )
 from .config import settings
 from .db.pool import get_pool, init_schema
+from .llm.errors import TransientError
 
 logging.basicConfig(
     level=logging.INFO,
@@ -75,6 +77,24 @@ async def lifespan(app: FastAPI):
 
 
 app = FastAPI(title="求职 Agent", version="0.1.0", lifespan=lifespan)
+
+
+# 上游临时故障（模型端点连不上、限流、超时）必须返回 503 + 中文提示，
+# 而不是让 FastAPI 兜底成 500 "Internal Server Error"。
+# 为什么这条重要：前端把 e.message 直接显示给用户，500 的表现是
+# 「Internal Server Error」——用户既不知道发生了什么，也不知道该不该重试。
+# 之前只有 jobs.py 一处单独 catch 了 TransientError，其他十几个接口
+# （改简历、生成建议、对话）全都会漏成 500。
+@app.exception_handler(TransientError)
+async def transient_error_handler(request, exc: TransientError):
+    logger.warning("上游临时故障：%s %s → %s", request.method, request.url.path, exc)
+    return JSONResponse(
+        status_code=503,
+        content={"detail": exc.user_message, "retryable": True},
+        # 告诉客户端这是暂时性的，可以过几十秒重试
+        headers={"Retry-After": "30"},
+    )
+
 
 # 浏览器扩展的请求理论上经 service worker 走 host_permissions，不受 CORS 限制；
 # 但浏览器行为与配置都可能变化，这里放开本地与扩展来源作为保险。

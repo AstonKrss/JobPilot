@@ -49,7 +49,12 @@ async function api(path, options = {}) {
     } else if (raw) {
       msg = raw.slice(0, 200);
     }
-    throw new Error(msg);
+    // 上游临时故障（模型端点连不上）现在后端返回 503 + retryable。
+    // 把可重试标记挂到 error 上，调用方才能显示「重试」按钮而不是只报错。
+    const err = new Error(msg);
+    err.retryable = resp.status === 503 || (data && data.retryable === true);
+    err.status = resp.status;
+    throw err;
   }
   return data;
 }

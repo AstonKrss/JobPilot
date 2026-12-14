@@ -30,6 +30,9 @@ SYSTEM_PROMPT = """你是简历信息抽取引擎。从给定文本中抽取结�
 
 1. 只能依据原文。原文没有的信息填 null 或空数组，禁止推测、补全、美化。
 2. 禁止输出原文未出现的公司名、学校名、技能名、职称。
+2a. **原样抄录，不要改动空格**。原文「MySQL PG」「RabbitMQ XXL-job」「Agent Workflow」
+   里的空格必须保留 —— 写成「MySQLPG」「RabbitMQXXL-job」会让技能名变成另一项，
+   下游按名字去重和匹配就全错了。同理不要合并或拆分英文词。
 3. 时间统一格式：能确定到月写 "YYYY-MM"，只能确定年份写 "YYYY"，无法确定写 null。
 4. edu_fulltime 必须三态：原文明确写"统招/全日制"填 true；明确写"非全日制/自考/成人/函授"填 false；没提填 null。
 5. work_years 依据工作经历的起止时间累加估算，保留一位小数；无工作经历填 0。
@@ -41,6 +44,7 @@ SYSTEM_PROMPT_STRICT = """你是简历信息抽取引擎。这一次请格外仔
 
 1. 只能依据原文。原文没有的信息填 null 或空数组，禁止推测、补全、美化。
 2. **逐字核对**：把输入里的每一行都看一遍，不要跳过任何一行、不要只看开头。
+2b. 抄录时保留原文空格：「MySQL PG」不是「MySQLPG」，「Agent Workflow」不是「AgentWorkflow」。
 3. 技能、经历、项目里的要点要抽全，不要只抽最显眼的一两条。
 4. 时间统一格式：能确定到月写 "YYYY-MM"，只能确定年份写 "YYYY"，无法确定写 null。
 5. edu_fulltime 必须三态：原文明确写"统招/全日制"填 true；明确写"非全日制/自考/成人/函授"填 false；没提填 null。
@@ -202,6 +206,10 @@ async def extract_profile(chunks: list[Chunk], strategy: str = "segments") -> tu
         partials.append(_validate(parse_json_object(result.text, what="简历抽取"), "简历抽取"))
 
     merged = _merge(partials)
+    # 模型抄长技能串时会吃掉英文之间的空格（「MySQL PG」→「MySQLPG」）。
+    # prompt 里已经写了约束，但这是模型的稳定倾向，光靠提示词不够 ——
+    # 用原文把空格补回来，属于可以硬校验的那类问题。
+    _restore_spacing(merged, "\n".join(c.text for c in chunks))
     meta = {
         "chunks": len(chunks),
         "strategy": strategy,
@@ -318,6 +326,66 @@ def _longest_common_substring(a: str, b: str) -> str:
                     best_end = i
         prev = cur
     return a[best_end - best_len : best_end]
+
+
+def _restore_spacing(profile: dict, source_text: str) -> int:
+    """把被模型吃掉空格的英文词，按原文补回来。
+
+    为什么需要这一步（2026-12-14 实测）
+        原 PDF 文本层写的是「MySQL PG」「RabbitMQ XXL-job」「Agent Workflow」，
+        但抽取结果里变成「MySQLPG」「RabbitMQXXL-job」「AgentWorkflow」。
+        后果不只是难看：
+          · 技能名成了另一个词，和 JD 里的「MySQL」对不上，判定直接判缺
+          · 同义词合并、跨简历去重都按名字比，一个空格就是两条不同技能
+        prompt 里已经加了「原样抄录」约束，但模型对长串仍会合并 —— 所以补一道
+        代码校验：只在原文确实出现过带空格的写法时才补，绝不凭空造新拼写。
+
+    策略：对每个"全小写化后无空格等于原文某段去空格"的情形，用原文那段替换。
+    返回修正条数，供日志/测试断言。
+    """
+    if not source_text:
+        return 0
+
+    # 原文里所有"含空格的多词片段"，按去空格后的形式建索引
+    # 例：'MySQL PG' -> 'mysqlpg'；'Agent Workflow' -> 'agentworkflow'
+    spaced: dict[str, str] = {}
+    for match in re.finditer(r"[A-Za-z][A-Za-z0-9+#.\-]*(?:[ \u00a0][A-Za-z0-9+#.\-]+)+", source_text):
+        run = match.group(0).strip()
+        key = re.sub(r"[ \u00a0]", "", run).lower()
+        if len(key) >= 4:
+            spaced.setdefault(key, run)
+
+    if not spaced:
+        return 0
+
+    fixed = 0
+
+    def fix_name(name: str) -> str:
+        nonlocal fixed
+        if not name or " " in name:
+            return name
+        original = spaced.get(re.sub(r"\s", "", name).lower())
+        if original and original != name:
+            fixed += 1
+            return original
+        return name
+
+    for skill in profile.get("skills") or []:
+        if isinstance(skill, dict):
+            skill["name"] = fix_name(str(skill.get("name") or ""))
+        elif isinstance(skill, str):
+            idx = (profile.get("skills") or []).index(skill)
+            profile["skills"][idx] = fix_name(skill)
+
+    for proj in profile.get("projects") or []:
+        if not isinstance(proj, dict):
+            continue
+        if proj.get("name"):
+            proj["name"] = fix_name(str(proj["name"]))
+        tech = proj.get("tech") or []
+        proj["tech"] = [fix_name(str(t)) for t in tech]
+
+    return fixed
 
 
 def _merge(partials: list[ResumeExtract]) -> dict:

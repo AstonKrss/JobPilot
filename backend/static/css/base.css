@@ -127,9 +127,13 @@ body {
 ::-webkit-scrollbar-thumb:hover { background: #bcbcc8; background-clip: content-box; border: 3px solid transparent; }
 
 /* 键盘焦点必须可见，鼠标点击不出现 */
+/* 焦点环：键盘用户唯一的位置线索必须够醒目。
+   真实按 Tab 时 :focus-visible 会生效，但 2px 主色描边在 accent-weak
+   背景的按钮上对比不够。加一圈 surface 色内衬。 */
 :focus-visible {
   outline: 2px solid var(--accent);
-  outline-offset: 1.5px;
+  outline-offset: 2px;
+  box-shadow: 0 0 0 1px var(--surface-1);
   border-radius: var(--r-sm);
 }
 

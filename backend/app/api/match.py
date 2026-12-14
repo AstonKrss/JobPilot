@@ -80,18 +80,74 @@ async def _semantic_alignment(resume_profile: dict, jobs: list[dict]) -> dict:
 def _prefs(
     accept_relocation: bool,
     accept_outsourcing: bool,
-    accept_internship: bool,
-    accept_parttime: bool,
+    accept_internship: bool | None,
+    accept_parttime: bool | None,
     target_cities: str,
 ) -> dict:
     return {
         "accept_relocation": accept_relocation,
         "accept_outsourcing": accept_outsourcing,
+        # None = 调用方没表态，由 _fill_stage_defaults 按求职阶段补
         "accept_internship": accept_internship,
         "accept_parttime": accept_parttime,
         # 逗号分隔的期望城市。为空时城市判定回退到简历推断的当前城市
         "target_cities": [c.strip() for c in target_cities.split(",") if c.strip()],
     }
+
+
+def _fill_stage_defaults(prefs: dict, conn) -> dict:
+    """把「调用方没表态」的实习开关，按用户求职阶段补上。
+
+    为什么必须有这一步（2026-12-14 实测的矛盾）
+        雷达算的是 `accept_internship = (stage != "campus")`，
+        匹配接口这边是 `accept_internship: bool = False` —— **两处默认相反**。
+        用户的求职偏好是「实习阶段」，于是同一个岗位：
+          发现页 → 达标（实习岗是加分项）
+          工作台 → 「这是实习岗位，你已设置只找全职」
+        用户按哪一页行动都可能错，而偏好里根本没设置过"只找全职"。
+        现在两处都从 stage 推，只有调用方显式传值时才覆盖。
+    """
+    if prefs.get("accept_internship") is not None and prefs.get("accept_parttime") is not None:
+        return prefs
+
+    stage = "internship"
+    try:
+        from .radar import _load_pref  # 与雷达同源，不另立一份配置
+
+        stage = (_load_pref(conn) or {}).get("stage") or "internship"
+    except Exception:  # 偏好读不到就按实习阶段：这是本项目的主要用户
+        logger.warning("读取求职偏好失败，实习开关按 internship 处理", exc_info=True)
+
+    if prefs.get("accept_internship") is None:
+        prefs["accept_internship"] = stage != "campus"
+    if prefs.get("accept_parttime") is None:
+        prefs["accept_parttime"] = False
+    return prefs
+
+
+def _fill_profile_cities(prefs: dict, conn) -> dict:
+    """期望城市为空时，用求职偏好里的城市补上。
+
+    为什么（2026-12-14 实测）
+        雷达页显示「城市：深圳、广州」，匹配页却报「你尚未设置期望城市、
+        简历中也未识别出城市」。同一份偏好，两个页面一个读一个不读。
+        结果是匹配把大量外市岗位判成 confirm/reject，用户以为工具不准。
+
+    只在调用方没传 target_cities 时补，界面上手填的城市优先。
+    """
+    if prefs.get("target_cities"):
+        return prefs
+    try:
+        from .radar import _load_pref
+
+        cities = (_load_pref(conn) or {}).get("cities") or []
+        cities = [str(c).strip() for c in cities if str(c).strip()]
+        if cities:
+            prefs["target_cities"] = cities
+            prefs["_cities_source"] = "profile"
+    except Exception:
+        logger.warning("读取求职偏好的城市失败", exc_info=True)
+    return prefs
 
 
 @router.get("/resumes/{resume_id}/matches")
@@ -100,8 +156,10 @@ async def list_matches(
     include_rejected: bool = False,
     accept_relocation: bool = False,
     accept_outsourcing: bool = True,
-    accept_internship: bool = False,
-    accept_parttime: bool = False,
+    # None = 前端没表态，按求职阶段推（实习阶段接受实习）。
+    # 原来这里写死 False，与雷达的 stage 推导相反，导致同一岗位结论打架。
+    accept_internship: bool | None = None,
+    accept_parttime: bool | None = None,
     target_cities: str = "",
     force: bool = False,
     # 工作台只需要单个岗位的结论。全量算完有缓存，这里只做展示层过滤，
@@ -121,11 +179,17 @@ async def list_matches(
     三者任一变化都会自然失效，所以默认走缓存不会拿到过期结论。
     """
     started = time.monotonic()
-    prefs = _prefs(
-        accept_relocation, accept_outsourcing, accept_internship, accept_parttime, target_cities
-    )
-
     with get_pool().connection() as conn:
+        prefs = _fill_profile_cities(
+            _fill_stage_defaults(
+                _prefs(
+                    accept_relocation, accept_outsourcing,
+                    accept_internship, accept_parttime, target_cities,
+                ),
+                conn,
+            ),
+            conn,
+        )
         profile = match_repo.get_current_profile(conn, resume_id)
         if profile is None:
             # 先分清「简历不存在」（404）和「还没解析出画像」（409）
@@ -238,8 +302,10 @@ async def list_job_scores(
     resume_id: int,
     accept_relocation: bool = False,
     accept_outsourcing: bool = True,
-    accept_internship: bool = False,
-    accept_parttime: bool = False,
+    # None = 前端没表态，按求职阶段推（实习阶段接受实习）。
+    # 原来这里写死 False，与雷达的 stage 推导相反，导致同一岗位结论打架。
+    accept_internship: bool | None = None,
+    accept_parttime: bool | None = None,
     target_cities: str = "",
 ) -> dict:
     """给岗位库排序用的轻量分数表：只要 job_id / 决策 / 分数。
@@ -252,6 +318,7 @@ async def list_job_scores(
         accept_relocation, accept_outsourcing, accept_internship, accept_parttime, target_cities
     )
     with get_pool().connection() as conn:
+        prefs = _fill_profile_cities(_fill_stage_defaults(prefs, conn), conn)
         profile = match_repo.get_current_profile(conn, resume_id)
         if profile is None:
             if not repo.resume_exists(conn, resume_id):
@@ -280,8 +347,10 @@ async def list_relaxations(
     resume_id: int,
     accept_relocation: bool = False,
     accept_outsourcing: bool = True,
-    accept_internship: bool = False,
-    accept_parttime: bool = False,
+    # None = 前端没表态，按求职阶段推（实习阶段接受实习）。
+    # 原来这里写死 False，与雷达的 stage 推导相反，导致同一岗位结论打架。
+    accept_internship: bool | None = None,
+    accept_parttime: bool | None = None,
     target_cities: str = "",
 ) -> dict:
     """放宽探索：硬约束全线不满足时，给出"放宽哪一条能通"的地图。
@@ -293,6 +362,7 @@ async def list_relaxations(
         accept_relocation, accept_outsourcing, accept_internship, accept_parttime, target_cities
     )
     with get_pool().connection() as conn:
+        prefs = _fill_profile_cities(_fill_stage_defaults(prefs, conn), conn)
         profile = match_repo.get_current_profile(conn, resume_id)
         if profile is None:
             if not repo.resume_exists(conn, resume_id):
