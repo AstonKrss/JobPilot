@@ -384,7 +384,9 @@
 }
 
 /* 底部输入区 */
-.composer {
+/* 底部输入区。HTML 里的类名是 chat-composer，
+   原来 CSS 写成 .composer（不匹配）—— 底部留白和对齐就一直没生效 */
+.chat-composer {
   flex: none;
   padding: var(--sp-2) 0 var(--sp-1);
   background: var(--surface-2);

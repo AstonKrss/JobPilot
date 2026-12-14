@@ -10,20 +10,19 @@
 
 /* ---------- 简历页 ---------- */
 
-/* 简历画像摘要：横向指标条，不再是紫色大色块 */
-.profile-summary {
-  padding: var(--sp-3);
-  margin-bottom: var(--sp-3);
-  border: 1px solid var(--border);
-  border-radius: var(--r-md);
-  background: var(--surface-1);
-}
-/* 第一行：标题 + 四个指标，横向排开 */
+/* 简历画像摘要：标题 + 四个指标一行，说明文字另起一行。
+   原来是紫色大色块（多重信息同色），现在中性底 + 竖线分隔，
+   让数字自己说话。 */
 .profile-summary {
   display: grid;
   grid-template-columns: auto 1fr;
   align-items: center;
   gap: var(--sp-4);
+  padding: var(--sp-3);
+  margin-bottom: var(--sp-3);
+  border: 1px solid var(--border);
+  border-radius: var(--r-md);
+  background: var(--surface-1);
 }
 .profile-summary-main {
   font-size: var(--fs-sm);
@@ -47,7 +46,7 @@
   font-variant-numeric: tabular-nums;
 }
 .profile-summary-note {
-  flex: 1 0 100%;
+  grid-column: 1 / -1;
   padding-top: var(--sp-2);
   margin-top: var(--sp-1);
   border-top: 1px solid var(--border);
@@ -440,12 +439,7 @@
 
 /* ---------- 工作台 ---------- */
 
-.wb-stats {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
-  gap: var(--sp-2);
-  margin-bottom: var(--sp-3);
-}
+
 
 /* 跟进记录 */
 .follow-list { display: flex; flex-direction: column; gap: 1px; }
@@ -904,39 +898,11 @@
 }
 
 /* ---------- 匹配页实测口径 ---------- */
-.metric-row {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
-  gap: var(--sp-2);
-  margin-bottom: var(--sp-3);
-}
-.metric {
-  padding: var(--sp-3);
-  border: 1px solid var(--border);
-  border-radius: var(--r-md);
-  background: var(--surface-0);
-}
-.metric .k {
-  font-size: 10.5px;
-  font-weight: 650;
-  letter-spacing: .04em;
-  text-transform: uppercase;
-  color: var(--text-4);
-}
-.metric .v {
-  margin-top: 2px;
-  font-family: var(--font-mono);
-  font-size: var(--fs-lg);
-  font-weight: 680;
-  font-variant-numeric: tabular-nums;
-  letter-spacing: -.02em;
-  color: var(--text-1);
-}
-.metric .d {
-  margin-top: 1px;
-  font-size: 10.5px;
-  color: var(--text-4);
-}
+
+
+
+
+
 
 /* ---------- 迁移补漏（旧样式表里在用的类） ---------- */
 
@@ -1290,7 +1256,4 @@
 .profile-summary-stats > span + span {
   padding-left: var(--sp-4);
   border-left: 1px solid var(--border-strong);
-}
-.profile-summary-note {
-  grid-column: 1 / -1;
 }
