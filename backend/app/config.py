@@ -55,6 +55,17 @@ class Settings(BaseSettings):
     # 决策已定：单份简历成本上限 0.5 元。用于超限告警，不用于掐断调用
     cost_limit_per_resume: float = 0.5
 
+    # ---- 上下文预算（KV-Cache 前缀工程的配套参数）----
+    # PlanAgent 的 user 段字符上限。超了从最老的整轮历史开始丢，不截半个句子。
+    # 12000 字符 ≈ 3000 token（中文 1 字≈1 token 粗估），加上 system 1166 仍远低于
+    # 模型窗口，但足够装下 3 条召回 + 12 轮对话 + 完整画像
+    plan_context_budget_chars: int = 12000
+    # 送进 PlanAgent / ComposeAgent 的历史轮数上限（一轮 = 一问一答 2 条）
+    history_window_turns: int = 12
+    # 会话开场召回的情节条数。召回块在会话内不变，所以调大不会伤缓存，
+    # 只会占前缀长度（每条约 200 token）
+    recall_top_k: int = 5
+
     # ---- DiscoverAgent：主动官网抓取（2026-11-08）----
     # 对目标网站保持礼貌：单域请求间隔、诚实 UA、每轮总预算硬出口
     discover_user_agent: str = "JobPilot/0.1 (local personal job search; contact: local user)"

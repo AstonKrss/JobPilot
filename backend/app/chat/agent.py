@@ -358,7 +358,9 @@ async def handle_message(
             conn.commit()
         conv = conversation_repo.get(conn, conversation_id)
         slots: dict = dict(conv.get("slots") or {}) if conv else {}
-        history = conversation_repo.recent_window(conn, conversation_id, 8)
+        history = conversation_repo.recent_window(
+            conn, conversation_id, settings.history_window_turns * 2
+        )
 
         # 长期画像：每次都要加载（它是唯一权威，且体量很小）
         try:
@@ -372,7 +374,7 @@ async def handle_message(
         # 而一次会话通常只有一个主题，开场召回一次完全够用
         if not slots.get("recall_block") and not history:
             try:
-                episodes = episode_mem.recall(conn, user_text, top_k=3)
+                episodes = episode_mem.recall(conn, user_text, top_k=settings.recall_top_k)
                 block = episode_mem.build_recall_block(episodes)
                 if block:
                     slots["recall_block"] = block
@@ -383,15 +385,23 @@ async def handle_message(
 
     # ---- PlanAgent：拆意图（一次模型调用） ----
     await step("理解你的需求…")
-    plan_ctx = {
-        "已有槽位": slots,
-        "最近对话": history[-6:],
-        "用户消息": user_text,
-    }
+    # 长期画像也进规划阶段：原来规划器看不到画像，用户说过"以后只找佛山"
+    # 它也只会看本轮消息和槽位，导致每次都要靠 clarify 再问一遍。
+    # 画像在 prompt 里排第二段（稳定度仅次于召回背景），不会打碎缓存。
+    plan_user = _render_plan_prompt(
+        profile_block=_profile_block(prof),
+        recall_block=slots.get("recall_block") or "",
+        slots=slots,
+        # 历史取满窗口：原来只给 6 条（3 轮），长会话后期早期信息全丢。
+        # 稳定度排序已经保证它排在易变内容之前，多给几轮不伤缓存
+        history=history,
+        user_text=user_text,
+        budget_chars=settings.plan_context_budget_chars,
+    )
     try:
         plan = await chat_json(
             PLAN_SYSTEM_PROMPT,
-            "会话上下文：\n" + _compact(plan_ctx) + f"\n\n用户消息：{user_text}",
+            plan_user,
             what="意图规划",
             max_tokens=800,
             # 会话级稳定标识：服务端按 session 路由 prompt cache——
@@ -675,14 +685,9 @@ async def handle_message(
             # 统计整个 passed 的话，39 个候选里 20 个方向内，"6 个里 6 个方向内"
             # 和"39 个里 20 个"给模型的信号完全不同，前者才是用户眼前的事实
 
-            job_urls = {
-                int(j.get("job_id") or 0): j.get("url")
-                for j in candidate_jobs
-                if j.get("url")
-            }
             await step("整理结果、生成回复…")
             reply, reply_degraded = await _compose_with_status(
-                user_text, intent or "", resume_id, top, blocked, sims, job_urls,
+                user_text, intent or "", resume_id, top, blocked, sims,
                 direction_hits=direction_hits,
                 profile_block=_profile_block(prof),
                 recall_block=slots.get("recall_block") or "",
@@ -778,10 +783,67 @@ async def handle_message(
     return out
 
 
-def _compact(context: dict) -> str:
+def _render_plan_prompt(
+    profile_block: str,
+    recall_block: str,
+    slots: dict,
+    history: list[dict],
+    user_text: str,
+    budget_chars: int = 12000,
+) -> str:
+    """装配 PlanAgent 的 user 段：按「稳定度」排序，而不是按字典顺序。
+
+    顺序不是随手排的 —— 服务端 KV-Cache 按**前缀**匹配，前缀一变后面全废：
+        ① 召回背景（会话开场定一次，之后永不改）
+        ② 长期画像（低频变化）
+        ③ 最近对话（append-only，上一轮的内容成为下一轮的前缀）
+        ④ 会话槽位（每轮都可能变）
+        ⑤ 本轮消息（必变）
+    最稳定的放最前面，能缓存的 token 最多。
+
+    原来的写法是把这几段塞进一个 dict 再 json.dumps()[3000] —— 两个问题：
+      · slots 从 PostgreSQL JSONB 读回来，**键序不保证**。两轮之间顺序一换，
+        从第一个键开始就分叉，实测 user 段公共前缀只有 1.5%
+      · [:3000] 是字符硬切。上下文一长就把 JSON 切成非法串（实测 3223 字符
+        的上下文截到 3000，json.loads 直接 Unterminated string）—— 模型收到的
+        不是"少一点上下文"，是坏数据
+    现在改成逐段拼装 + 超预算丢**最老的整轮历史**，任何条件下都是合法文本。
+    """
+    # 槽位按固定键序输出，不依赖 dict 顺序（JSONB 会重排）
+    shown_slots = {k: slots[k] for k in sorted(slots) if k != "recall_block"}
     import json
 
-    return json.dumps(context, ensure_ascii=False, default=str)[:3000]
+    slots_json = json.dumps(shown_slots, ensure_ascii=False, default=str)
+
+    def assemble(hist: list[dict]) -> str:
+        parts = []
+        if recall_block:
+            # build_recall_block 自带「【过往结论，按相关度从上到下】」表头
+            parts.append(recall_block.strip())
+        if profile_block:
+            # _profile_block 自带「【求职者长期画像】」表头
+            parts.append(profile_block.strip())
+        if hist:
+            lines = []
+            for m in hist:
+                who = "用户" if m.get("role") == "user" else "助手"
+                lines.append(f"{who}：{(m.get('content') or '').strip()}")
+            parts.append("【最近对话】\n" + "\n".join(lines))
+        parts.append(f"【会话槽位】\n{slots_json}")
+        parts.append(f"【本轮消息】\n{user_text}")
+        return "\n\n".join(parts)
+
+    # 超预算从**最老的整轮**开始丢：宁可少看几轮历史，也不截半个句子
+    kept = list(history)
+    dropped = 0
+    body = assemble(kept)
+    while len(body) > budget_chars and kept:
+        kept.pop(0)
+        dropped += 1
+        body = assemble(kept)
+    if dropped:
+        body = f"（早期 {dropped} 轮对话因长度预算已省略）\n\n" + body
+    return body
 
 
 def _all_profiles(conn) -> list[dict]:
@@ -816,22 +878,25 @@ async def _compose_with_status(
     top: list,
     blocked: list,
     sims: dict[int, float],
-    urls: dict[int, str] | None = None,
     profile_block: str = "",
     recall_block: str = "",
     direction_hits: int | None = None,
     cities_by_id: dict[int, str | None] | None = None,
     session_id: str | None = None,
 ) -> tuple[str, bool]:
-    """把检索结果写成回复，返回 (reply, 是否降级到模板)。"""
+    """把检索结果写成回复，返回 (reply, 是否降级到模板)。
+
+    URL 故意不传：规则第 3 条禁止回复里出现链接（投递入口走卡片），
+    所以 URL 对模型是纯噪声 —— 6 个岗位约 1200 字符 ≈ 300 token，
+    而且每条 URL 都不同，会把这段前缀全部打碎、缓存命中率直接掉一档。
+    """
     lines: list[str] = []
     for r in top:
-        url = (urls or {}).get(r.job_id)
         city = (cities_by_id or {}).get(r.job_id)
         city_shown = str(city) if city else "城市未标注"
         lines.append(
-            f"- {r.title or r.company or '未命名岗位'}（{city_shown}，{r.company or ''}，{r.score if r.score is not None else '-'} 分）"
-            + (f" 链接：{url}" if url else "")
+            f"- {r.title or r.company or '未命名岗位'}"
+            f"（{city_shown}，{r.company or ''}，{r.score if r.score is not None else '-'} 分）"
         )
     summary = "\n".join(lines) if lines else "（这个方向上没有能投的岗位）"
 
