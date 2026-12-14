@@ -3423,18 +3423,59 @@ function renderDiscoverResults(summary) {
 function renderDiscoverRuns(runs) {
   const box = document.getElementById('discover-runs');
   if (!runs.length) {
-    box.innerHTML = '<div class="empty">还没有跑过。</div>';
+    box.innerHTML = '<div class="empty">还没有跑过主动发现。<br>在「一键发现岗位」里粘一次平台搜索页网址就能开始。</div>';
     return;
   }
-  box.innerHTML = runs.map((r) => `
-    <div class="item">
-      <div class="item-meta">
-        <strong>#${r.id}</strong> · ${esc(r.started_at)} · 来源 ${r.sources_checked ?? 0}
-        · 抓到 ${r.jobs_found ?? 0}（新 ${r.jobs_new ?? 0}，急招 ${r.urgent_count ?? 0}）
-        · ${esc(r.status)}${r.elapsed_ms ? ` · ${Math.round(r.elapsed_ms / 100) / 10}s` : ''}
-        ${r.trigger === 'chat' ? ' · 对话触发' : ''}
-      </div>
-    </div>`).join('');
+  // 一行一次运行：时间 | 结果数字 | 耗时 | 状态。
+  // 原来是把所有信息塞进一句 item-meta，中间用 · 分隔，
+  // 5 条排下来读不出"哪次抓到了东西"。
+  box.innerHTML = runs.map((r) => {
+    const when = String(r.started_at || '').slice(5, 16);
+    const found = r.jobs_found ?? 0;
+    const isNew = r.jobs_new ?? 0;
+    const dur = r.elapsed_ms ? (Math.round(r.elapsed_ms / 100) / 10) + 's' : '—';
+    const fails = (r.summary && r.summary.failures) || [];
+    const failed = r.error || fails.length;
+    const statusCls = r.status === 'done' ? (failed ? 'warn' : 'ok') : 'bad';
+    // 状态文字要说清是"全失败"还是"部分失败" ——
+    // 全部 0 抓到却只标"部分失败"会让人以为还有成功的来源在抓
+    const srcOk = (r.sources_checked || 0) - fails.length;
+    let statusText;
+    if (r.status !== 'done') statusText = '失败';
+    else if (!fails.length) statusText = '成功';
+    else if (srcOk <= 0) statusText = '全部失败';
+    else statusText = `${fails.length} 个来源失败`;
+
+    // 失败原因聚合成一句：网络不通 / 解析异常 / 无岗位
+    // 用户最需要知道的是"为什么没抓到"，而不是"失败了"
+    let reason = '';
+    if (fails.length) {
+      const kinds = {};
+      fails.forEach((f) => {
+        const why = String(f.reason || '');
+        let k = why;
+        if (/网络|连接|timeout|Timeout|Connect/i.test(why)) k = '网络不通';
+        else if (/解析|没有内嵌/.test(why)) k = '页面结构变了';
+        else if (/404|不存在/.test(why)) k = '页面不存在';
+        kinds[k] = (kinds[k] || 0) + 1;
+      });
+      reason = Object.entries(kinds)
+        .map(([k, n]) => `${k}${n > 1 ? ` ×${n}` : ''}`)
+        .join('、');
+    }
+
+    const failTitle = fails
+      .map((f) => (f.source || '') + ': ' + (f.reason || ''))
+      .join(' / ');
+    return `<div class="run-row" title="${esc(failTitle)}">
+      <span class="run-time">${esc(when)}</span>
+      <span class="run-bar"><i style="width:${Math.min(100, found * 4)}%"></i></span>
+      <span class="run-num">${found} 抓到${isNew ? ` · ${isNew} 新` : ''}</span>
+      <span class="run-dur">${dur}</span>
+      <span class="run-reason">${esc(reason)}</span>
+      <span class="badge ${statusCls}">${statusText}</span>
+    </div>`;
+  }).join('');
 }
 
 /* ---------- 后台任务（P1.3：Postgres 队列 + worker） ----------

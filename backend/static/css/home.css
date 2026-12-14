@@ -52,6 +52,10 @@
   grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
   gap: var(--sp-2);
   margin-bottom: var(--sp-3);
+  /* 每栏按自己内容的高度，不拉齐。
+     默认 stretch 会让「该跟进只有 1 条」被拉到和「下一步 3 条」一样高，
+     底部留一大片空白 —— 看起来像加载失败（实测截图就是这个观感） */
+  align-items: start;
 }
 .home-grid:last-child { margin-bottom: 0; }
 .home-grid .panel { margin-bottom: 0; }
