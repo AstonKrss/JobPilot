@@ -21,6 +21,7 @@ from docx.text.paragraph import Paragraph
 
 from ..llm.errors import PermanentError
 from .layout import Block
+from .pdf_text import normalize_text
 
 logger = logging.getLogger(__name__)
 
@@ -65,7 +66,7 @@ def extract_docx_blocks(path: Path) -> tuple[list[Block], str]:
 
     for item in _iter_block_items(doc):
         if isinstance(item, Paragraph):
-            text = (item.text or "").strip()
+            text = normalize_text((item.text or "").strip())
             if not text:
                 continue
             # 样式名为空时不猜，统一记 text；抽取阶段只看文本内容
@@ -88,7 +89,7 @@ def extract_docx_blocks(path: Path) -> tuple[list[Block], str]:
         # 表格：逐行拼成一段，保留"单元格之间用分隔符"的语义
         for row in item.rows:
             cells = [(c.text or "").strip().replace("\n", " ") for c in row.cells]
-            text = " | ".join(c for c in cells if c)
+            text = normalize_text(" | ".join(c for c in cells if c))
             if not text:
                 continue
             blocks.append(

@@ -1762,3 +1762,26 @@ button.primary.small {
   color: var(--muted);
 }
 .profile-summary-note b { color: var(--primary-dark); font-weight: 550; }
+
+/* ---------- 联系方式 / 合并结果 ---------- */
+/* 联系方式：与画像字段视觉上分开，因为它不进 prompt，
+   用途也不同（填投递表单），混在 kv 里会让用户以为模型也看得到 */
+
+.contact-box {
+  background: var(--warn-weak);
+  border-radius: var(--radius-s);
+  padding: 12px 14px;
+  margin-bottom: 14px;
+}
+.contact-row { display: flex; gap: 10px; font-size: 13px; padding: 3px 0; }
+.contact-row .k { flex: none; width: 46px; color: var(--muted); font-size: 12.5px; }
+.contact-row .v { font-weight: 550; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+
+.merge-summary {
+  background: var(--primary-weak);
+  border-radius: var(--radius-s);
+  padding: 12px 14px;
+  margin: 12px 0 14px;
+  font-size: 13px;
+}
+.merge-summary > b { color: var(--primary-dark); }

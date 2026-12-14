@@ -58,6 +58,22 @@
         </div>
         <div class="list" id="resume-list"></div>
       </div>
+
+      <!-- 合并画像：同一个人常有多份简历（投后端 / 投底层 / 投 Agent 各一份），
+           每份只覆盖一部分技能和项目。匹配要用全集，所以在简历页提供一个
+           显式的合并动作 —— 不做成自动，因为「实习版」和「社招版」不该混 -->
+      <div class="panel">
+        <div class="panel-head">
+          <h2>合并画像</h2>
+          <button id="btn-merge" class="primary small">合并已解析的简历</button>
+        </div>
+        <p class="hint">
+          同一个人的多份简历合并成一份：技能 / 项目 / 经历取<b>并集去重</b>，
+          工作年限取<b>最大值</b>，学历取<b>最高</b>，其余以<b>最新一份</b>为准。
+          原简历的画像不会被修改。
+        </p>
+        <div id="merge-result"></div>
+      </div>
     </section>
 
     <!-- 岗位 -->
@@ -398,6 +414,6 @@
 </div>
 
 <div class="toast" id="toast"></div>
-<script src="./app.js?v=20261214d"></script>
+<script src="./app.js?v=20261214e"></script>
 </body>
 </html>

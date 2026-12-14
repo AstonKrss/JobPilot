@@ -336,9 +336,26 @@ function renderResumeDetail(detail) {
     </div>
   </div>`;
 
+  // 联系方式单独一块：它是从原文读出来存本地的，**不进 prompt**
+  // （送模型前会被剔成 [姓名]/[手机]）。用户填投递表单时要用，所以放出来
+  const c = detail.contact || {};
+  const contactRows = [
+    ['姓名', c.name], ['手机', c.phone], ['邮箱', c.email],
+  ].filter(([, v]) => v);
+  const contactBlock = contactRows.length
+    ? `<div class="sec-title">联系方式</div>
+       <div class="contact-box">
+         ${contactRows.map(([k, v]) => `<div class="contact-row"><span class="k">${esc(k)}</span><span class="v">${esc(v)}</span></div>`).join('')}
+         <p class="hint" style="margin:8px 0 0">
+           这些值只存在本机，<b>不会发给模型</b>（送模型前会被替换成 [姓名]/[手机]/[邮箱]）。
+         </p>
+       </div>`
+    : '';
+
   return `
     ${summary}
     <div class="jd-meta">${fileLink}</div>
+    ${contactBlock}
     <div class="kv">
       ${kv.map(([k, v]) => `<div class="kv-item"><span class="k">${esc(k)}</span><span class="v">${esc(v)}</span></div>`).join('')}
     </div>
@@ -424,6 +441,83 @@ document.getElementById('btn-upload').addEventListener('click', async (ev) => {
     }
   });
 });
+
+/** 合并多份简历成一份统一画像。
+ *
+ *  为什么需要：同一个人会针对不同岗位准备多份简历（投后端强调 Java/Redis、
+ *  投底层强调 C++/epoll、投 Agent 强调 RAG/MCP）。每份都是「部分真相」，
+ *  而匹配要用全集 —— 投后端岗时，底层版没写的 Redis 也该算数。
+ *
+ *  不做成自动：用户可能同时维护「实习版」和「社招版」，这两份不该混。
+ */
+async function mergeProfiles(ev) {
+  const box = document.getElementById('merge-result');
+  box.innerHTML = '<div class="empty">合并中…</div>';
+  await withLoading(ev.currentTarget, '合并中', async () => {
+    let data;
+    try {
+      data = await api('/api/resumes/merge', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({}),
+      });
+    } catch (e) {
+      box.innerHTML = `<div class="empty" style="color:var(--danger)">合并失败：${esc(e.message)}</div>`;
+      return;
+    }
+    renderMergeResult(box, data);
+  });
+}
+
+function renderMergeResult(box, d) {
+  const b = d.basic || {};
+  const kv = [
+    ['学历', b.edu_level],
+    ['学校', b.school],
+    ['专业', b.major],
+    ['毕业年份', b.graduation_year],
+    ['工作年限', b.work_years != null ? `${b.work_years} 年` : null],
+    ['当前城市', b.current_city],
+  ].filter(([, v]) => v != null && v !== '');
+
+  const skills = (d.skills || []).map((s) => (typeof s === 'string' ? s : s.name)).filter(Boolean);
+
+  const projects = (d.projects || []).map((x) => `
+    <div class="tl-item">
+      <div class="tl-head">${esc(x.name || '未命名项目')}${x.role ? ' · ' + esc(x.role) : ''}</div>
+      ${(x.tech || []).length ? `<div class="tl-meta">${esc(x.tech.join(' / '))}</div>` : ''}
+      ${(x.highlights || []).length
+        ? `<ul class="tl-list">${x.highlights.map((h) => `<li>${esc(h)}</li>`).join('')}</ul>` : ''}
+    </div>`).join('');
+
+  const exps = (d.experiences || []).map((e) => `
+    <div class="tl-item">
+      <div class="tl-head">${esc([e.company, e.title].filter(Boolean).join(' · ') || '未命名经历')}</div>
+      <div class="tl-meta">${esc([e.city, [e.start, e.end || '至今'].filter(Boolean).join(' → ')].filter(Boolean).join(' · '))}</div>
+      ${(e.highlights || []).length
+        ? `<ul class="tl-list">${e.highlights.map((h) => `<li>${esc(h)}</li>`).join('')}</ul>` : ''}
+    </div>`).join('');
+
+  const sources = (d.resumes || []).map((r) => `#${r.resume_id} ${esc(r.file_name || '')}`);
+
+  box.innerHTML = `
+    <div class="merge-summary">
+      <b>合并结果</b>：技能 <b>${skills.length}</b> 个 · 项目 <b>${(d.projects || []).length}</b> 个 ·
+      经历 <b>${(d.experiences || []).length}</b> 段
+      <div class="item-meta" style="margin-top:6px">来源：${sources.join('、') || '—'}</div>
+      ${(d.notes || []).length ? `<div class="item-meta">${d.notes.map((n) => esc(n)).join('<br>')}</div>` : ''}
+    </div>
+    <div class="kv">
+      ${kv.map(([k, v]) => `<div class="kv-item"><span class="k">${esc(k)}</span><span class="v">${esc(v)}</span></div>`).join('')}
+    </div>
+    ${skills.length ? `<div class="sec-title">技能（${skills.length}）</div><div class="chips">${skills.map((s) => `<span class="chip">${esc(s)}</span>`).join('')}</div>` : ''}
+    ${exps ? `<div class="sec-title">工作经历</div><div class="timeline">${exps}</div>` : ''}
+    ${projects ? `<div class="sec-title">项目经历</div><div class="timeline">${projects}</div>` : ''}
+  `;
+}
+
+document.getElementById('btn-merge').addEventListener('click', mergeProfiles);
+
 /** 按岗位定制简历：调用后端改 DOCX，逐条展示改动与被拒原因 */
 async function tailorForJob(btn) {
   const jobId = btn.dataset.tailor;

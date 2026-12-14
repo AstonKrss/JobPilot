@@ -76,3 +76,46 @@ def sanitize(text: str, *, detect_name: bool = True) -> tuple[str, list[str]]:
         kinds = sorted({item.split(":", 1)[0] for item in removed})
         logger.info("脱敏完成，剔除 %d 处：%s", len(removed), ",".join(kinds))
     return out, removed
+
+
+def collect_contact(blocks: list) -> dict:
+    """从**未脱敏**的原始块里收集联系方式，供用户查看/填表用。
+
+    与 sanitize 的分工（重要）
+        sanitize 负责「把 PII 从送模型的文本里拿掉」；
+        collect_contact 负责「把 PII 留在本地给用户看」。
+        两者都从原文读，互不依赖 —— 这样任何一条链路的改动都不会
+        意外让 PII 进 prompt，也不会让用户看不到自己的信息。
+
+    返回 {"name": ..., "phone": ..., "email": ..., "extras": {...}}
+    找不到的字段不出现在结果里（不写 None，避免覆盖已有值）。
+    """
+    from . import sanitize as _self  # 便于测试时打桩
+
+    contact: dict = {}
+    extras: dict = {}
+    text = "\n".join((getattr(b, "text", "") or "") for b in blocks)
+
+    phones = _self.PHONE_RE.findall(text)
+    if phones:
+        contact["phone"] = phones[0]
+    emails = _self.EMAIL_RE.findall(text)
+    if emails:
+        contact["email"] = emails[0]
+    ids = _self.ID_CARD_RE.findall(text)
+    if ids:
+        extras["id_card"] = ids[0]
+    addrs = _self.ADDRESS_RE.findall(text)
+    if addrs:
+        extras["address"] = addrs[0]
+
+    # 姓名：首块第一行，与 sanitize 同一套启发式
+    first = (getattr(blocks[0], "text", "") if blocks else "") or ""
+    first_line = first.split("\n", 1)[0] if first else ""
+    name = _self._strip_name(first_line)
+    if name:
+        contact["name"] = name
+
+    if extras:
+        contact["extras"] = extras
+    return contact

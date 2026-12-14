@@ -12,6 +12,8 @@
 from __future__ import annotations
 
 import logging
+import re
+import unicodedata
 import uuid
 
 from pydantic import BaseModel, ConfigDict, Field, ValidationError
@@ -213,6 +215,111 @@ async def extract_profile(chunks: list[Chunk], strategy: str = "segments") -> tu
     return merged, meta
 
 
+def _proj_key(name: str) -> str:
+    """项目的去重键：去掉分隔符、标点、大小写差异后比较。
+
+    为什么不能直接用原名字（2026-12-14 实测）
+        同一份简历里同个项目会被模型抽出两个名字：
+            「JobPilot|智能求职决策 Agent」
+            「JobPilot 智能求职 Agent 系统」
+            「个人博客项目·全栈工程师」
+            「个人博客项目」
+        原样比较它们是四个不同项目，画像里就会出现重复项。
+        这类差异全部来自「分隔符 + 后缀」，规范化后应当相等。
+
+    规范化做三件事：
+      1. 全角→半角（NFKC），大小写折叠
+      2. 去掉 ｜|·/、（）() 这类分隔符与括号
+      3. 去掉「系统」「实践」「平台」这类环境词后缀
+         （**不去「项目」**：它是项目名的一部分，
+          去掉后「个人博客项目」变「个人博客」，
+          和「个人博客项目全栈工程师」反而不像了）
+    """
+    s = unicodedata.normalize("NFKC", name or "").strip().lower()
+    s = re.sub(r"[|｜·•/\\、,，:：;；\-—_()（）\[\]【】]", " ", s)
+    s = re.sub(r"\s+", "", s)
+    for suffix in ("系统", "实践", "平台"):
+        if s.endswith(suffix) and len(s) > len(suffix) + 2:
+            s = s[: -len(suffix)]
+    return s
+
+
+def _similar_proj_key(name: str, existing: dict[str, "ProjectItem"]) -> str | None:
+    """在已有项目里找同名/近名的那一个。找不到返回 None。
+
+    三条判据（任一命中即认为是同一个项目）：
+      1. 规范化后完全相等
+      2. 一个是另一个的前缀，且短的那个 ≥ 6 字符
+         （「个人博客」是「个人博客全栈工程师」的前缀）
+      3. **字符 bigram 重叠率 ≥ 0.75**
+         （「jobpilot智能求职决策agent」vs「jobpilot智能求职agent」——
+          前缀判据不行，但 bigram 重叠率 0.84，能认出来）
+
+    为什么需要第 3 条
+        模型对同一个项目会给出不同的名字变体：
+            「JobPilot|智能求职决策 Agent」/「JobPilot 智能求职 Agent 系统」
+            「xv6 操作系统内核实践|MIT 6.S081(2021)」/「MIT 6.S081 (2021) xv6 课程实验」
+        只做前缀匹配会漏掉这些，画像里就出现 8 个项目但实际只有 4 个。
+    """
+    k = _proj_key(name)
+    if not k:
+        return None
+    if k in existing:
+        return k
+    k_grams = _bigrams(k)
+    for other in existing:
+        short, long_ = sorted((k, other), key=len)
+        if len(short) >= 4 and long_.startswith(short):
+            return other
+        # 短名太短时 bigram 重叠会虚高（「个人博客」vs「个人博客全栈」），
+        # 所以只有两边都够长才比
+        if len(k) < 8 or len(other) < 8:
+            continue
+        o_grams = _bigrams(other)
+        if not o_grams:
+            continue
+        if k_grams:
+            overlap = len(k_grams & o_grams) / min(len(k_grams), len(o_grams))
+            if overlap >= 0.75:
+                return other
+        # 词序不同的写法靠公共子串兜底：
+        #   「xv6操作系统内核实践mit6.s0812021」
+        #   「mit6.s0812021xv6课程实验」
+        # bigram 重叠率不够（顺序被打乱），但公共子串 mit6.s0812021 有 13 字符。
+        # 阈值取 ratio ≥ 0.4 而不是 0.6：中文项目名常有「课程实验」这类
+        # 描述性后缀，占比会拉低；靠绝对长度（≥8）来保证不是在匹配偶然的短串
+        lcs = _longest_common_substring(k, other)
+        if len(lcs) >= 8 and len(lcs) / len(short) >= 0.4:
+            return other
+    return None
+
+
+def _bigrams(text: str) -> set[str]:
+    """字符二元组集合。中文没有空格分词，bigram 是最稳的近似。"""
+    return {text[i : i + 2] for i in range(len(text) - 1)}
+
+
+def _longest_common_substring(a: str, b: str) -> str:
+    """最长公共子串（连续）。用于识别词序被打乱的同名项目。
+
+    用经典 DP，O(len(a)×len(b))。项目名最多几十字符，开销可忽略。
+    """
+    if not a or not b:
+        return ""
+    prev = [0] * (len(b) + 1)
+    best_len = best_end = 0
+    for i in range(1, len(a) + 1):
+        cur = [0] * (len(b) + 1)
+        for j in range(1, len(b) + 1):
+            if a[i - 1] == b[j - 1]:
+                cur[j] = prev[j - 1] + 1
+                if cur[j] > best_len:
+                    best_len = cur[j]
+                    best_end = i
+        prev = cur
+    return a[best_end - best_len : best_end]
+
+
 def _merge(partials: list[ResumeExtract]) -> dict:
     """合并多段结果。
 
@@ -264,16 +371,26 @@ def _merge(partials: list[ResumeExtract]) -> dict:
                 experiences[key] = exp
 
         for proj in part.projects:
-            key = (proj.name or "").strip().lower()
-            if not key:
+            name = (proj.name or "").strip()
+            if not name:
                 continue
-            if key in projects:
-                projects[key].highlights.extend(proj.highlights)
+            key = _similar_proj_key(name, projects)
+            if key:
+                # 同名/近名项目：合并要点与技术栈，不重复建条目。
+                # 名称保留**更长的**那个 —— 长的通常带角色或副标题
+                target = projects[key]
+                if len(name) > len(target.name or ""):
+                    target.name = name
+                for h in proj.highlights:
+                    if h not in target.highlights:
+                        target.highlights.append(h)
                 for tech in proj.tech:
-                    if tech not in projects[key].tech:
-                        projects[key].tech.append(tech)
+                    if tech not in target.tech:
+                        target.tech.append(tech)
+                if proj.role and not target.role:
+                    target.role = proj.role
             else:
-                projects[key] = proj
+                projects[_proj_key(name)] = proj
 
     # 当前所在城市取"最近一段有城市信息的经历"。用 start 排序而非 end：
     # end 为 None 表示"至今"，无法直接比较，而最近一段的开始时间最大这一规律成立
@@ -295,4 +412,168 @@ def _merge(partials: list[ResumeExtract]) -> dict:
         "skills": [s.model_dump() for s in skills.values()],
         "experiences": [e.model_dump() for e in experiences.values()],
         "projects": [p.model_dump() for p in projects.values()],
+    }
+
+
+# ---------------------------------------------------------------------------
+# 跨简历合并：同一个人的多份简历 → 一份统一画像
+# ---------------------------------------------------------------------------
+# 为什么需要（用户实测提出）
+#     同一个人会针对不同岗位准备多份简历：投后端的强调 Java/Redis，
+#     投底层的强调 C++/epoll，投 Agent 的强调 RAG/MCP。
+#     每份单独解析出来都是「部分真相」，而匹配必须用**全集**：
+#     用户投后端岗时，简历里那份「底层版」没写的 Redis 经验也该算数。
+#
+# 合并语义（三条规则，缺一不可）
+#     1. 并集：技能 / 项目 / 经历都取并集，同名项合并要点
+#     2. 冲突取最新：工作年限、学历层次这类标量，取「最近一次简历」的值
+#     3. 留痕：合并结果的每个字段都记下来自哪份简历，用户能核对
+#
+# 为什么不做成「自动合并所有简历」
+#     用户可能同时维护「实习版」和「社招版」，这两份不该混。
+#     所以合并是显式动作（用户勾选哪几份），结果单独存一条 profile，
+#     不覆盖任何原简历的画像。
+
+
+def merge_profiles(items: list[dict]) -> dict:
+    """把多份简历画像合并成一份。
+
+    items 的每一项形如：
+        {"resume_id": 42, "file_name": "...", "updated_at": "...", "profile": {...}}
+    **必须按时间从旧到新排序**（新值覆盖旧值）。
+
+    返回：
+        {"basic": ..., "skills": [...], "experiences": [...],
+         "projects": [...], "sources": {...}, "notes": [...]}
+    """
+    if not items:
+        return {
+            "basic": {},
+            "skills": [],
+            "experiences": [],
+            "projects": [],
+            "sources": {},
+            "notes": ["没有可合并的简历"],
+        }
+
+    notes: list[str] = []
+    sources: dict[str, list[int]] = {}
+
+    # ---- basic：标量取最新（遍历顺序 = 从旧到新，后者覆盖前者）----
+    basic: dict = {}
+    # 学历取**最高**而不是最新：用户读了硕士不会因为新简历只写本科就降级
+    best_edu_rank = 0
+    best_edu: str | None = None
+    for it in items:
+        b = (it.get("profile") or {}).get("basic") or {}
+        rid = it.get("resume_id")
+        for key, value in b.items():
+            if value in (None, "", [], {}):
+                continue
+            if key == "edu_level":
+                rank = EDU_RANK.get(value, 0)
+                if rank >= best_edu_rank:
+                    best_edu_rank, best_edu = rank, value
+                continue
+            if key == "work_years":
+                # 工作年限取**最大**：多份简历可能只在不同版本里写了不同时段，
+                # 取最新会丢掉更早那份累计的年限
+                try:
+                    basic[key] = max(float(basic.get(key) or 0), float(value))
+                except (TypeError, ValueError):
+                    basic[key] = value
+                sources.setdefault(key, []).append(rid)
+                continue
+            # 其余标量（学校/专业/毕业年/当前城市）：最新的说了算
+            basic[key] = value
+            sources.setdefault(key, []).append(rid)
+    if best_edu:
+        basic["edu_level"] = best_edu
+
+    # ---- skills：并集，同名保留证据最长的 ----
+    skills: dict[str, dict] = {}
+    for it in items:
+        for s in (it.get("profile") or {}).get("skills") or []:
+            name = (s.get("name") or "").strip()
+            if not name:
+                continue
+            key = name.lower()
+            if key in skills:
+                old = skills[key]
+                # 证据更完整的那条留下 —— 它更能支撑「我真的会这个」
+                if len(s.get("evidence") or "") > len(old.get("evidence") or ""):
+                    old["evidence"] = s.get("evidence")
+                if not old.get("level") and s.get("level"):
+                    old["level"] = s.get("level")
+                sources.setdefault("skills", []).append(it.get("resume_id"))
+            else:
+                skills[key] = dict(s)
+                sources.setdefault("skills", []).append(it.get("resume_id"))
+
+    # ---- experiences：按 (公司, 起始月) 去重，要点合并 ----
+    experiences: dict[tuple[str, str], dict] = {}
+    for it in items:
+        for e in (it.get("profile") or {}).get("experiences") or []:
+            key = ((e.get("company") or "").strip(), (e.get("start") or "").strip())
+            if key == ("", ""):
+                continue
+            if key in experiences:
+                tgt = experiences[key]
+                for h in e.get("highlights") or []:
+                    if h not in tgt["highlights"]:
+                        tgt["highlights"].append(h)
+            else:
+                experiences[key] = {
+                    **e,
+                    "highlights": list(e.get("highlights") or []),
+                }
+            sources.setdefault("experiences", []).append(it.get("resume_id"))
+
+    # ---- projects：名称相似度去重，要点合并 ----
+    projects: dict[str, dict] = {}
+    for it in items:
+        for p in (it.get("profile") or {}).get("projects") or []:
+            name = (p.get("name") or "").strip()
+            if not name:
+                continue
+            # 复用与单份简历合并同一套判据：规范化 + 前缀 + bigram + LCS
+            probe: dict[str, ProjectItem] = {
+                k: ProjectItem.model_validate(v) for k, v in projects.items()
+            }
+            hit = _similar_proj_key(name, probe)
+            if hit and hit in projects:
+                tgt = projects[hit]
+                if len(name) > len(tgt.get("name") or ""):
+                    tgt["name"] = name
+                for h in p.get("highlights") or []:
+                    if h not in tgt["highlights"]:
+                        tgt["highlights"].append(h)
+                for tech in p.get("tech") or []:
+                    if tech not in tgt["tech"]:
+                        tgt["tech"].append(tech)
+                if p.get("role") and not tgt.get("role"):
+                    tgt["role"] = p["role"]
+            else:
+                projects[_proj_key(name)] = {
+                    **p,
+                    "highlights": list(p.get("highlights") or []),
+                    "tech": list(p.get("tech") or []),
+                }
+            sources.setdefault("projects", []).append(it.get("resume_id"))
+
+    # 当前城市：从合并后的经历里取最近一段（与 _merge 同口径）
+    with_city = [e for e in experiences.values() if e.get("city")]
+    if with_city:
+        basic["current_city"] = max(with_city, key=lambda e: e.get("start") or "").get("city")
+
+    n = len(items)
+    notes.append(f"合并了 {n} 份简历：技能 {len(skills)} 个、项目 {len(projects)} 个、经历 {len(experiences)} 段")
+    notes.append("工作年限取各版本最大值；学历取最高；其余标量以最新一份为准")
+    return {
+        "basic": basic,
+        "skills": list(skills.values()),
+        "experiences": list(experiences.values()),
+        "projects": list(projects.values()),
+        "sources": sources,
+        "notes": notes,
     }

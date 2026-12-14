@@ -22,6 +22,7 @@ import numpy as np
 import pymupdf
 
 from .layout import Block
+from .pdf_text import normalize_text
 
 logger = logging.getLogger(__name__)
 
@@ -94,7 +95,7 @@ def ocr_blocks(path: Path, *, dpi: int = RENDER_DPI) -> list[Block]:
             scores = res["rec_scores"]
 
             for index, (text, box, score) in enumerate(zip(texts, boxes, scores)):
-                text = (text or "").strip()
+                text = normalize_text((text or "").strip())
                 if not text or float(score) < MIN_REC_SCORE:
                     continue
                 # rec_boxes 为 [x_min, y_min, x_max, y_max] 像素坐标，换算回 PDF point

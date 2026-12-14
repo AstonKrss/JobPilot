@@ -170,6 +170,49 @@ def save_profile(
     return int(row[0])
 
 
+def save_contact(conn: psycopg.Connection, resume_id: int, contact: dict) -> None:
+    """存联系方式（姓名/手机/邮箱等）。
+
+    **绝不进 prompt**：这张表只被「简历详情」「导出」这类用户主动查看的
+    接口读取。装配 prompt 的代码路径（ingest/extract、chat/agent）都不引用它，
+    所以「PII 不进模型」是结构保证，不依赖开发者记得别传。
+    """
+    conn.execute(
+        """
+        INSERT INTO resume_contact (resume_id, name, phone, email, extras, updated_at)
+        VALUES (%s, %s, %s, %s, %s, now())
+        ON CONFLICT (resume_id) DO UPDATE SET
+            name = COALESCE(EXCLUDED.name, resume_contact.name),
+            phone = COALESCE(EXCLUDED.phone, resume_contact.phone),
+            email = COALESCE(EXCLUDED.email, resume_contact.email),
+            extras = resume_contact.extras || EXCLUDED.extras,
+            updated_at = now()
+        """,
+        (
+            resume_id,
+            contact.get("name"),
+            contact.get("phone"),
+            contact.get("email"),
+            psycopg.types.json.Jsonb(contact.get("extras") or {}),
+        ),
+    )
+
+
+def get_contact(conn: psycopg.Connection, resume_id: int) -> dict:
+    """读联系方式。没有记录返回空 dict。"""
+    row = conn.execute(
+        "SELECT name, phone, email, extras FROM resume_contact WHERE resume_id = %s",
+        (resume_id,),
+    ).fetchone()
+    if not row:
+        return {}
+    out = {"name": row[0], "phone": row[1], "email": row[2]}
+    out = {k: v for k, v in out.items() if v}
+    if row[3]:
+        out["extras"] = row[3]
+    return out
+
+
 def get_resume_detail(conn: psycopg.Connection, resume_id: int) -> dict | None:
     row = conn.execute(
         """

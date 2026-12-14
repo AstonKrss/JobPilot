@@ -17,6 +17,7 @@ from pathlib import Path
 
 from fastapi import APIRouter, File, HTTPException, Query, UploadFile
 from fastapi.responses import FileResponse
+from pydantic import BaseModel
 
 from ..config import settings
 from ..db import repo
@@ -29,7 +30,7 @@ from ..ingest.ocr import ocr_blocks
 from ..ingest.pdf_text import extract_blocks
 from ..ingest.segment import chunk_blocks
 from ..llm.errors import AppError, PermanentError
-from ..llm.sanitize import sanitize
+from ..llm.sanitize import collect_contact, sanitize
 
 logger = logging.getLogger(__name__)
 router = APIRouter(prefix="/api/resumes", tags=["resumes"])
@@ -175,6 +176,14 @@ async def _parse_resume(resume_id: int, path: Path) -> None:
 
         ordered = restore_reading_order(blocks)
 
+        # 联系方式必须在脱敏**之前**收集 —— 脱敏后原文就变成 [手机] 了。
+        # 它只写本地表，不进任何 prompt（见 schema.sql 里 resume_contact 的说明）
+        try:
+            contact = collect_contact(ordered)
+        except Exception as exc:  # noqa: BLE001 - 收集失败不该阻断解析
+            logger.warning("简历 %s 收集联系方式失败（忽略）：%s", resume_id, exc)
+            contact = {}
+
         # 脱敏必须在送 LLM 之前，且只对首块做姓名识别
         removed: list[str] = []
         for index, block in enumerate(ordered):
@@ -227,6 +236,8 @@ async def _parse_resume(resume_id: int, path: Path) -> None:
             repo.replace_blocks(conn, resume_id, ordered)
             repo.set_page_count(conn, resume_id, page_count)
             repo.save_profile(conn, resume_id, profile, raw_extract=meta)
+            if contact:
+                repo.save_contact(conn, resume_id, contact)
             repo.set_resume_status(conn, resume_id, "done", source_kind=source_kind)
             conn.commit()
 
@@ -281,17 +292,149 @@ async def set_default_resume(resume_id: int) -> dict:
     return {"resume_id": resume_id, "is_default": True}
 
 
+class MergeRequest(BaseModel):
+    """合并哪些简历。
+
+    resume_ids 为 None 时走「智能默认」：只合并看起来是同一个人的那些
+    （同校同专业同届别），跳过明显的测试样例。
+    显式传入 resume_ids 时完全按用户的勾选来。
+    """
+
+    resume_ids: list[int] | None = None
+
+
+@router.post("/merge")
+async def merge_resumes(payload: MergeRequest | None = None) -> dict:
+    """把同一个人的多份简历合并成一份统一画像。
+
+    为什么需要（用户实测提出）
+        同一个人会针对不同岗位准备多份简历：投后端的写 Java/Redis，
+        投底层的写 C++/epoll，投 Agent 的写 RAG/MCP。每份都是「部分真相」，
+        而匹配必须用全集 —— 投后端岗时，底层版没写的 Redis 也该算数。
+
+    合并语义
+        · 技能/项目/经历：并集，同名项合并要点
+        · 工作年限：取最大值（不同版本可能各写了一段）
+        · 学历：取最高（读了硕士不该因为新简历只写本科而降级）
+        · 其余标量：以最新一份为准
+        · 每个字段都记来源 resume_id，用户能核对
+
+    为什么不是自动的
+        用户可能同时维护「实习版」和「社招版」，这两份不该混。
+        所以合并是显式动作，且**不覆盖任何原简历的画像**。
+    """
+    from ..ingest.extract import merge_profiles
+
+    want = (payload.resume_ids if payload else None) or None
+
+    with get_pool().connection() as conn:
+        rows = conn.execute(
+            """
+            SELECT r.id, r.file_name, p.basic, p.skills, p.experiences, p.projects,
+                   p.created_at
+              FROM resume r
+              JOIN resume_profile p ON p.resume_id = r.id AND p.is_current
+             ORDER BY p.created_at ASC
+            """
+        ).fetchall()
+
+    items: list[dict] = []
+    skipped: list[dict] = []
+
+    # 智能默认：不传 resume_ids 时，只合并「看起来是同一个人」的那些。
+    # 判定依据是同校 + 同专业（这两项能稳定区分人和测试样例），
+    # 再把主简历所在的这一组选出来。测试样例（sample_resume / sidebar_resume）
+    # 学校专业不同，会被自动跳过 —— 否则用户点一下合并，
+    # 结果里混进样例简历的 Python/Go/Kubernetes 技能。
+    if want is None:
+        rows_by_id = {int(r[0]): r for r in rows}
+        # 主简历（或最新一份）作为锚点
+        anchor_id: int | None = None
+        with get_pool().connection() as conn2:
+            anchor_id = repo.get_default_resume_id(conn2)
+        if anchor_id is None or anchor_id not in rows_by_id:
+            anchor_id = max(rows_by_id) if rows_by_id else None
+
+        anchor_basic = (rows_by_id[anchor_id][2] or {}) if anchor_id else {}
+        anchor_school = (anchor_basic.get("school") or "").strip()
+        anchor_major = (anchor_basic.get("major") or "").strip()
+
+        def _same_person(r) -> bool:
+            b = r[2] or {}
+            s = (b.get("school") or "").strip()
+            m = (b.get("major") or "").strip()
+            # 学校为空时无法判断，保守排除（宁可少合，不要合错）
+            if not s:
+                return False
+            if anchor_school and s != anchor_school:
+                return False
+            if anchor_major and m and m != anchor_major:
+                return False
+            return True
+
+        for r in rows:
+            rid = int(r[0])
+            if rid == anchor_id or _same_person(r):
+                want = (want or set()) | {rid}
+            else:
+                skipped.append(
+                    {
+                        "resume_id": rid,
+                        "file_name": r[1],
+                        "reason": "学校/专业不同，判断为另一份（可能是测试样例）；要合并请显式指定",
+                    }
+                )
+
+    for r in rows:
+        rid = int(r[0])
+        if want is not None and rid not in want:
+            continue
+        items.append(
+            {
+                "resume_id": rid,
+                "file_name": r[1],
+                "updated_at": r[6].isoformat() if r[6] else None,
+                "profile": {
+                    "basic": r[2] or {},
+                    "skills": r[3] or [],
+                    "experiences": r[4] or [],
+                    "projects": r[5] or [],
+                },
+            }
+        )
+    if want:
+        found = {it["resume_id"] for it in items}
+        for rid in want:
+            if rid not in found:
+                skipped.append({"resume_id": rid, "reason": "简历不存在或还没有画像"})
+
+    if not items:
+        raise HTTPException(status_code=400, detail="没有可合并的简历（需要先解析完成）")
+
+    merged = merge_profiles(items)
+    merged["resumes"] = [
+        {"resume_id": it["resume_id"], "file_name": it["file_name"], "updated_at": it["updated_at"]}
+        for it in items
+    ]
+    merged["skipped"] = skipped
+    return merged
+
+
 @router.get("/{resume_id}")
 async def get_resume(resume_id: int) -> dict:
-    """画像 + 抽取用的原文。
+    """画像 + 抽取用的原文 + 联系方式。
 
     带上 text 是有意为之：用户点开简历时既能看结构化字段，也能看系统"读到了什么"。
     没有这个，字段抽错了只能靠猜是版面问题还是模型问题。
+
+    联系方式（contact）也带上：它被脱敏掉是因为不进模型，但用户填投递表单
+    时要用。前端单独展示，不混进画像字段里。
     """
     with get_pool().connection() as conn:
         detail = repo.get_resume_detail(conn, resume_id)
         if detail is not None:
             detail["text"] = repo.get_resume_ordered_text(conn, resume_id)
+            detail["contact"] = repo.get_contact(conn, resume_id)
     if detail is None:
         raise HTTPException(status_code=404, detail="简历不存在")
     return detail
@@ -323,18 +466,28 @@ async def reparse_resume(resume_id: int) -> dict:
     抽取 schema 变更（例如新增字段）后必须能重跑，否则旧画像是死数据。
     这里不删除原画像：新画像写入时会把旧记录置为 is_current=false，
     保留历史便于对比"改 prompt 前后差在哪"。
+
+    入队必须在连接块**内部**（2026-12-14 抓到的真 bug）
+        原来 enqueue 写在 `with` 块外面，那时连接已归还池子并关闭，
+        `INSERT INTO task_queue` 直接抛 OperationalError。异常被
+        `_parse_resume` 的兜底捕获后落成"失败"，但任务状态早就置成
+        pending → worker 领取到一个不存在的任务 → 瞬间 done。
+        表现是：接口返回 200、前端显示"已解析"、数据一条没变。
+        这类"成功但没做事"最难排查，所以入队和状态置位必须同一个事务块。
     """
+    from ..tasks import queue as task_queue
+
     with get_pool().connection() as conn:
         file_path = repo.get_resume_file_path(conn, resume_id)
         if file_path is None:
             raise HTTPException(status_code=404, detail="简历不存在")
         repo.set_resume_status(conn, resume_id, "pending", error=None)
+        task_id = task_queue.enqueue(
+            conn, "parse_resume", {"resume_id": resume_id, "path": file_path}
+        )
         conn.commit()
-
-    from ..tasks import queue as task_queue
-
-    task_queue.enqueue(conn, "parse_resume", {"resume_id": resume_id, "path": file_path})
-    return {"resume_id": resume_id, "status": "pending"}
+    logger.info("简历 %s 重新解析已入队（task #%s）", resume_id, task_id)
+    return {"resume_id": resume_id, "status": "pending", "task_id": task_id}
 
 
 @router.delete("/{resume_id}")

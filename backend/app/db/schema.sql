@@ -333,6 +333,29 @@ ALTER TABLE resume ADD COLUMN IF NOT EXISTS is_default BOOLEAN NOT NULL DEFAULT 
 CREATE UNIQUE INDEX IF NOT EXISTS uq_resume_one_default ON resume (is_default) WHERE is_default;
 
 -- ---------------------------------------------------------------------------
+-- 简历联系方式：脱敏前的原文
+--
+-- 为什么单独存一张表（2026-12-14 用户实测提出）
+--   送 LLM 前会把姓名/手机/邮箱剔成 [姓名]/[手机]/[邮箱]，这是对的 ——
+--   匹配和改简历都用不到这些信息，剔除是纯减风险、不减效果。
+--   但用户提了个好问题：「我上传三份都是我自己，姓名电话为什么看不到了？」
+--   因为**用户填投递表单时要用**。所以这些值要保留，只是不进 prompt。
+--
+-- 隔离方式：单独一张表。只有「简历详情」「导出」这类用户主动查看的接口才读它，
+-- 装配 prompt 的所有代码路径都不碰。这样「PII 不进模型」是结构保证，
+-- 不依赖开发者记得别传。
+-- ---------------------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS resume_contact (
+    resume_id   BIGINT PRIMARY KEY REFERENCES resume(id) ON DELETE CASCADE,
+    name        TEXT,
+    phone       TEXT,
+    email       TEXT,
+    -- 其他被识别出的 PII（住址、证件号等），按 {"kind": "值"} 存
+    extras      JSONB NOT NULL DEFAULT '{}'::jsonb,
+    updated_at  TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+
+-- ---------------------------------------------------------------------------
 -- HR 聊天记录（工作台二期）
 -- 扩展在聊天页每次打开都全量同步最近消息，靠唯一索引去重，
 -- 同一条消息重复同步不会翻倍。
