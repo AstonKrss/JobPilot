@@ -205,7 +205,7 @@ async def extract_profile(chunks: list[Chunk], strategy: str = "segments") -> tu
 
         partials.append(_validate(parse_json_object(result.text, what="简历抽取"), "简历抽取"))
 
-    merged = _merge(partials)
+    merged = _merge(partials, "\n".join(c.text for c in chunks))
     # 模型抄长技能串时会吃掉英文之间的空格（「MySQL PG」→「MySQLPG」）。
     # prompt 里已经写了约束，但这是模型的稳定倾向，光靠提示词不够 ——
     # 用原文把空格补回来，属于可以硬校验的那类问题。
@@ -388,7 +388,89 @@ def _restore_spacing(profile: dict, source_text: str) -> int:
     return fixed
 
 
-def _merge(partials: list[ResumeExtract]) -> dict:
+# 常见城市名，用于从学校名/联系方式行里认出城市。
+# 不做地理知识库，只覆盖招聘活跃的几十个城市 —— 认不出就返回 None，
+# 不猜（宁可城市留空走 NEED_CONFIRM，也不要把「深圳」当成「深」）。
+_CITY_NAMES = (
+    "北京", "上海", "广州", "深圳", "杭州", "成都", "武汉", "南京", "西安",
+    "苏州", "天津", "重庆", "长沙", "郑州", "合肥", "厦门", "福州", "济南",
+    "青岛", "大连", "沈阳", "哈尔滨", "长春", "昆明", "南宁", "贵阳", "南昌",
+    "石家庄", "太原", "兰州", "乌鲁木齐", "呼和浩特", "海口", "珠海", "东莞",
+    "佛山", "中山", "惠州", "江门", "汕头", "湛江", "肇庆", "清远", "揭阳",
+    "宁波", "温州", "嘉兴", "绍兴", "金华", "台州", "无锡", "常州", "南通",
+    "徐州", "扬州", "镇江", "盐城", "泰州", "连云港", "芜湖", "泉州", "漳州",
+)
+
+
+# 校名里**看起来像城市名、但并不是校区所在地**的大学。
+# 「中山大学」在广州不在中山，「南开大学」在天津不在南开区，
+# 「同济」「复旦」这类干脆不含地名。这类学校一律返回 None ——
+# 猜错城市会让城市硬约束把对口岗位全否掉，比留空严重得多。
+_SCHOOL_FALSE_CITIES = {
+    "中山大学": None, "南开大学": None, "同济大学": None, "复旦大学": None,
+    "暨南大学": None, "华侨大学": None, "嘉庚学院": None,
+}
+
+
+def _city_from_school(school: str | None) -> str | None:
+    """从学校名推断城市。
+
+    只认两种可靠形态：
+      ① 「城市名 + 大学/学院」开头：深圳大学、南京大学、武汉大学
+      ② 「城市名 + 电子科技大学/理工大学/…」：杭州电子科技大学
+    不认「华南师范大学」「中山大学」这类 —— 前者没有城市名，
+    后者虽有「中山」但学校在广州（在 _SCHOOL_FALSE_CITIES 里显式排除）。
+    """
+    if not school:
+        return None
+    if school in _SCHOOL_FALSE_CITIES:
+        return None
+    for city in _CITY_NAMES:
+        if school.startswith(f"{city}大学") or school.startswith(f"{city}学院"):
+            return city
+        # 「杭州电子科技大学」「深圳职业技术大学」这类：城市名在最前且后面跟院校性质
+        if school.startswith(city) and any(
+            k in school[:10] for k in ("大学", "学院", "职业技术", "电子科技", "理工")
+        ):
+            return city
+    return None
+
+
+def _city_from_source(source_text: str | None) -> str | None:
+    """从简历开头几行（联系方式区）里认城市。
+
+    简历惯例是「姓名 / 城市 ｜ 手机 ｜ 邮箱」或「现居深圳」。
+    只在**前 400 字符**里找，避免正文里提到的公司所在地被误当成现居城市。
+    取**出现的第一个**城市名：联系方式区里第一个城市通常就是现居地。
+    """
+    if not source_text:
+        return None
+    head = source_text[:400]
+    best: tuple[int, str] | None = None
+    for city in _CITY_NAMES:
+        pos = head.find(city)
+        if pos >= 0 and (best is None or pos < best[0]):
+            best = (pos, city)
+    return best[1] if best else None
+
+
+def _longer(current: str | None, candidate: str | None) -> str | None:
+    """两个候选值里取更长的那个（用于专业名、学校名这类"越完整越好"的字段）。
+
+    为什么不用"后到覆盖"：模型对同一字段在不同段落会给出不同详细度的值。
+    「个人简介：计算机专业在读」这一句会被抽成 major="计算机"，
+    而教育段是「计算机科学与技术」。合并时谁在后面谁赢，结果就取决于
+    段落顺序 —— 这是不可接受的随机性。
+    取更长的那个是确定性规则，且符合"专业全称比简称更有信息量"。
+    """
+    if not current:
+        return candidate or None
+    if not candidate:
+        return current
+    return candidate if len(candidate) > len(current) else current
+
+
+def _merge(partials: list[ResumeExtract], source_text: str = "") -> dict:
     """合并多段结果。
 
     冲突处理原则：
@@ -411,9 +493,14 @@ def _merge(partials: list[ResumeExtract]) -> dict:
             edu_level = part.edu_level
             # 学历变更时同步更新学校/专业/毕业年，避免出现"硕士学历 + 本科学校"
             if part.school:
-                school = part.school
+                school = _longer(school, part.school)
+            # 专业取**更长的那个**，不是"后到的覆盖先到的"。
+            # 实测（2026-12-14）：教育段抽出「计算机科学与技术」（对），
+            # 个人简介段抽出「计算机」（模型把"计算机专业在读"当成了专业名），
+            # 后者在合并时把前者覆盖掉了 —— 用户看到自己的专业被砍成一个词。
+            # 长的那一版更可能是完整专业名（专业名很少比简称更短）。
             if part.major:
-                major = part.major
+                major = _longer(major, part.major)
             if part.graduation_year:
                 graduation_year = part.graduation_year
 
@@ -460,12 +547,22 @@ def _merge(partials: list[ResumeExtract]) -> dict:
             else:
                 projects[_proj_key(name)] = proj
 
-    # 当前所在城市取"最近一段有城市信息的经历"。用 start 排序而非 end：
-    # end 为 None 表示"至今"，无法直接比较，而最近一段的开始时间最大这一规律成立
+    # 当前所在城市，三个来源按可靠性递减：
+    #   ① 最近一段有城市的经历（最准：那是他实际在的地方）
+    #   ② 学校所在城市（在校生通常就在学校城市 —— 本项目主要用户是在校生）
+    #   ③ 简历开头联系方式行里的城市（"深圳 ｜ 13900002222 ｜ ..."）
+    # 为什么补 ②③（2026-12-14 实测）
+    #   原来只认 ①，而这三份测试简历的实习经历里都没单独写城市字段，
+    #   结果 current_city 全是 None。下游匹配拿不到期望城市，
+    #   全库 149 岗只能靠"简历推断的当前城市"兜底 —— 而它也是空的，
+    #   于是城市判定全部退化成 NEED_CONFIRM。城市的可靠性决定了
+    #   整个硬约束第一道闸门能不能用。
     current_city = None
     with_city = [e for e in experiences.values() if e.city]
     if with_city:
         current_city = max(with_city, key=lambda e: e.start or "").city
+    if not current_city:
+        current_city = _city_from_school(school) or _city_from_source(source_text)
 
     return {
         "basic": {

@@ -51,15 +51,41 @@ def resume_token_set(resume_skills: list) -> set[str]:
     return tokens
 
 
+def _is_latin(token: str) -> bool:
+    """纯拉丁/数字的 token（Java、CSS、Node.js、C++）。"""
+    return all(not ("一" <= ch <= "鿿") for ch in token)
+
+
 def skill_hit(resume_tokens: set[str], skill: str) -> bool:
-    """简历是否覆盖该条要求。任一候选 token 命中即算满足。"""
+    """简历是否覆盖该条要求。任一候选 token 命中即算满足。
+
+    拉丁词必须**精确相等**，不能子串包含（2026-12-15 修）
+        原来双向子串让「Java」命中「JavaScript」、「C」命中「CSS」「C++」、
+        「SQL」命中「MySQL」「PostgreSQL」。后果不是"分数略高"：
+        实测 A（Java 后端，简历里没有 JS）投「全栈 AI 开发实习生」
+        （必备 JSON = [CSS, JavaScript]）被判 1/2 命中 → 50% → **正好过阈值 → pass**。
+        一个技能完全不重合的岗位就这样进了推荐列表。
+        这比"分数虚高"严重得多 —— 它直接改变决策。
+
+        中文词保留子串匹配：「自动化测试」应命中「自动化测试经验」，
+        中文没有词边界，按整串相等会漏掉大量同义要求。
+
+    前缀冲突手工放行（见 _SKILL_PREFIX_OK）：K8s/Kubernetes、PG/PostgreSQL
+    这类缩写靠别名表处理，不靠子串。
+    """
     for jd_token in skill_tokens(skill):
         for resume_token in resume_tokens:
             if jd_token == resume_token:
                 return True
-            if len(jd_token) >= MIN_SUBSTRING_LEN and jd_token in resume_token:
+            # 拉丁词：只接受精确相等，或别名表里已归一的同义
+            if _is_latin(jd_token) or _is_latin(resume_token):
+                continue
+            # 中文词：子串匹配（双向），解决「自动化测试」vs「自动化测试经验」
+            # 中文的下限是 2 字而不是 3 —— 「测试」「前端」「算法」都是 2 字，
+            # 这是中文技能词最常见长度。拉丁保持 3 是为了不放 Go 命中 Django。
+            if len(jd_token) >= 2 and jd_token in resume_token:
                 return True
-            if len(resume_token) >= MIN_SUBSTRING_LEN and resume_token in jd_token:
+            if len(resume_token) >= 2 and resume_token in jd_token:
                 return True
     return False
 
