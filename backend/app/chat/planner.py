@@ -178,9 +178,18 @@ def _clean_steps(raw: list) -> list[Step]:
 
     非法步骤（未知类型 / 缺 args）直接丢弃而不是抛错 ——
     少做一件事比整个请求失败好，且失败原因会出现在 plan 里。
+
+    depends_on 必须跟着重新编号（2026-12-14 修）
+        模型输出 [search, {bogus}, tailor(dep=2), reply] 时，丢弃 bogus 后
+        tailor 被重排成 index=2，但 depends_on 还是 2 —— 指向自己。
+        should_run 于是读到 (pending, result=None) → 判定"没有方向命中" →
+        改简历静默跳过。模型偶尔吐非法步骤是常态，这条必须处理。
     """
     steps: list[Step] = []
-    for item in raw:
+    remap: dict[int, int] = {}          # 旧序号 → 新序号
+    pending_deps: list[tuple[int, int]] = []   # (新序号, 旧 depends_on)
+
+    for old_index, item in enumerate(raw, start=1):
         if not isinstance(item, dict):
             continue
         stype = str(item.get("type") or "").strip().lower()
@@ -195,9 +204,12 @@ def _clean_steps(raw: list) -> list[Step]:
             run_if = "always"
         dep = item.get("depends_on")
         dep_idx = int(dep) if isinstance(dep, int) and dep > 0 else None
+
+        new_index = len(steps) + 1
+        remap[old_index] = new_index
         steps.append(
             Step(
-                index=len(steps) + 1,
+                index=new_index,
                 type=stype,
                 why=str(item.get("why") or "")[:120],
                 args=args,
@@ -205,6 +217,21 @@ def _clean_steps(raw: list) -> list[Step]:
                 depends_on=dep_idx,
             )
         )
+        if dep_idx is not None:
+            pending_deps.append((new_index, dep_idx))
+
+    # 二次遍历：depends_on 从旧序号映射到新序号。
+    # 映射不到（依赖步骤被丢弃）或指向自己/后面 → 置 None，
+    # should_run 会回退到"最近一次已执行的 search"。
+    by_index = {s.index: s for s in steps}
+    for new_index, old_dep in pending_deps:
+        step = by_index[new_index]
+        mapped = remap.get(old_dep)
+        if mapped is not None and mapped < new_index:
+            step.depends_on = mapped
+        else:
+            logger.debug("步骤 %s 的依赖 %s 无法映射，置空", new_index, old_dep)
+            step.depends_on = None
     return steps
 
 

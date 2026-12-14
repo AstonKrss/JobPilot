@@ -71,13 +71,33 @@ B. **把笼统动词换成具体动作**：原文「负责交易链路稳定性�
 
 
 def _protected_pids(editor: DocxEditor, basic: dict) -> set[str]:
-    """姓名/联系方式（文档开头几段）与教育信息不允许改。"""
-    outline = editor.outline(max_chars=1000)
-    # 文档开头几段通常是姓名与联系方式
+    """不允许改动的段落：姓名、联系方式、教育信息。
+
+    2026-12-14 修的 P0
+        原来只保护「文档开头 N 段」。但 pdf2docx 把联系方式拆进表格单元格
+        （t0-r0-c3-p0 是手机、t0-r0-c7-p0 是邮箱），按位置取前 3 段根本覆盖不到。
+        实测：模型一次 replace 就能把手机号改成「联系方式请见邮件」并写进 docx，
+        用户下载后直接投出去 —— 而 llm/sanitize.py 的决策是「PII 不进 prompt」。
+        现在按**内容**识别：任何段落只要含手机号/邮箱/@/纯数字串，一律保护。
+    """
+    from ..llm.sanitize import EMAIL_RE, PHONE_RE
+
+    outline = editor.outline(max_chars=4000)
+    # 文档开头几段通常是姓名与联系方式（保留，作为兜底）
     protected = {item["id"] for item in outline[:HEADER_PARAGRAPHS]}
+
     marks = [str(m) for m in (basic.get("school"), basic.get("major")) if m]
     for item in outline:
-        if any(m in item["text"] for m in marks):
+        text = str(item.get("text") or "")
+        if any(m in text for m in marks):
+            protected.add(item["id"])
+            continue
+        # 联系方式按内容认，不按位置猜
+        if PHONE_RE.search(text) or EMAIL_RE.search(text) or "@" in text:
+            protected.add(item["id"])
+            continue
+        # 纯数字/年龄这类个人信息单元格
+        if re.fullmatch(r"[\d\s\-+()]{6,}", text.strip()):
             protected.add(item["id"])
     return protected
 
@@ -416,9 +436,22 @@ def _ats_report(path, job: dict, basic: dict) -> dict:
         return {"level": "unknown", "checks": [], "error": str(exc)}
 
 
-def _outline_json(outline: list[dict]) -> str:
+def _outline_json(outline: list[dict], sanitize_pii: bool = True) -> str:
+    """段落清单转 JSON 喂给模型。
+
+    sanitize_pii 默认开启：姓名/手机/邮箱在这里替换成占位符。
+    为什么必须脱敏（2026-12-14 P0）
+        llm/sanitize.py 的决策是「PII 不进 prompt」，简历解析链路遵守了，
+        但定制链路没遵守 —— 姓名 + 手机 + QQ 邮箱原样发给第三方网关。
+        而模型本来也不需要这些信息：它改的是职责描述，不是联系方式。
+        写回时按 pid 定位原段落，占位符不会进文件（被保护集挡在改写之外）。
+    """
     import json
 
-    # 只给模型 id 与文本，样式名对它没用，反而占上下文
+    from ..llm import sanitize as sanitize_mod
+
     slim = [{"id": o["id"], "text": o["text"]} for o in outline]
+    if sanitize_pii:
+        for item in slim:
+            item["text"], _ = sanitize_mod.sanitize(str(item["text"]), detect_name=False)
     return json.dumps(slim, ensure_ascii=False)

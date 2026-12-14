@@ -132,6 +132,18 @@ async def execute_plan(
                                 blocked_out = rerun["data"].get("blocked") or []
                                 lines.append(f"重新检索：{rerun['note']}")
                                 await notify(rerun["note"])
+                                # 关键：重检索结果必须写回 search step。
+                                # 下游步骤的 run_if 读的是 plan.steps[i].result
+                                # （planner.should_run 里的 ref.result），
+                                # 只更新 last_search 的话，「has_results」判断
+                                # 看到的还是首轮那个"0 个方向命中"的旧结果 ——
+                                # 实测导致「抓到了、也重新查到了，但改简历被跳过」，
+                                # 而这正是 planner 文档里用户原话的场景。
+                                for prev in plan.steps:
+                                    if prev.type == "search" and prev.index < step.index:
+                                        prev.result = rerun["data"]
+                                        if prev.status == "done":
+                                            prev.detail = rerun["note"]
                 else:
                     plan = replan_after_failure(plan, step, res["error"] or "")
                     await notify(f"主动发现未成功：{res['error']}")
