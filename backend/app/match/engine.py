@@ -107,9 +107,18 @@ def match_one(
     no_skill_signal = not (job.get("must_have_skills") or []) and not (
         job.get("nice_to_have_skills") or []
     )
+    # 信息完整度过低时也不允许 pass（2026-12-15 端到端实测补的）
+    #   已有 no_skill_signal 处理"一条技能都没写"，但漏了另一种情况：
+    #   岗位只写了 1 条空泛要求（「熟练使用编程语言」），学历/城市/性质/年限
+    #   全部未标注 —— 四个 check 都返回 PASS，但理由全是"未标注/未限制"。
+    #   实测「编程开发工程师」就这样进了 pass 列表，confidence 0.33、
+    #   score=None，界面显示"通过 · 信息不足未评分"，用户会问
+    #   "既然信息不足，凭什么说通过？"
+    #   完整度 < 50% 时，判定和打分用的是同一个理由 —— 没有依据就没有结论。
+    too_thin = base.confidence < 0.5
     base.decision = (
         Decision.NEED_CONFIRM
-        if no_skill_signal or any(c.uncertain for c in checks)
+        if no_skill_signal or too_thin or any(c.uncertain for c in checks)
         else Decision.PASS
     )
 
