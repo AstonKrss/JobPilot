@@ -36,6 +36,58 @@ class SourceUpdate(BaseModel):
     note: str | None = None
 
 
+@router.get("/capabilities")
+async def capabilities() -> dict:
+    """发现能力清单：哪些能用、哪些还没配。
+
+    为什么单列一个接口而不是塞进 /sources：
+      前端需要在打开发现页时就知道"搜索能不能用"，而不是等用户点了
+      才发现在报错。这个接口只读配置，不触发任何抓取。
+    """
+    from ..discover import search as search_mod
+
+    provider = search_mod.provider_name()
+    return {
+        "search": {
+            "available": search_mod.available(),
+            "provider": provider,
+            "note": (
+                f"已启用（{provider}）"
+                if search_mod.available()
+                else "未配置。在 .env 里设置 SEARCH_PROVIDER 与 SEARCH_API_KEY 即可启用"
+            ),
+            # 支持的 provider 与申请地址，前端直接展示给用户
+            "providers": [
+                {
+                    "id": "tavily",
+                    "name": "Tavily",
+                    "desc": "专为 LLM 应用设计，返回内容已清洗",
+                    "signup": "https://tavily.com",
+                },
+                {
+                    "id": "serper",
+                    "name": "Serper",
+                    "desc": "Google 结果代理，覆盖最全",
+                    "signup": "https://serper.dev",
+                },
+                {
+                    "id": "bocha",
+                    "name": "Bocha 博查",
+                    "desc": "中文语境更好，国内站点覆盖优于 Google",
+                    "signup": "https://open.bochaai.com",
+                },
+            ],
+            # 前端直接展示给用户复制的配置示例。
+            # 用列表而不是含换行的字符串 —— 避免转义问题，前端也能逐行渲染
+            "env_hint": ["SEARCH_PROVIDER=tavily", "SEARCH_API_KEY=tvly-xxxx"],
+        },
+        "fetch": {
+            "available": True,
+            "note": "已有来源抓取始终可用（不需要额外配置）",
+        },
+    }
+
+
 @router.get("/sources")
 async def list_sources() -> dict:
     with get_pool().connection() as conn:

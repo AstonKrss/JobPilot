@@ -5,6 +5,12 @@
  * 引入构建工具与状态库会让「改一行看效果」多出编译等待，对单用户本地工具是负收益。
  */
 
+// 换行符常量。为什么不用反斜杠-n 字面量：
+// 这个项目的 JS 有一部分是通过 Python 脚本注入的（scripts/inject_*.py），
+// 而 bash heredoc 会把那个转义序列解释成真实换行，导致字符串断裂。
+// 用常量避免这个坑，也让「要换行」这件事在代码里显式可见。
+const NL = String.fromCharCode(10);
+
 const state = {
   resumes: [],
   jobs: [],
@@ -3352,7 +3358,61 @@ document.getElementById('btn-radar-refresh')?.addEventListener('click', () => {
    进度用 chat 的 SSE reader 模式；判定复用雷达卡片，不在这里重算。 */
 const discoverState = { running: false, lastSummary: null };
 
+/**
+ * 搜索发现面板：显示搜索能力是否可用，未配置时给可复制的配置指引。
+ *
+ * 为什么要把"未配置"也显示出来
+ *   发现页原来只有「抓已有来源」，用户不知道还有"搜索发现"这个能力，
+ *   也不知道要配什么。把状态和申请地址直接摆在页面上，
+ *   比写在 README 里有效得多。
+ */
+async function loadSearchCapabilities() {
+  const box = document.getElementById('search-body');
+  const status = document.getElementById('search-status');
+  if (!box) return;
+  let cap;
+  try {
+    cap = await api('/api/discover/capabilities');
+  } catch (e) {
+    box.innerHTML = `<div class="empty">${esc(e.message || '加载失败')}</div>`;
+    return;
+  }
+
+  const s = cap.search || {};
+  if (status) {
+    status.textContent = s.available ? `已启用 · ${s.provider}` : '未配置';
+    status.style.color = s.available ? 'var(--ok)' : '';
+  }
+
+  if (s.available) {
+    box.innerHTML = `
+      <p class="hint" style="margin-top:0">
+        已启用 <b>${esc(s.provider)}</b>。跑一轮主动发现时，会先搜城市里的公司，
+        再去找它们的招聘页抓具体岗位。
+      </p>`;
+    return;
+  }
+
+  // 未配置：给三个可选 provider 的申请地址 + 可复制的 env 片段
+  const cards = (s.providers || []).map((p) => `
+    <div class="auto-item">
+      <div class="auto-title">${esc(p.name)}</div>
+      <p class="auto-desc">${esc(p.desc)}</p>
+      <a class="jd-link" href="${esc(p.signup)}" target="_blank" rel="noreferrer">申请 key ↗</a>
+    </div>`).join('');
+
+  const envLines = Array.isArray(s.env_hint) ? s.env_hint : [String(s.env_hint || '')];
+  box.innerHTML = `
+    <p class="hint" style="margin-top:0">${esc(s.note || '未配置搜索 API')}</p>
+    <div class="auto-grid" style="margin-top:10px">${cards}</div>
+    <div class="sec-title">配到 .env 里（任选一家）</div>
+    <pre class="raw-text" style="max-height:none">${esc(envLines.join(NL))}</pre>
+    <p class="hint">配置后重启服务生效。搜索按次计费，每轮最多发 ${esc(String(cap.search?.max_queries ?? 4))} 条查询。</p>`;
+}
+
 async function loadDiscover() {
+  // 搜索能力先查（只读配置，不触发抓取），和来源列表并行
+  loadSearchCapabilities();
   try {
     const data = await api('/api/discover/sources');
     renderDiscoverSources(data.items || []);

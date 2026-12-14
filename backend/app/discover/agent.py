@@ -24,7 +24,9 @@ from .adapters import (
     is_fresh,
     listing_digest_text,
 )
+from . import search as search_mod
 from .fetcher import FetchError, Fetcher
+from .search_discover import discover_companies
 
 logger = logging.getLogger(__name__)
 
@@ -41,6 +43,26 @@ async def _step(notify, label: str) -> None:
             await notify(label)
         except Exception:  # noqa: BLE001 - 进度推送失败不影响主流程
             pass
+
+
+def _pick_city(sources: list[dict]) -> str:
+    """决定搜索用哪个城市。
+
+    优先取求职偏好里的第一个城市 —— 那是用户明确表达过的意愿。
+    没有偏好时退回第一个来源的备注/名称里出现的城市（尽力而为）。
+    """
+    try:
+        from ..db.pool import get_pool
+        from ..memory import profile_repo
+
+        with get_pool().connection() as conn:
+            prof = profile_repo.get_flat_profile(conn)
+        cities = prof.get("cities") or []
+        if isinstance(cities, list) and cities:
+            return str(cities[0])
+    except Exception:  # noqa: BLE001 - 取不到就退回空
+        logger.debug("读取偏好城市失败", exc_info=True)
+    return ""
 
 
 def _digest_for(l: Listing, fallback_org: str | None) -> str:
@@ -209,6 +231,110 @@ async def _run_round_inner(trigger: str, notify) -> dict:
                 f"{src['name']}：抓到 {src_found} 条（新增 {src_new}）"
                 + (f"，站内共 {meta.get('total')} 条，本轮取前 {len(capped)}" if meta.get("total") else ""),
             )
+
+    # ---- 搜索发现阶段（2026-12-14 新增）----
+    # 为什么加这一步：原来的 discover 只能抓「用户手工录入的来源」，
+    # 而用户的诉求是「发现新公司」——这两件事不一样。
+    # 搜索（调 API）能找出城市里有哪些公司，抓取再去看它们在招什么。
+    #
+    # 分工：搜索不需要处理反爬（Provider 那边做完了），抓取才需要。
+    # 没配搜索 key 时这个阶段静默跳过，不影响原有流程。
+    if search_mod.available() and fetcher.remaining > 0:
+        await _step(notify, "搜索新公司…")
+        try:
+            found = await discover_companies(
+                city=_pick_city(sources),
+                direction="",
+                max_companies=settings.search_max_queries,
+            )
+            summary["search_note"] = found.get("note")
+            summary["search_candidates"] = len(found.get("candidates") or [])
+            summary["failures"].extend(found.get("failures") or [])
+
+            for cand in found.get("candidates") or []:
+                if fetcher.remaining <= 0:
+                    summary["failures"].append(
+                        {"source": cand["company"], "reason": "抓取预算耗尽，本轮未扫"}
+                    )
+                    break
+                await _step(notify, f"抓取搜索发现：{cand['company']}")
+                # 动态来源：adapter 自动探测，不写入 discover_source 表
+                adapter = detect_adapter(cand["url"])
+                fetch = ADAPTERS.get(adapter)
+                if fetch is None:
+                    summary["failures"].append(
+                        {"source": cand["company"], "reason": f"不支持的站点类型（{adapter}）"}
+                    )
+                    continue
+                try:
+                    listings, meta = await fetch(fetcher, cand["url"])
+                except FetchError as exc:
+                    summary["failures"].append(
+                        {"source": cand["company"], "reason": exc.message}
+                    )
+                    continue
+                except Exception as exc:  # noqa: BLE001
+                    logger.exception("搜索来源 %s 解析异常", cand["company"])
+                    summary["failures"].append(
+                        {"source": cand["company"], "reason": f"解析异常：{exc}"}
+                    )
+                    continue
+
+                capped = listings[:_PER_SOURCE_CAP]
+                src_new = src_found = 0
+                for l in capped:
+                    if fetcher.remaining <= 0 and l.url:
+                        break
+                    digest = _digest_for(l, cand["company"])
+                    try:
+                        result = await ingest_jd_text(
+                            source="careers",
+                            raw_text=digest,
+                            url=l.url,
+                            source_job_id=l.source_job_id,
+                            detail_level="digest",
+                            org_name=l.org_name or cand["company"],
+                        )
+                    except JdIngestError as exc:
+                        summary["failures"].append(
+                            {"source": cand["company"], "listing": l.title, "reason": exc.message}
+                        )
+                        continue
+                    src_found += 1
+                    urgent = find_urgent(f"{l.title} {digest}")
+                    fresh = is_fresh(l.published_at)
+                    summary["jobs_found"] += 1
+                    if result["is_new"]:
+                        src_new += 1
+                        summary["jobs_new"] += 1
+                        if urgent:
+                            summary["urgent_count"] += 1
+                        summary["new_jobs"].append({
+                            "job_id": result["job_id"],
+                            "title": l.title,
+                            "company": l.org_name or cand["company"],
+                            "city": l.city,
+                            "url": l.url,
+                            "source": "careers",
+                            "urgent": urgent,
+                            "fresh": fresh,
+                            "published_at": l.published_at,
+                        })
+                summary["per_source"].append({
+                    "source": cand["company"] + "（搜索发现）",
+                    "adapter": adapter,
+                    "found": src_found,
+                    "new": src_new,
+                    "total_listed": len(listings),
+                    "listed_capped": len(capped) < len(listings),
+                })
+                await _step(
+                    notify,
+                    f"{cand['company']}：抓到 {src_found} 条（新增 {src_new}）",
+                )
+        except Exception as exc:  # noqa: BLE001 - 搜索阶段失败不许炸掉整轮
+            logger.exception("搜索发现阶段失败")
+            summary["failures"].append({"source": "搜索发现", "reason": f"{type(exc).__name__}: {exc}"})
 
     summary["elapsed_s"] = round(time.monotonic() - started, 1)
     if budget_used_note:

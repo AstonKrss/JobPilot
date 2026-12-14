@@ -245,8 +245,18 @@
 
       <div id="radar-verdict"></div>
 
+      <!-- 搜索发现：与"抓取已有来源"是两件事。
+           搜索调 API 找公司名（不需要反爬），抓取再去看它们在招什么。 -->
+      <div class="panel" id="search-panel">
+        <div class="panel-head">
+          <h2>搜索发现</h2>
+          <span class="count" id="search-status">检查中…</span>
+        </div>
+        <div id="search-body"><div class="empty">加载中…</div></div>
+      </div>
+
       <div class="panel auto-panel">
-        <div class="panel-head"><h2>自动发现 / 消息监控</h2><span class="count">在浏览器扩展里</span></div>
+        <div class="panel-head"><h2>抓取 / 消息监控</h2><span class="count">在浏览器扩展里</span></div>
         <div class="auto-grid">
           <div class="auto-item">
             <div class="auto-title">一键发现岗位</div>
@@ -565,6 +575,6 @@
 </div>
 
 <div class="toast" id="toast"></div>
-<script src="./app.js?v=20261215m"></script>
+<script src="./app.js?v=20261215n"></script>
 </body>
 </html>

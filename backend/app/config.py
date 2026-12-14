@@ -66,6 +66,23 @@ class Settings(BaseSettings):
     # 只会占前缀长度（每条约 200 token）
     recall_top_k: int = 5
 
+    # ---- 网页搜索（2026-12-14）----
+    # 为什么单独一组配置：搜索和抓取是两件事。
+    #   搜索 = 调 API 拿标题/摘要/URL，Provider 那边已经把反爬做完了
+    #   抓取 = 拿到 URL 后取正文，这一步才需要处理 WAF / JS 渲染 / 翻页
+    # 之前 discover 只有抓取没有搜索，所以只能抓手工录入的几个来源。
+    #
+    # provider 可选：tavily / serper / bocha / none
+    #   tavily —— 专为 LLM 应用设计，返回已清洗内容
+    #   serper —— Google 结果代理，覆盖最全
+    #   bocha  —— 中文语境更好，国内站点覆盖优于 Google
+    # 为空或 none 时搜索能力静默关闭，发现流程退回"只抓已录入来源"。
+    search_provider: str = "none"
+    search_api_key: str = ""
+    search_timeout_s: float = 15.0
+    # 每轮搜索最多发几条查询。搜索按次计费，设上限避免刷爆配额
+    search_max_queries: int = 4
+
     # ---- DiscoverAgent：主动官网抓取（2026-11-08）----
     # 对目标网站保持礼貌：单域请求间隔、诚实 UA、每轮总预算硬出口
     discover_user_agent: str = "JobPilot/0.1 (local personal job search; contact: local user)"
