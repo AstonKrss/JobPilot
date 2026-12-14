@@ -170,6 +170,37 @@ function observeReveal(root = document) {
   });
 }
 
+/**
+ * 匹配页的两个复选框从求职偏好初始化，不硬编码。
+ *
+ * 为什么（2026-12-14 实测）
+ *   HTML 里「接受外包」默认勾选、「接受实习」默认不勾。
+ *   但本项目的用户是实习阶段 —— 首次进匹配页就看不到实习岗，
+ *   而雷达页却把他当实习阶段判（达标 14 个）。两个页面又对不上。
+ *   现在以偏好为准，用户手动改过就不再覆盖（见 matchTouched）。
+ */
+let matchPrefsApplied = false;
+async function applyMatchPrefs() {
+  if (matchPrefsApplied) return;
+  try {
+    const radar = await api('/api/radar?limit=1');
+    const pref = radar?.pref || {};
+    const intern = document.getElementById('match-internship');
+    const outsource = document.getElementById('match-outsourcing');
+    const cities = document.getElementById('match-cities');
+    // stage 缺省按 internship —— 与本项目主要用户一致，也与雷达同源
+    const stage = pref.stage || 'internship';
+    if (intern && !intern.dataset.touched) intern.checked = stage !== 'campus';
+    if (outsource && !outsource.dataset.touched) outsource.checked = pref.accept_outsourcing !== false;
+    if (cities && !cities.value && (pref.cities || []).length && !cities.dataset.touched) {
+      cities.value = pref.cities.join(',');
+    }
+    matchPrefsApplied = true;
+  } catch {
+    // 偏好读不到就用 HTML 默认值，不该挡住匹配本身
+  }
+}
+
 function activateView(name) {
   if (!VIEWS.includes(name)) return;
   document.querySelectorAll('.tab').forEach((t) => {
@@ -182,6 +213,7 @@ function activateView(name) {
   // IO 对隐藏元素不会触发回调）
   const view = document.getElementById('view-' + name);
   if (view) observeReveal(view);
+  if (name === 'match') applyMatchPrefs();
 }
 
 /**
@@ -1299,6 +1331,9 @@ function updateCmpBar() {
     btn.disabled = n < 2;
     btn.textContent = n < 2 ? '至少选 2 个' : `对比这 ${n} 个`;
   }
+  // 批量定制 1 个也能跑（只改一份也值得），和对比的"至少 2 个"不同
+  const batch = document.getElementById('btn-tailor-batch');
+  if (batch) batch.disabled = n === 0;
 }
 
 async function showCompare() {
@@ -1398,6 +1433,7 @@ function renderMatches(data) {
     <div class="cmp-bar" id="cmp-bar" hidden>
       已选 <b id="cmp-count">0</b> 个岗位
       <button id="btn-cmp" class="small primary" disabled>至少选 2 个</button>
+      <button id="btn-tailor-batch" class="small">批量定制简历</button>
       <button id="btn-cmp-clear" class="small">清空</button>
     </div>
     ${data.cached
@@ -1478,6 +1514,13 @@ function renderMatches(data) {
  * 每次重新匹配都会整体重建 innerHTML，逐条绑的话监听会随旧节点一起丢掉。
  * 内容按需拉取 —— 一次匹配可能有几十个岗位，全量塞进首屏响应没意义。
  */
+// 用户手动改过的字段不再被偏好覆盖
+['match-internship', 'match-outsourcing', 'match-cities'].forEach((id) => {
+  const el = document.getElementById(id);
+  if (!el) return;
+  el.addEventListener('change', () => { el.dataset.touched = '1'; });
+});
+
 document.getElementById('match-result').addEventListener('change', (ev) => {
   const cb = ev.target.closest('[data-cmp]');
   if (!cb) return;
@@ -1500,6 +1543,10 @@ document.getElementById('match-result').addEventListener('click', (ev) => {
     showCompare();
     return;
   }
+  if (ev.target.closest('#btn-tailor-batch')) {
+    startTailorBatch(ev.target.closest('#btn-tailor-batch'));
+    return;
+  }
   if (ev.target.closest('#btn-cmp-clear')) {
     state.compare.clear();
     document.querySelectorAll('[data-cmp]').forEach((cb) => { cb.checked = false; });
@@ -1508,6 +1555,45 @@ document.getElementById('match-result').addEventListener('click', (ev) => {
     if (panel) panel.innerHTML = '';
   }
 });
+
+/**
+ * 批量定制：把勾选的岗位丢进后台队列，一次跑完。
+ *
+ * 为什么走队列而不是循环调单岗接口：
+ *   单岗 40 秒，10 个就是 7 分钟。前端循环会因切页/刷新中断，
+ *   而且用户看不到进度。后台任务能离开、能取消、能回来看结果。
+ */
+async function startTailorBatch(btn) {
+  const resumeId = document.getElementById('match-resume').value;
+  if (!resumeId) { toast('先选择一份简历', true); return; }
+  const jobIds = [...state.compare].map((x) => Number(x)).filter((x) => x > 0);
+  if (!jobIds.length) { toast('先勾选要定制的岗位', true); return; }
+
+  await withLoading(btn, '入队中…', async () => {
+    try {
+      const task = await api('/api/tasks', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          type: 'tailor_batch',
+          payload: { resume_id: Number(resumeId), job_ids: jobIds },
+        }),
+      });
+      toast(`已入队：${jobIds.length} 个岗位，进度见「发现」页的任务列表`);
+      // 任务面板在发现页；给个提示但不强制跳转 ——
+      // 用户可能还想在匹配页继续挑下一批
+      const box = document.getElementById('cmp-panel');
+      if (box) {
+        box.innerHTML = `<div class="panel"><p class="hint" style="margin:0">
+          批量定制已入队（任务 #${task.id}，${jobIds.length} 个岗位）。
+          约 ${jobIds.length} 分钟跑完，进度和结果在「发现 → 后台任务」里看。
+        </p></div>`;
+      }
+    } catch (e) {
+      toast(e.message, true);
+    }
+  });
+}
 
 document.getElementById('match-result').addEventListener('click', async (ev) => {
   const btn = ev.target.closest('[data-jd]');
