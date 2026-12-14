@@ -24,7 +24,7 @@ from ..match.semantic_judge import align_skills
 logger = logging.getLogger(__name__)
 
 # 返回结构一变就 bump，旧缓存自动失效（当前：L0-L3 分层，score 改为按完整度分档）
-CACHE_VERSION = "v2"
+CACHE_VERSION = "v3"
 router = APIRouter(prefix="/api", tags=["match"])
 
 
@@ -234,6 +234,12 @@ async def list_matches(
 
     # 岗位完整度单独成表：MatchResult 是纯匹配产物，不该再掺进数据来源信息
     job_levels = {j["job_id"]: j.get("detail_level", "unknown") for j in jobs}
+    # 完整岗位信息映射：city / url / salary 这些字段 MatchResult 里没有
+    # （引擎只关心决策），但前端必须能显示 —— 否则"能投"列表里
+    # 全是「城市未知」，用户不知道投给谁、也没有可点的链接。
+    # 实测（2026-12-15）：A 的 5 个 pass 里 5 个 city=None、3 个 company=None，
+    # 而数据库里这些值都是有的 —— 就是这一行没序列化。
+    job_meta = {j["job_id"]: j for j in jobs}
 
     items = []
     for result in results:
@@ -244,7 +250,12 @@ async def list_matches(
             {
                 "job_id": result.job_id,
                 "title": result.title,
-                "company": result.company,
+                "company": result.company or (job_meta.get(result.job_id) or {}).get("company"),
+                # city / url / salary 从岗位原始数据补 ——
+                # MatchResult 承载决策，不承载展示字段
+                "city": (job_meta.get(result.job_id) or {}).get("city"),
+                "url": (job_meta.get(result.job_id) or {}).get("url"),
+                "salary_raw": (job_meta.get(result.job_id) or {}).get("salary_raw"),
                 "decision": result.decision.value,
                 # 完整度不足 60% 的岗位不给分：字段缺一半，算出来的数字是噪音，
                 # 展示它比不展示更糟——用户会拿它当依据

@@ -1452,7 +1452,9 @@ function renderMatches(data) {
                          title="加入对比（最多 ${CMP_MAX} 个）">
                   <span class="match-title">${esc(i.title || '未命名岗位')}</span>
                   <span class="badge ${key === 'pass' ? 'ok' : key === 'reject' ? 'bad' : 'warn'}">${DECISION_LABEL[key]}</span>
-                  ${i.company ? `<span class="item-meta">${esc(i.company)}</span>` : ''}
+                  ${i.company ? `<span class="item-meta">${esc(i.company)}</span>` : '<span class="item-meta">公司未标</span>'}
+                  ${i.city ? `<span class="item-meta">${esc(i.city)}</span>` : ''}
+                  ${i.salary_raw ? `<span class="item-meta">${esc(i.salary_raw)}</span>` : ''}
                   ${i.detail_level === 'digest'
                     ? '<span class="badge warn">仅摘要·技能匹配不可信</span>' : ''}
                   ${i.confidence != null
