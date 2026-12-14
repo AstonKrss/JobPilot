@@ -130,8 +130,22 @@ def main() -> int:
 
         print("\n== ⑥ 接线断言：解析迁移与白名单 ==")
         resumes_src = (ROOT / "backend" / "app" / "api" / "resumes.py").read_text(encoding="utf-8")
-        check("upload/reparse 已迁到队列（enqueue 出现 3 处）",
-              resumes_src.count('task_queue.enqueue(conn, "parse_resume"') == 3)
+        # 断言的是"有几处入队"，不是"某段字符串长什么样"。
+        # 原来用精确字面量匹配，2026-12-14 修 reparse 入队 bug 时把第三处
+        # 改成了跨行写法，断言就假红了 —— 产品行为没变，只是代码格式变了。
+        # 用正则匹配"enqueue 后面跟着 parse_resume"，跨行也能认。
+        import re as _re
+
+        enqueue_hits = _re.findall(
+            r"task_queue\.enqueue\s*\(\s*conn\s*,\s*[\"']parse_resume[\"']",
+            resumes_src,
+            _re.S,
+        )
+        check(
+            f"upload/reparse 已迁到队列（找到 {len(enqueue_hits)} 处入队）",
+            len(enqueue_hits) == 3,
+            f"实际 {len(enqueue_hits)} 处",
+        )
         check("不再使用 BackgroundTasks 执行解析", "background.add_task" not in resumes_src)
         check("手动入队白名单不含 parse_resume（防绕过文件校验）",
               "parse_resume" not in {"discover_run", "match_rebuild"})
