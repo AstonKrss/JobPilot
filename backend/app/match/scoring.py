@@ -102,6 +102,24 @@ def score_experience(resume_years: float | None, job: dict) -> tuple[ScorePart, 
     years = resume_years if resume_years is not None else 0.0
 
     if exp_min is None:
+        # 实习岗没写年限要求 = 本来就不要求经验，给满分。
+        # （2026-12-15 用户实测质疑：「实习岗位要什么年限 肯定是满的才对呀」）
+        # 数据支持：149 个岗位里 57 个实习岗，其中 52 个（91%）没写年限。
+        # 给中性 60% 等于给"绝大多数实习岗"统一扣 8 分 —— 这不是"把信息缺失
+        # 当优势"，而是把一个根本不适用于实习岗的维度强加进去。
+        #
+        # 判断依据是 job_nature 而不是"有没有写 exp_min"：
+        #   · 实习岗：不要求经验是常态，缺年限 ≠ 信息缺失 → 满分
+        #   · 全职/外包/性质未知：不写年限确实可能是摘要岗，
+        #     但也不能当"没要求"就满分（那会奖励敷衍的 JD）
+        #     → 保持中性 60%，并在完整度里记为缺失
+        nature = str(job.get("job_nature") or "").strip()
+        if nature == "实习":
+            return (
+                ScorePart("经验年限", float(EXPERIENCE_POINTS), EXPERIENCE_POINTS,
+                          "实习岗不要求经验（年限项满分）"),
+                None,
+            )
         # 曾经给满分。结果是"没写年限要求的岗位自动拿 20 分"，
         # 与"必备技能没列就满分"是同一个错误：把信息缺失当成优势。
         # 改中性，同时在完整度里记为缺失，让分数带上不可信的标记

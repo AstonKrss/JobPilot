@@ -177,11 +177,53 @@ Python
     return passed, failed
 
 
+def part_or_requirements() -> tuple[int, int]:
+    """「至少一种」这类并列要求不能被拆成多条（2026-12-15 加）。
+
+    实测用户质疑：JD 原文「熟悉 Python、Java、Go、JavaScript/TypeScript
+    中至少一种语言」被模型拆成 4 条独立必备技能，语义从"四选一"变成
+    "四个都要"。一个会 Java 的人在这条上只判 25%，完全满足的岗位被打低分。
+    """
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "backend"))
+    from app.ingest.jd_pipeline import _merge_or_requirements  # noqa: PLC0415
+
+    text = (
+        "任职要求：\n"
+        "2. 具备基本编程能力，熟悉 Python、Java、Go、JavaScript/TypeScript 中至少一种语言。\n"
+    )
+    must = ["Python", "Java", "Go", "JavaScript/TypeScript"]
+    merged, notes = _merge_or_requirements(must, text)
+
+    passed = failed = 0
+
+    def chk(name, cond, detail=""):
+        nonlocal passed, failed
+        if cond:
+            passed += 1
+        else:
+            failed += 1
+            print(f"  [FAIL] {name}: {detail}")
+
+    chk("4 项并列合并为 1 条", len(merged) == 1, str(merged))
+    chk("合并后保留了「至少一种」语义", any("至少一种" in m for m in merged), str(merged))
+    chk("合并后有说明", len(notes) >= 1)
+
+    # 反向：两个真正独立的要求不能被合并
+    text2 = "1. 精通 Java 与 Spring Boot。\n2. 熟悉 Docker 容器化部署。\n"
+    indep, n2 = _merge_or_requirements(["Java", "Spring Boot", "Docker"], text2)
+    chk("无「或」语义时不合并且原样保留", len(indep) == 3, str(indep))
+    chk("无「或」语义时无合并说明", len(n2) == 0, str(n2))
+
+    return passed, failed
+
+
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("-v", "--verbose", action="store_true", help="打印每条样本的结果")
     args = parser.parse_args()
 
+    op, of = part_or_requirements()
+    print(f"[{'PASS' if of == 0 else 'FAIL'}] 「至少一种」并列要求归并 {op}/{op + of}")
     tp, tf = part_platform_tags()
     print(f"[{'PASS' if tf == 0 else 'FAIL'}] 平台标签识别 {tp}/{tp + tf}")
     sp, sf = part_salary_guard()

@@ -89,6 +89,28 @@ def _is_latin(token: str) -> bool:
     return all(not ("一" <= ch <= "鿿") for ch in token)
 
 
+# 「短名 + 版本号」的形态：C++ → C++17、Python → Python3、Vue → Vue 3。
+# 只认数字与小数点，别的一律不认 —— 这条严格性正是它安全的原因：
+#   Java vs JavaScript 多出来的是 "Script"，不匹配 → 仍然判不同技术
+#   C    vs C++        多出来的是 "++"，不匹配    → 仍然判不同技术
+_VERSION_SUFFIX = re.compile(r"[ .\-_]*[vV]?[0-9][0-9.]*$")
+
+
+def _version_related(a: str, b: str) -> bool:
+    """两个拉丁 token 是否只差一个版本号（C++ / C++17、Python / Python3）。
+
+    2026-12-15 端到端实测发现：简历技能写「C++17」，JD 要求「C++」，
+    精确匹配判为未命中 → 一个真正会 C++ 的人在这条上被判缺项。
+    实测 job#205「软件测试实习生」（必备 = C++ + 功能测试）因此得 0/2。
+    """
+    if a == b or not a or not b:
+        return False
+    short, long_ = (a, b) if len(a) < len(b) else (b, a)
+    if not long_.startswith(short):
+        return False
+    return bool(_VERSION_SUFFIX.fullmatch(long_[len(short):]))
+
+
 def skill_hit(resume_tokens: set[str], skill: str) -> bool:
     """简历是否覆盖该条要求。任一候选 token 命中即算满足。
 
@@ -105,6 +127,13 @@ def skill_hit(resume_tokens: set[str], skill: str) -> bool:
 
     前缀冲突手工放行（见 _SKILL_PREFIX_OK）：K8s/Kubernetes、PG/PostgreSQL
     这类缩写靠别名表处理，不靠子串。
+
+    版本号差异算命中（2026-12-15 补）
+        「C++17」与「C++」、「Python3」与「Python」、「Vue 3」与「Vue」
+        指的是同一项技术。原来精确匹配把它判成两项，实测让一个会 C++ 的人
+        在「软件测试实习生」（必备 C++ + 功能测试）上拿 0/2。
+        只放行"短名 + 纯数字版本"这一种形态，所以 Java≠JavaScript、
+        C≠C++ 这些必须区分的情况不受影响（见 _version_related）。
     """
     for jd_token in skill_tokens(skill):
         is_generic = jd_token in _GENERIC_TOKENS
@@ -114,6 +143,9 @@ def skill_hit(resume_tokens: set[str], skill: str) -> bool:
                 # 没有证明任何具体能力。见 _GENERIC_TOKENS 的注释。
                 if is_generic:
                     continue
+                return True
+            # 版本号差异（C++ / C++17）：泛化词不放行，'ai' 不该因为 'ai2' 命中
+            if not is_generic and _version_related(jd_token, resume_token):
                 return True
             # 拉丁词：只接受精确相等，或别名表里已归一的同义
             if _is_latin(jd_token) or _is_latin(resume_token):

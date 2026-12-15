@@ -178,17 +178,27 @@ def run_failover_cases() -> None:
         check("字面召回仍然救回了「Java后端实习生」", any(j["job_id"] == 101 for j in out.get("jobs") or []), str(out.get("jobs")))
         check("模板兜底回复包含明确降级提示", "降级" in (out.get("reply") or ""), (out.get("reply") or "")[:80])
 
-        print("\n== ② 截断显式标记（超过 RECALL_MAX=40 时 trace.recall.truncated 必须为 True）==")
+        print("\n== ② 截断显式标记（硬上限 RECALL_HARD_CAP 生效时 trace.recall.truncated 为 True）==")
+        # 2026-12-15 改口径：RECALL_MAX 不再截断字面命中。
+        #   原来字面命中 45 个就砍到 40，实测把「开发实习生」「测试开发实习生」
+        #   这类方向最正的岗位切掉了（期望 21 个开发实习岗只召回 15 个）。
+        #   现在只有超过硬上限 RECALL_HARD_CAP 才截断，所以这里造 100 个。
+        many = ag.RECALL_HARD_CAP + 20
         many_jobs = [
             {**_fake_jobs()[0], "job_id": 1000 + i, "title": f"Java后端实习生#{i}"}
-            for i in range(45)
+            for i in range(many)
         ]
         match_repo.list_current_job_profiles = lambda c: many_jobs
         out2 = asyncio.run(ag.handle_message("找后端实习", conversation_id=1))
         rec = (out2.get("trace") or {}).get("recall") or {}
-        check("union_count=45 > 40 时 truncated == True", rec.get("truncated") is True, str(rec))
-        check("selected_ids 被截断到 40", len(rec.get("selected_ids") or []) == ag.RECALL_MAX, str(len(rec.get("selected_ids") or [])))
-        check("lexical_ids 完整保留截断前的字面命中数 (45)", len(rec.get("lexical_ids") or []) == 45, str(len(rec.get("lexical_ids") or [])))
+        check(f"union_count={many} > {ag.RECALL_HARD_CAP} 时 truncated == True",
+              rec.get("truncated") is True, str(rec.get("truncated")))
+        check(f"selected_ids 被截断到 {ag.RECALL_HARD_CAP}",
+              len(rec.get("selected_ids") or []) == ag.RECALL_HARD_CAP,
+              str(len(rec.get("selected_ids") or [])))
+        check(f"lexical_ids 完整保留截断前的字面命中数 ({many})",
+              len(rec.get("lexical_ids") or []) == many,
+              str(len(rec.get("lexical_ids") or [])))
 
         print("\n== ③ 无历史槽位且 Plan 挂掉：不得用空意图硬搜全库 ==")
         state["slots"] = {}

@@ -240,6 +240,131 @@ def _platform_skill_tags(text: str, limit: int = 40) -> list[str]:
     return out
 
 
+# 「或」关系的标记：原文里出现这些，说明并列的技能是"满足其一即可"
+_OR_MARKERS = ("至少一种", "任意一种", "任意一个", "任一", "之一", "或者",
+               " 或 ", "、或", "其一", "其中一种")
+
+
+def _find_or_sentences(text: str) -> list[tuple[str, list[str]]]:
+    """找出原文里含"或"语义的句子，返回 [(整句, 句中的技能词)]。
+
+    为什么需要（2026-12-15 用户实测质疑）
+        JD 原文：「熟悉 Python、Java、Go、JavaScript/TypeScript 中至少一种语言」
+        模型把这一条拆成 4 个独立的必备技能，语义从"四选一"变成"四个都要"。
+        后果：一个会 Java 的人在这条要求上判 4 项里命中 1 项 = 25%，
+        而实际上他**完全满足**这条要求。
+
+        这类并列要求只能靠原文判断 —— 模型输出的技能列表已经丢了
+        "或"的上下文（它只给名字，不给关系）。
+    """
+    if not text:
+        return []
+    out: list[tuple[str, list[str]]] = []
+    for raw in text.splitlines():
+        line = raw.strip()
+        if not line or not any(m in line for m in _OR_MARKERS):
+            continue
+        # 这一句里出现的拉丁技术名（够长、不是虚词）
+        names = [
+            w for w in re.findall(r"[A-Za-z][A-Za-z0-9.+#/\-]{1,24}", line)
+            if len(w) >= 2
+        ]
+        if len(names) >= 2:
+            out.append((line, names))
+    return out
+
+
+# 学历/院校/专业类的门槛：它们是**资格**，不是技能。
+#
+# 为什么需要这条（2026-12-15 实测）
+#   job#49「27届管培生」的 JD 写着：
+#       一、教育背景标签(强要求)
+#       1.本科:国内C9，海外QS前100，US50
+#       2.硕士:本科C9/海外QS前100，US50，硕士:C9/海外QS前100，US50
+#       3.非纯文科专业
+#   模型把这三条**全部抽成必备技能**。后果不只是分数难看：
+#   匹配层用「技能命中率」判它，于是「本科:国内C9…」这条对任何本科简历
+#   都判"命中"（含中文子串），直接放行了一个要求 C9 的岗位。
+#   资格门槛必须走学历规则（check_education），不能混进技能列表。
+_CREDENTIAL_RE = re.compile(
+    r"985|211|双一流|(?<![A-Za-z])C9(?![A-Za-z0-9])|(?<![A-Za-z])QS(?![A-Za-z])|"
+    r"(?<![A-Za-z])US\s*\d|Times\s*\d|世界大学|国内高校|"
+    r"统招|非全日制|"
+    r"专业[:：]|纯文科|理工科|不限专业|"
+    r"本科[:：]|硕士[:：]|博士[:：]|学历[:：]",
+    re.I,
+)
+
+
+def _looks_like_credential(item: str) -> bool:
+    """这条"技能"其实是学历/院校/专业门槛吗？
+
+    判据从严 —— 只认明确的名校/学历/专业表述，避免误删真实技能：
+      「本科:国内C9，海外QS前100」  → True
+      「非纯文科专业」               → True
+      「统招本科及以上」             → True
+      「熟悉 MySQL」                → False
+    """
+    text = str(item or "").strip()
+    if not text:
+        return False
+    return bool(_CREDENTIAL_RE.search(text))
+
+
+def _drop_credentials(
+    items: list[str],
+) -> tuple[list[str], list[str]]:
+    """把资格类门槛从技能列表里剔除。返回 (保留项, 剔除项)。"""
+    kept: list[str] = []
+    dropped: list[str] = []
+    for item in items or []:
+        if _looks_like_credential(item):
+            dropped.append(str(item))
+        else:
+            kept.append(item)
+    return kept, dropped
+
+
+def _merge_or_requirements(
+    must: list[str], text: str,
+) -> tuple[list[str], list[str]]:
+    """把被拆散的「或」要求合并回一条。返回 (新列表, 合并说明)。
+
+    做法：对每个 OR 句，找出 must 里"只由该句的技能词构成"的条目，
+    把它们替换成一条带「或」的完整要求。
+
+    判据从严（宁可少合并，不可把两个真独立的要求并成一条）：
+      · 该条目里出现的所有拉丁词，都必须在这个 OR 句里出现过
+      · 至少匹配到 2 个条目才合并（1 个说明本来就独立）
+    """
+    if not must or not text:
+        return must, []
+
+    result = list(must)
+    notes: list[str] = []
+
+    for sentence, names in _find_or_sentences(text):
+        name_set = {n.lower() for n in names}
+        # 找出"完全落在这一句里"的条目
+        idx: list[int] = []
+        for i, item in enumerate(result):
+            tokens = [w.lower() for w in re.findall(r"[A-Za-z][A-Za-z0-9.+#/\-]{1,24}", str(item))]
+            if not tokens:
+                continue
+            if all(t in name_set for t in tokens):
+                idx.append(i)
+        if len(idx) < 2:
+            continue
+        # 合并：用原文那句作为要求（去掉序号和开头的动词噪声）
+        merged = re.sub(r"^\s*\d+[.、)]\s*", "", sentence).strip()
+        for i in reversed(idx):
+            result.pop(i)
+        result.insert(idx[0], merged)
+        notes.append(f"把 {len(idx)} 项并列要求合并为一条（{merged[:40]}…）")
+
+    return result, notes
+
+
 class JobExtract(BaseModel):
     model_config = ConfigDict(extra="ignore")
 
@@ -391,6 +516,29 @@ async def ingest_jd_text(
         if added:
             data["must_have_skills"] = list(data.get("must_have_skills") or []) + added
             logger.info("从平台标签补入 %d 项必备技能：%s", len(added), added)
+
+    # 「至少一种」这类并列要求不能被拆成多条（2026-12-15 修）
+    #   JD 原文「熟悉 Python、Java、Go、JavaScript/TypeScript 中至少一种语言」
+    #   被模型拆成 4 条独立必备技能，语义从"四选一"变成"四个都要"。
+    #   实测后果：用户会 Java 却在这条上判 25% 命中，一个完全满足的岗位被打成 66 分。
+    for field in ("must_have_skills", "nice_to_have_skills"):
+        merged, notes = _merge_or_requirements(list(data.get(field) or []), original_text)
+        if notes:
+            data[field] = merged
+            logger.info("%s 合并并列要求：%s", field, "；".join(notes))
+
+    # 资格门槛不能当技能（2026-12-15 实测）
+    #   job#49「27届管培生」把「本科:国内C9，海外QS前100」「非纯文科专业」
+    #   抽成了必备技能。匹配层按技能命中率判它 —— 于是「C9」这条对任何本科
+    #   简历都判命中（中文子串匹配），直接放行了一个要求 C9 的岗位。
+    #   资格必须走 check_education，不能混进技能列表。
+    for field in ("must_have_skills", "nice_to_have_skills"):
+        kept, dropped = _drop_credentials(list(data.get(field) or []))
+        if dropped:
+            data[field] = kept
+            logger.info(
+                "%s 剔除 %d 项资格门槛（非技能）：%s", field, len(dropped), dropped
+            )
 
     if org_name and not data.get("company"):
         data["company"] = org_name

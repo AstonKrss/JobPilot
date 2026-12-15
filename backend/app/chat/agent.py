@@ -116,20 +116,25 @@ def _job_doc(job: dict) -> str:
     return " ".join(p for p in parts if p)
 
 
-async def _semantic_alignment_with_status(profile: dict, jobs: list[dict]) -> tuple[dict, bool]:
-    """语义判定：向量召回候选对，模型逐对裁定。返回 (结果, 是否异常降级)。"""
+async def _semantic_alignment_with_status(
+    profile: dict, jobs: list[dict], prefs: dict | None = None
+) -> tuple[dict, bool]:
+    """语义判定：向量召回候选对，模型逐对裁定。返回 (结果, 是否异常降级)。
+
+    prefs 要传：语义层的候选池按同一套硬约束预检过滤。
+    """
     if not settings.enable_semantic:
         return {}, False
     try:
-        return await align_skills(profile, jobs), False
+        return await align_skills(profile, jobs, prefs=prefs), False
     except Exception as exc:  # noqa: BLE001
         logger.warning("语义判定失败，本次仅用规则匹配：%s", exc)
         return {}, True
 
 
-async def _semantic_alignment(profile: dict, jobs: list[dict]) -> dict:
+async def _semantic_alignment(profile: dict, jobs: list[dict], prefs: dict | None = None) -> dict:
     """旧签名保留。"""
-    res, _ = await _semantic_alignment_with_status(profile, jobs)
+    res, _ = await _semantic_alignment_with_status(profile, jobs, prefs)
     return res
 
 
@@ -170,6 +175,10 @@ def _pick_resume(profiles: dict[int, dict], intent: str, default_id: int | None 
 # 召回层参数
 RECALL_LIMIT = 25          # 向量候选上限：够覆盖"方向像"的全部，又不至于让判定层白跑
 RECALL_MAX = 40            # 候选总数上限（字面 + 向量并集后）
+# 硬上限：字面命中可能极宽（问「开发」命中半库），防止候选多到打分阶段变慢。
+# 定 80 的依据：库容 191 时，「后端实习」字面命中 61 个，
+# 而真正方向对的是 21 个 —— 80 足够容下宽召回，又不至于整库进打分。
+RECALL_HARD_CAP = 80
 BLOCKED_MIN_SIM = 0.55     # 「方向对但投不进」里，非字面命中的至少要这么像才算同方向
 
 
@@ -239,15 +248,34 @@ def _recall_candidates(
 
     keep = list(dict.fromkeys([*lexical_ids, *vector_ids]))
     if len(keep) > RECALL_MAX:
-        # 片段匹配会把候选放得很宽（"实习"命中所有实习岗），宽是好事，
-        # 但判定层要逐个跑语义裁定，得有个上限。
-        # 截断时**字面命中优先**：按向量相似度截会把「Devops实习生」
-        # 这种标题没写"后端"但确实含"实习"的岗位切掉（实测就漏了它）。
-        # 方向词命中比向量更像更可靠
+        # 截断规则（2026-12-15 重新设计）
+        #
+        # 先看清楚这个上限现在在限制什么：
+        #   原本 RECALL_MAX=40 是为了保护判定层的成本 —— 那时语义判定按
+        #   「技能 × 岗位」展开，候选岗位越多，送进模型的配对越多。
+        #   现在语义判定改成**按技能批量**（见 semantic_judge.align_skills），
+        #   候选岗位数对模型调用次数几乎没有影响。所以这个上限保留的意义
+        #   只剩"别把整库都塞进打分"，可以放得很宽。
+        #
+        # 而它造成的伤害是实打实的：
+        #   用户问「后端实习」，字面命中 61 个（「实习」这个 2 字词命中所有
+        #   实习岗），截到 40 时把「开发实习生」「测试开发实习生」
+        #   「AI 开发工程师实习生」挤出去了 —— 期望 21 个开发实习岗只召回 15 个。
+        #   用二元组（字面命中 / 非字面）排序救不了：靠「实习」命中的
+        #   和靠「后端」命中的同权。
+        #
+        # 现在的口径：**字面命中的全部保留**（那是用户明确说出的方向词，
+        # 一个都不该丢），只对纯向量补充的做限流。
         lexical_set = set(lexical_ids)
-        keep = sorted(
-            keep, key=lambda jid: (0 if jid in lexical_set else 1, -sims.get(jid, 0.0))
-        )[:RECALL_MAX]
+        lexical_kept = [jid for jid in keep if jid in lexical_set]
+        vector_only = [jid for jid in keep if jid not in lexical_set]
+        # 向量补充按相似度取前 RECALL_LIMIT 个
+        vector_only.sort(key=lambda jid: -sims.get(jid, 0.0))
+        keep = lexical_kept + vector_only[: max(RECALL_LIMIT, RECALL_MAX - len(lexical_kept))]
+        # 硬上限：字面命中本身也可能极宽（问「开发」时命中半库），
+        # 用 RECALL_HARD_CAP 兜底，防止候选多到打分阶段明显变慢
+        if len(keep) > RECALL_HARD_CAP:
+            keep = keep[:RECALL_HARD_CAP]
     keep_set = set(keep)
     selected = [j for j in by_sim if int(j["job_id"]) in keep_set]
     selected_ids = [int(j["job_id"]) for j in selected]
@@ -650,7 +678,9 @@ async def handle_message(
 
             # ---- 第二段：判定（能不能投），只在候选内做 ----
             await step("语义判定：向量召回 + 模型逐对裁定…")
-            semantic, semantic_degraded = await _semantic_alignment_with_status(profile, candidate_jobs)
+            semantic, semantic_degraded = await _semantic_alignment_with_status(
+                profile, candidate_jobs, prefs
+            )
             if semantic_degraded:
                 trace_payload["degraded"].append("semantic_judge_fallback")
             await step("匹配打分（学历/城市/性质/技能）…")

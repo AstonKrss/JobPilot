@@ -39,6 +39,48 @@ MIN_MUST_SKILL_RATIO = 0.5
 _REMOTE_RE = re.compile(r"远程|remote|全国|不限地点", re.I)
 _CITY_NOISE = ("地区", "区域", "市")
 
+# 「具体技术栈」的判据（用于 check_must_skills 的硬技能拦截）。
+#
+# 为什么需要它
+#   语义判定能补上"能力描述"类的漏判（自动化测试经验 ← pytest/k6），这是它的价值。
+#   但它也让"技术栈对不上"的岗位混过 50% 阈值：job#227 AI训练师 必备 10 项，
+#   语义补上 4 项能力词凑到 5/10 通过，而 PyTorch / LangChain / LangGraph /
+#   HuggingFace 一个都没有。推荐一个没写过 PyTorch 的人去投 AI训练师是灾难。
+#
+# 判据为什么是「短句 + 拉丁词」
+#   · 短：技术名条目通常很短（「PyTorch」「Spring Cloud」「C++」）。
+#     长句是能力描述或多选一（「熟悉 Python、Java、Go 中至少一种」）——
+#     那类本来就该由语义或 OR 归并处理，不能拿来当"缺技术栈"的证据。
+#   · 含拉丁：中文能力词（「数据分析」「团队协作」）没有客观核对标准，
+#     正是语义层该补的。拉丁技术名（PyTorch、Spark、Dify）可以逐项核对。
+_MAX_TECH_ITEM_LEN = 32
+
+
+def _is_concrete_tech(skill: str) -> bool:
+    """这条要求是不是一个「具体的、可逐项核对的技术名」。
+
+    用来区分两类缺失：
+      「PyTorch」「Spring Cloud」「Dify」  → True（缺了就是真的没有这项技术）
+      「数据分析」「团队协作」「熟悉测试理论」 → False（能力描述，语义可补）
+      「熟悉 Python、Java、Go 中至少一种」   → False（多选一，长句）
+    """
+    text = (skill or "").strip()
+    if not text or len(text) > _MAX_TECH_ITEM_LEN:
+        return False
+    # 必须含拉丁词（技术名几乎都含）
+    if not re.search(r"[A-Za-z]", text):
+        return False
+    # 多选一 / 并列结构的整句不算单一项
+    if re.search(r"[、，,/]|或者|至少|任意|之一", text):
+        return False
+    # 有明显的能力描述语气词不算
+    if re.search(r"经验|能力|熟悉|了解|掌握|具备|良好|优先|相关|作为|使用|编写", text):
+        return False
+    # 含中文动词/连接词的是句子而不是名词（「熟练python作为开发语言」）
+    if re.search(r"作为|进行|完成|负责|参与|等.{0,6}(工具|方式|语言|框架)", text):
+        return False
+    return True
+
 
 class Decision(str, Enum):
     PASS = "pass"
@@ -273,6 +315,79 @@ def check_job_nature(job: dict, prefs: dict) -> RuleCheck:
     return RuleCheck("job_nature", "工作性质", Decision.PASS, f"工作性质：{nature}", evidence)
 
 
+def _title_core_missing(job: dict, miss: list[str]) -> str | None:
+    """岗位标题点名的核心能力，是否落在未覆盖列表里。
+
+    例：标题「数据挖掘工程师」+ miss 里含「数据挖掘」→ 返回「数据挖掘」。
+
+    判据刻意保守 —— 这条会导致**否决**，误杀的代价远高于漏判：
+      · 拉丁词：要求它在未覆盖条目里以**技术词边界**出现（Java 不命中 JavaScript），
+        且排除泛化缩写（ai/it/hr…）
+      · 中文：只取 3 字以上的实词片段（「数据挖掘」「前端框架」），
+        2 字太容易撞（「应用」「开发」「测试」满大街都是）
+      · 排除标题里的职级/岗位后缀词（工程师/实习生/管培生…）
+
+    刻意不做的事：不试图识别「全栈」这类需要领域知识的词。
+    它没有客观定义（全栈 = 哪几项？），交给人判断比交给规则可靠。
+    """
+    title = (job.get("title") or "").strip()
+    if not title:
+        return None
+
+    # 标题里出现的拉丁技术名（Java、Python、Rust…）
+    for latin in re.findall(r"[A-Za-z][A-Za-z0-9+#.]{1,}", title):
+        low = latin.lower()
+        if low in _TITLE_GENERIC_LATIN:
+            continue
+        pattern = re.compile(rf"(?<![A-Za-z]){re.escape(low)}(?![A-Za-z])", re.I)
+        for item in miss:
+            if pattern.search(item):
+                return item
+
+    # 去掉泛化后缀再找 3~4 字实词。
+    # **只取纯中文片段**：拉丁技术名走上一条路径（带词边界），
+    # 这里若也吃 Latin，会把「JavaScript」切成「Java」去命中同名的 Java 要求 ——
+    # 正是 skill_hit 早就修过的那个假阳性，不能从这条路绕回来。
+    core = title
+    for word in _TITLE_GENERIC_CN:
+        core = core.replace(word, " ")
+    for n in (4, 3):
+        for i in range(max(0, len(core) - n + 1)):
+            gram = core[i : i + n].strip()
+            if len(gram) < 3 or gram in _TITLE_GENERIC_CN:
+                continue
+            if not all("\u4e00" <= ch <= "\u9fff" for ch in gram):
+                continue
+            for item in miss:
+                if gram in item:
+                    return item
+
+    # 2 字核心词（「测试」「运维」「安全」）：只认**标题主干的开头**。
+    # 放宽到全文会把「高级」「资深」这类残留词也拿去比，误杀率高；
+    # 而中文岗位命名有稳定习惯 —— 核心词在最前（「软件测试实习生」「数据挖掘工程师」）。
+    # 从主干里滑一个 2 字窗口，而不是贪婪取前缀：JD 常写「软件测试」，
+    # 而必要技能里是「功能测试」—— 能对齐的是「测试」这 2 个字。
+    core_text = core.strip()
+    for i in range(max(0, len(core_text) - 1)):
+        word = core_text[i : i + 2]
+        if len(word) < 2 or not all("\u4e00" <= ch <= "\u9fff" for ch in word):
+            continue
+        if word in _TITLE_GENERIC_CN:
+            continue
+        for item in miss:
+            if word in item:
+                return item
+    return None
+
+
+# 岗位标题里不指向具体能力的词，比对时排除
+_TITLE_GENERIC_CN = (
+    "工程师", "开发", "研发", "实习", "管培", "专员", "助理", "经理",
+    "主管", "专家", "高级", "资深", "初级", "中级", "招聘", "岗位", "职位",
+)
+_TITLE_GENERIC_LATIN = {"ai", "it", "sde", "rd", "hr"}
+
+
 def check_must_skills(
     resume_profile: dict,
     job: dict,
@@ -318,6 +433,11 @@ def check_must_skills(
             f"{summary}，岗位只列了 1 项硬性要求，缺它即不匹配（缺：{'、'.join(miss)}）",
         )
 
+    # 阈值检查放最前面（2026-12-15 调整顺序）
+    #   原来把「缺具体技术栈」「标题核心缺失」放在阈值之前，于是 0/3 这种
+    #   显然低于门槛的情况会报成"缺 3 项具体技术栈" —— 结论对，但理由绕。
+    #   否决理由的优先级应当是：先报最直接的原因（命中率不够），
+    #   再用细规则覆盖"命中率够了但不该投"的情况。
     if ratio < threshold:
         return RuleCheck(
             "must_skills",
@@ -325,6 +445,51 @@ def check_must_skills(
             Decision.REJECT,
             f"{summary}，低于 {threshold:.0%} 的门槛（缺：{'、'.join(miss)}）",
         )
+
+    # 「具体技术栈」缺失不能被能力类语义命中凑数（2026-12-15 端到端实测）
+    #
+    #   语义判定把「自动化测试经验 ← pytest/k6」这类能力描述补对了，这是它的价值。
+    #   但它也会让另一类岗位混过 50% 阈值：
+    #     job#227 AI训练师（必备 10 项）语义补上 4 项能力词（结构化输出/工具调用/
+    #     向量检索/重排序），凑到 5/10 = 50% 通过，而它真正缺的是
+    #     PyTorch / LangChain / LangGraph / HuggingFace —— 这四样一个都没有。
+    #     一个没写过 PyTorch 训练脚本的人被推荐去投「AI训练师」，是灾难。
+    #
+    #   判据：**纯拉丁技术名**（PyTorch、Spark、Dify、Spring Cloud…）是具体的、
+    #   可在简历里逐个核对的。缺这一类≥2 项时，说明技术栈本身对不上，
+    #   能力词补得再多也不该判通过。
+    #   反过来，缺的都是中文能力描述（「数据分析」「团队协作」）时不受影响 ——
+    #   那正是语义层该补的地方。
+    hard_missing = [s for s in miss if _is_concrete_tech(s)]
+    if len(hard_missing) >= 2:
+        return RuleCheck(
+            "must_skills",
+            "必备技能",
+            Decision.REJECT,
+            f"{summary}，但缺少 {len(hard_missing)} 项具体技术栈"
+            f"（{'、'.join(hard_missing[:4])}）—— 这类是能逐项核对的硬技能，"
+            "不能靠能力描述抵扣",
+        )
+
+    # 岗位标题里的核心技术不能缺（2026-12-15 端到端实测）
+    #
+    #   实测 job#285「数据挖掘工程师」必备 6 项，命中 3 项（含 1 项语义补的
+    #   SQL 提取工具）→ 50% → pass，40 分。而它缺的正是「数据挖掘」
+    #   「数据分析」「机器学习算法」—— **岗位名字就在要求里，缺了还推荐**。
+    #   用户会立刻失去信任："你让我投一个我自己都看出不对口的岗"。
+    #
+    #   判据：JD 必备技能里出现与岗位标题共有的实词（>=2 字，排除泛化词），
+    #   该词未被覆盖即否决。标题是职位定义，它点名的能力就是不可让的核心。
+    title_missing = _title_core_missing(job, miss)
+    if title_missing:
+        return RuleCheck(
+            "must_skills",
+            "必备技能",
+            Decision.REJECT,
+            f"{summary}，但岗位标题点名的核心能力「{title_missing}」未覆盖"
+            f"（缺：{'、'.join(miss[:4])}）—— 这是这个岗位的定义性要求",
+        )
+
     return RuleCheck("must_skills", "必备技能", Decision.PASS, summary)
 
 

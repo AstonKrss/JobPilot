@@ -62,16 +62,21 @@ def _cond_hash(prefs: dict, profile: dict) -> str:
     return hashlib.sha256(raw.encode("utf-8")).hexdigest()
 
 
-async def _semantic_alignment(resume_profile: dict, jobs: list[dict]) -> dict:
+async def _semantic_alignment(
+    resume_profile: dict, jobs: list[dict], prefs: dict | None = None
+) -> dict:
     """语义判定：向量召回候选对，模型逐对裁定。
 
     一次匹配请求只做一次批量调用（约 ¥0.003）。任何失败都退化为纯规则匹配，
     不影响主流程。
+
+    prefs 必须传：语义层的候选池要按**同一套**硬约束预检过滤，
+    否则预检毙掉的岗位和 rank 实际会毙的岗位不是同一批。
     """
     if not settings.enable_semantic:
         return {}
     try:
-        return await align_skills(resume_profile, jobs)
+        return await align_skills(resume_profile, jobs, prefs=prefs)
     except Exception as exc:  # noqa: BLE001
         logger.warning("语义判定失败，本次仅用规则匹配：%s", exc)
         return {}
@@ -226,7 +231,7 @@ async def list_matches(
             "note": "库中还没有岗位，请先通过 /api/jobs/ingest 导入 JD",
         }
 
-    semantic = await _semantic_alignment(profile, jobs)
+    semantic = await _semantic_alignment(profile, jobs, prefs)
     results = rank(profile, jobs, prefs, semantic)
     counts: dict[str, int] = {}
     for result in results:

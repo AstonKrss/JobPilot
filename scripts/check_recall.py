@@ -87,9 +87,18 @@ def main() -> int:
             len(expect) == 0 or len(hit) == len(expect),
             f"缺：{[t for t in expect if t not in got][:5]}",
         )
-        # 上限是 RECALL_MAX=40，不是 30：片段匹配会把同方向的整个池子放进来
-        check(f"「{intent}」候选数在 5~40 之间（{len(selected)}）", 5 <= len(selected) <= 40,
-              str(len(selected)))
+        # 上限是 RECALL_HARD_CAP（2026-12-15 从 RECALL_MAX=40 放宽到 80）。
+        #   为什么放宽：RECALL_MAX 原本是给判定层省成本的，但语义判定已改成
+        #   按技能批量，候选岗位数几乎不影响调用次数。而它造成的伤害是实打实的 ——
+        #   实测「后端实习」字面命中 61 个，截到 40 时把「测试开发实习生」
+        #   挤出去，期望 21 个开发实习岗只召回 15 个。
+        #   现在字面命中的全部保留，只有超过硬上限才截断。
+        from app.chat.agent import RECALL_HARD_CAP
+        check(
+            f"「{intent}」候选数在 5~{RECALL_HARD_CAP} 之间（{len(selected)}）",
+            5 <= len(selected) <= RECALL_HARD_CAP,
+            str(len(selected)),
+        )
         check(f"「{intent}」候选是全库的子集", len(selected) <= len(jobs))
 
     print("\n== 召回层不按城市过滤 ==")
