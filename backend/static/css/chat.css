@@ -716,7 +716,7 @@
   border-radius: 3px;
   background: var(--surface-3);
   color: var(--text-3);
-  font-family: var(--mono);
+  font-family: var(--font-mono);
   font-size: 10.5px;
   font-variant-numeric: tabular-nums;
   letter-spacing: -.01em;
@@ -779,7 +779,7 @@
   transition: width .25s var(--ease);
 }
 .trace-step-ms {
-  font-family: var(--mono);
+  font-family: var(--font-mono);
   font-size: 10px;
   color: var(--text-4);
   font-variant-numeric: tabular-nums;

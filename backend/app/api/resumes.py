@@ -118,11 +118,58 @@ def _clean_file_name(raw: str) -> str:
     落盘文件名是 SHA256，所以路径穿越"恰好"不成立；但 file_name 会进库、
     会被前端展示，将来一旦用它拼 Content-Disposition 或导出路径就是坑。
     不依赖"恰好安全"：剥掉路径成分与控制字符，并限制长度。
+
+    中文文件名的 mojibake 修复（2026-12-15）
+        实测库里有 3 份简历的 file_name 是「A_³Â×Ó°º_ºó¶Ë¿ª·¢ÊµÏ°.pdf」这种。
+        成因：浏览器 multipart 上传时按 latin-1 解了 UTF-8 字节，
+        拿到手的 str 每个码位对应原始字节。直接存下来就是乱码。
+        修法：把这种 str 还原成字节，再用 UTF-8 解一次。
+
+        判据（严格，宁可留乱码也不误改正常名字）：
+          · 出现了 U+0080–U+00FF 段（latin-1 补充区）的字符 —— 正常中文名不会有
+          · 还原成字节后能成功按 UTF-8 解码，且解出来的中文比例变高
+        两个条件都满足才替换，否则原样返回。
     """
     name = Path(raw).name
+    name = _demojibake(name)
     name = "".join(ch for ch in name if ch.isprintable() and ch not in '\\"')
     name = name.strip()
     return (name or "简历")[:120]
+
+
+def _demojibake(name: str) -> str:
+    """把「中文文件名的字节被按 latin-1 解码」的乱码还原。不是乱码就原样返回。
+
+    两种可能的原始编码，按顺序试：
+      1. UTF-8   —— 浏览器 multipart 不带 charset 时的常见形态
+      2. GBK     —— Windows 中文环境下另一条路径（实测库里的 3 份都是这种）
+    实测还原结果：「A_³Â×Ó°º_ºó¶Ë¿ª·¢ÊµÏ°.pdf」→「A_陈子昂_后端开发实习.pdf」
+
+    判据严格，宁可留乱码也不误改正常文件名：
+      · 必须出现 U+0080–U+00FF（latin-1 补充区）—— 正常中文名不会有
+      · 解码必须成功
+      · 解码后 CJK 字符数必须变多
+    三条都满足才替换。
+    """
+    if not name:
+        return name
+    if not any("\u0080" <= ch <= "\u00ff" for ch in name):
+        return name
+    try:
+        raw = name.encode("latin-1")
+    except UnicodeEncodeError:
+        return name
+
+    before = sum(1 for ch in name if "\u4e00" <= ch <= "\u9fff")
+    for codec in ("utf-8", "gbk", "gb18030"):
+        try:
+            restored = raw.decode(codec)
+        except UnicodeDecodeError:
+            continue
+        after = sum(1 for ch in restored if "\u4e00" <= ch <= "\u9fff")
+        if after > before and restored.strip():
+            return restored
+    return name
 
 
 def _friendly_parse_error(exc: Exception, is_docx: bool) -> str:

@@ -1451,6 +1451,15 @@ function renderMatches(data) {
   // 供「岗位对比」取字段用。不重新请求接口 —— 对比必须和列表看到的是同一批数据
   state.matches = data;
 
+  // 全库岗位数从接口取，不在 HTML 里写死（2026-12-15 第二轮修）
+  //   原来页面上写着"全库 149 个岗位"，而库早就涨到 191 了 ——
+  //   这类写死的业务数字每抓一批新岗位就过期一次，还特别容易被当成"系统算错了"。
+  const hint = document.getElementById('match-hint-count');
+  if (hint) {
+    const total = data.total_jobs;
+    hint.textContent = total ? `全库 ${total} 个岗位` : '全库岗位';
+  }
+
   if (!data.items || !data.items.length) {
     box.innerHTML = '<div class="panel"><div class="empty">没有可显示的结果。若开启了「显示被否决」仍为空，可能是岗位库还没有数据。</div></div>';
     return;
@@ -1471,8 +1480,8 @@ function renderMatches(data) {
     </div>
     <p class="hint">
       这里的「通过」比发现页的「达标」少，是两个口径：
-      发现页只过<b>硬门槛</b>（学历/城市/性质/届别），这里还要过<b>技能缺口 ≥50%</b>。
-      所以岗位可能过硬门槛、但技能差太远 —— 那是 3 和 14 的差别，不是算错。
+      发现页只过<b>硬门槛</b>（学历/城市/性质/届别），这里还要过<b>技能缺口</b>。
+      所以岗位可能过硬门槛、但技能差太远 —— 两边数字不同不是算错。
     </p>
     <div class="cmp-bar" id="cmp-bar" hidden>
       已选 <b id="cmp-count">0</b> 个岗位
@@ -1507,6 +1516,9 @@ function renderMatches(data) {
                   ${i.score != null
                     ? `<span class="score" title="参考分：依据岗位有限的几项字段算出，不代表录用概率">${i.score} 分</span>`
                     : `<span class="item-meta">${esc(i.score_note || '信息不足，未评分')}</span>`}
+                  ${i.skill_must_count
+                    ? `<span class="item-meta" title="必备技能命中：结构化字段，与分数同源">技能 ${i.skill_hit_count || 0}/${i.skill_must_count}</span>`
+                    : ''}
                 </div>
                 ${renderReasons(i.reasons, { limit: 4 })}
                 ${(i.missed_skills || []).length
@@ -1808,8 +1820,9 @@ function renderAdvice(box, d) {
   const fill = d.fill_resume || [];
   const miss = d.change_direction || [];
   const trap = d.title_trap || {};
-  // 「补技能解决不了」是个劝退型结论，用暖色；其余用主色
-  const accent = /解决不了|方向不对/.test(diag.verdict || '') ? 'var(--warn)' : 'var(--primary)';
+  // 否决原因分布：这是"为什么这么多岗位投不进去"的直接答案，
+  // 原来后端一直在返回但前端没展示（2026-12-15 契约测试发现的）
+  const rejectByRule = d.reject_by_rule || [];
 
   // 四块内容用 2×2 网格排：原来是纵向堆 4 段纯文字，
   // 每段只有一个小标题，扫读时要一行行找"哪块是搜索词、哪块是缺口"。
@@ -1823,13 +1836,19 @@ function renderAdvice(box, d) {
   const cells = [];
 
   if (terms.length) {
+    // common_terms 是"通过岗位标题里反复出现的词"，搜索词就是从它推出来的。
+    // 一起展示，用户才能判断"这个词是我想要的吗"（2026-12-15 契约测试发现未展示）
+    const common = d.common_terms || [];
     cells.push(cell('建议搜索词', `
       <p class="advice-note">点一下复制，去招聘网站搜</p>
       <div class="advice-chips">
         ${terms.map((t) =>
           `<button class="plan-chip" data-copy="${esc(t.term)}" title="${esc(t.why)}">${esc(t.term)} ⧉</button>`
         ).join('')}
-      </div>`, 'wide'));
+      </div>
+      ${common.length
+        ? `<p class="advice-note">依据：通过岗位标题里反复出现的 ${common.map((c) => `「${esc(c)}」`).join('')}</p>`
+        : ''}`, 'wide'));
   }
 
   if (trap.count) {
@@ -1853,6 +1872,19 @@ function renderAdvice(box, d) {
       <div class="advice-words">${miss.map((x) =>
         `<span class="chip">${esc(x.skill)}</span>`).join('')}</div>
       <p class="advice-note">补技能，或避开要求这些的岗位</p>`, 'danger'));
+  }
+
+  // 否决原因分布（2026-12-15 加）
+  //   「156 个被否决」是个吓人的数字，但真正有用的信息是**卡在哪**。
+  //   实测这批：城市 124 / 必备技能 63 / 学历 6 / 性质 2 ——
+  //   一眼就能看出"主要卡在城市设置，不是能力不行"，比笼统的"方向偏了"具体得多。
+  if (rejectByRule.length) {
+    const totalRejected = rejectByRule.reduce((n, r) => n + (r.count || 0), 0);
+    cells.push(cell('被否决的原因', `
+      <ul class="advice-list">${rejectByRule.map((r) =>
+        `<li><b>${esc(r.label || r.rule)}</b><span>${r.count} 次</span></li>`
+      ).join('')}</ul>
+      <p class="advice-note">${totalRejected} 次否决，按原因分类（一个岗位可能卡多条）</p>`));
   }
 
   box.innerHTML = `
@@ -4234,15 +4266,24 @@ if (initialView === 'workbench') { fillWorkbenchSelects(); loadWorkbenchStats();
 
 // hash 变化也要跟：用户点浏览器后退/前进、或手动改地址栏时，视图跟着走。
 // 没有这一行，#radar 深链接在已加载页面上不生效（使用模拟发现的盲区）
+//
+// 未知视图名回首页（2026-12-15 第二轮修）
+//   原来 `if (v && VIEWS.includes(v))` 之外什么都不做 —— 用户手改地址栏成
+//   #discover（页面标签上写的名字是"发现"，而内部 id 是 radar）时，
+//   页面**停在原地一动不动**，看起来像卡死了。你不知道是名字写错还是系统坏了。
+//   现在：认不出的名字直接跳 home，地址栏同步纠正，用户能看出"这个名字不存在"。
 window.addEventListener('hashchange', () => {
   const v = (location.hash || '').replace('#', '');
-  if (v && VIEWS.includes(v)) {
-    activateView(v);
-    if (v === 'home') loadHome();
-    if (v === 'radar') enterRadar();
-    if (v === 'workbench') { fillWorkbenchSelects(); loadWorkbenchStats(); }
-    if (v === 'review') loadGapPriority();
+  if (!v) return;
+  if (!VIEWS.includes(v)) {
+    location.hash = 'home';
+    return;
   }
+  activateView(v);
+  if (v === 'home') loadHome();
+  if (v === 'radar') enterRadar();
+  if (v === 'workbench') { fillWorkbenchSelects(); loadWorkbenchStats(); }
+  if (v === 'review') loadGapPriority();
 });
 
 // 首屏先铺骨架屏，再拉数据。

@@ -114,11 +114,23 @@ def match_one(
     #   实测「编程开发工程师」就这样进了 pass 列表，confidence 0.33、
     #   score=None，界面显示"通过 · 信息不足未评分"，用户会问
     #   "既然信息不足，凭什么说通过？"
-    #   完整度 < 50% 时，判定和打分用的是同一个理由 —— 没有依据就没有结论。
-    too_thin = base.confidence < 0.5
+    #
+    # 门槛从 0.5 提到 0.6（2026-12-15 第二轮）
+    #   0.5 对应"6 个字段缺 3 个"，那时已经半个岗位都不清楚了。
+    #   而 display_score 本身就在 confidence < 0.6 时拒绝给分 ——
+    #   于是会出现"通过 + 不给分"这种自相矛盾的卡片：
+    #   既然连分数都不敢给，凭什么敢说通过。
+    #   现在两者用同一个门槛：< 0.6 一律降成「待确认」。
+    too_thin = base.confidence < 0.6
+    # 摘要岗位（列表页抓到的那部分）不许通过（2026-12-15 第二轮）
+    #   detail_level=digest 表示只抓到列表页摘要、没有 JD 正文与技能要求。
+    #   这类岗位的 must/nice 都是空的，no_skill_signal 本该拦住它 ——
+    #   但实测有些摘要岗带了一两条技能词，于是绕过了那道闸。
+    #   技能结论依赖 JD 正文，正文没抓到就不该给出"通过"。
+    digest_only = base.detail_level == "digest"
     base.decision = (
         Decision.NEED_CONFIRM
-        if no_skill_signal or too_thin or any(c.uncertain for c in checks)
+        if no_skill_signal or too_thin or digest_only or any(c.uncertain for c in checks)
         else Decision.PASS
     )
 
@@ -185,15 +197,25 @@ def rank(
     ]
 
     order = {Decision.PASS: 0, Decision.NEED_CONFIRM: 1, Decision.REJECT: 2}
-    # 排序键的设计意图：先按能不能投，再按"结论多可信"，再按"缺多少"，最后才看分数。
-    # 曾经用 detail_level（full/digest）近似可信度，但它只有三档、太粗；
-    # confidence 是连续值，能真正把"字段缺失的岗位"压到后面
+    # 排序键（2026-12-15 第二轮改）
+    #
+    #   原来的键是 (能不能投, -confidence, 缺口数, -分数) —— 分数被放到最后。
+    #   后果实测：一个 85 分的岗位可以排在 60 分后面，只要它多缺一项技能、
+    #   或者岗位信息少一个字段。用户看到"85 分排第 9"会直接怀疑分数是假的。
+    #
+    #   现在是 (能不能投, -分数)。
+    #   为什么 confidence 不再参与排序：它的作用是**决定要不要给分**，
+    #   已经在 display_score 里生效了（< 0.6 不给分）。
+    #   给了分之后还把完整度当排序键，等于对同一件事罚两次；
+    #   而不给分的岗位分数是 None，自然会沉到有分的后面。
+    #
+    #   为什么缺口数不再参与排序：缺口已经扣进分数了（必备技能命中率）。
+    #   再单独当键，会让"缺 1 项但要求 10 项"的岗位排在
+    #   "缺 2 项但要求 3 项"前面 —— 而后者其实更不匹配。
     results.sort(
         key=lambda r: (
             order[r.decision],
-            -r.confidence,          # 信息越完整越靠前
-            len(r.missed_skills),   # 缺口越少越靠前
-            -(r.score or 0.0),
+            -(r.score if r.score is not None else -1.0),
         )
     )
     return results
