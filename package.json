@@ -1,0 +1,13 @@
+{
+  "name": "jobpilot-dev-tools",
+  "private": true,
+  "description": "仅用于跑 Node 端的 DOM 测试（jsdom）。应用本身不需要 Node 运行时。",
+  "scripts": {
+    "test:ui": "node scripts/check_ui_radar.js && node scripts/check_ui_boot.js",
+    "test:ext": "node scripts/check_extension.js && node scripts/check_extension_dom.js",
+    "test": "npm run test:ui && npm run test:ext"
+  },
+  "devDependencies": {
+    "jsdom": "^24.1.3"
+  }
+}

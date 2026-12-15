@@ -40,3 +40,6 @@ eval/results/
 
 # 个人面试准备材料（含话术与自评，绝不进公开仓库）
 _private/
+
+# Node 端 DOM 测试的依赖（package.json 里钉了 jsdom 版本）
+node_modules/

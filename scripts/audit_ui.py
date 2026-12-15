@@ -24,7 +24,7 @@ ROOT = Path(__file__).resolve().parents[1]
 
 # 期望的计算样式（设计系统 v3 的硬约束）
 EXPECT = {
-    "bodyBg": ("rgb(244, 243, 249)", "页面底色应是紫灰 surface-2"),
+    "bodyBg": ("rgb(245, 245, 248)", "页面底色应是 surface-2 (#f5f5f8)"),
     "panelBorder": ("1px", "卡片必须有 1px 描边（不靠阴影分层）"),
     "panelShadow": ("none", "卡片不该有阴影"),
     "fontMono": ("ui-monospace", "数字类元素应用等宽字体"),
