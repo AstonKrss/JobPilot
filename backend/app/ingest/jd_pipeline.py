@@ -125,11 +125,16 @@ JD_SYSTEM_PROMPT = """你是招聘 JD 信息抽取引擎。从 JD 原文中抽�
    这类标签是平台侧**结构化字段**，比正文里的措辞更可靠（正文可能只说
    「熟悉一种语言」，而标签明确列了 4 个技术栈）。判断方法：
      · 出现在「岗位职责 / 职位描述 / 任职要求」之前
-     · 每行只有一个技能名，没有句子、没有标点
-     · 长度通常在 2–20 字符
+     · 每行只有一个**技术名**，没有句子、没有标点
+     · 能作为技能被检索到（Java / Docker / Golang / React / MySQL 这种）
    把它们全部计入 must_have_skills（平台把它们列在顶部，意味着是硬性标签）。
    不要因为"没有'必须'两个字"就丢掉 —— 实测漏掉它们会让一个技能要求
    丰富的岗位只抽出 1 条技能，打分被"绝对数封顶"压到 42/60。
+
+   **但描述性短语不是技能，绝对不要计入**。实测反例：某岗位顶部有一行
+   「全栈侧重后端」，那是岗位说明不是技术名，模型把它当成必备技能后，
+   简历永远命中不了、白白拉低分数。判据：这一行能不能放进
+   「要求：熟悉 ___」这个句子？「熟悉全栈侧重后端」读不通 → 不是技能。
 8. 只输出 JSON 对象，不要任何解释文字或 Markdown 代码块。
 9. graduate_years：原文出现「2028届」「28届」「2028 年毕业」「2027-2028 届」等写法时，
    抽出四位年份数组，如 [2028] 或 [2027, 2028]；没提填 []。
@@ -181,6 +186,15 @@ _TAG_BLACKLIST = {
     "不合适", "收藏", "举报", "立即沟通", "微信扫码分享", "已收藏", "感兴趣",
     "查看地图", "公司介绍", "招聘信息", "职位描述", "岗位职责",
 }
+# 描述性短语不是技能（2026-12-15 实测：模型把「全栈侧重后端」当成必备技能，
+# 简历永远命中不了 → 白白拉低分数）。
+# 代码侧的正则本来就要求字母开头、抽不出中文，这条是给"以后放宽中文标签"时留的护栏。
+_TAG_DESC_SUFFIX = ("侧重", "方向", "优先", "相关", "经验", "能力", "要求", "岗位", "类型")
+
+
+def _looks_like_description(tag: str) -> bool:
+    """标签像不像一句描述而不是一个技术名。"""
+    return any(tag.endswith(sfx) or sfx in tag for sfx in _TAG_DESC_SUFFIX)
 
 
 def _platform_skill_tags(text: str, limit: int = 40) -> list[str]:
@@ -210,6 +224,8 @@ def _platform_skill_tags(text: str, limit: int = 40) -> list[str]:
         if any(line.startswith(h) for h in _TAG_SECTION_END):
             break
         if line in _TAG_BLACKLIST or len(line) < 3 or len(line) > 28:
+            continue
+        if _looks_like_description(line):
             continue
         # 纯中文的行（城市/学历/公司名）不是技能标签
         if not _TAG_RE.match(line):
