@@ -381,7 +381,7 @@ async def handle_message(
 
     if detect_multi_goal(user_text):
         try:
-            return await _handle_multi_goal(user_text, conversation_id, steps, step)
+            return await _handle_multi_goal(user_text, conversation_id, steps, step, timings)
         except Exception as exc:  # noqa: BLE001 - 多步失败要能退回单目标
             logger.exception("多步执行失败，回退单目标路径")
             await step(f"多步执行出错（{type(exc).__name__}），回退常规处理")
@@ -824,7 +824,7 @@ async def handle_message(
         "slots": slots,
         "steps": steps,
         # 每步的耗时明细（label / elapsed_ms / step_ms），前端画阶段条用
-        "timings": timings,
+        "timings": timings or [],
         "trace": trace_payload,
     }
     out.update(direction_payload)
@@ -836,6 +836,7 @@ async def _handle_multi_goal(
     conversation_id: int | None,
     steps: list[str],
     step,
+    timings: list[dict] | None = None,
 ) -> dict:
     """多目标请求：规划 → 逐步执行 → 汇总回复。
 
@@ -923,6 +924,11 @@ async def _handle_multi_goal(
         "jobs": jobs_payload,
         "slots": {},
         "steps": steps,
+        # timings 由 handle_message 传入；没传时给空数组而不是让这里 NameError。
+        # 2026-12-15 实测过这个崩溃：加进度功能时在返回体里写了 timings，
+        # 但签名里没有 —— 多步任务跑完全部步骤后在组装返回值时抛 NameError，
+        # 被 handle_message 的兜底 except 吞掉并回退单目标路径，
+        # 用户看到的是"想找什么方向？"，而实际 4 步全做完了、结果全丢。
         "timings": timings,
         "trace": {
             "route": "multi_step",

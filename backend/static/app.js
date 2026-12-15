@@ -3634,12 +3634,41 @@ async function loadSearchCapabilities() {
     </div>`).join('');
 
   const envLines = Array.isArray(s.env_hint) ? s.env_hint : [String(s.env_hint || '')];
+
+  // 两条路并列摆出来，不能只给"申请 key"（2026-12-15 改）
+  //   实测：用户看到"未配置"就以为搜索能力不存在，而实际上浏览器扩展
+  //   的「一键发现」不需要任何 key —— 它用真实登录态在平台上换词搜索。
+  //   原来的面板只列三个付费 provider，等于把唯一免费的路藏起来了。
+  //   用户的原话是「特别是主动搜索功能 你好好解决我是要你实现」。
   box.innerHTML = `
     <p class="hint" style="margin-top:0">${esc(s.note || '未配置搜索 API')}</p>
+
+    <div class="path-compare">
+      <div class="path-card free">
+        <div class="path-head"><b>路一 · 不需要 key</b><span class="badge ok">推荐先试</span></div>
+        <p>装浏览器扩展 → 点「一键发现」。它用你已登录的 BOSS / 猎聘 / 智联，
+           按「发现」页算出的关键词逐个搜索、翻页、入库。</p>
+        <ul>
+          <li>不花钱、不用申请任何账号</li>
+          <li>能覆盖三个平台的真实岗位（这三个平台没有公开搜索 API）</li>
+          <li>需要保持平台登录；全程在后台标签页跑，不抢焦点</li>
+        </ul>
+        <p class="hint" style="margin:0">第一次用：Chrome → 扩展程序 → 加载已解压的扩展 → 选项目里的 <code>extension/</code> 目录</p>
+      </div>
+
+      <div class="path-card paid">
+        <div class="path-head"><b>路二 · 配搜索 API</b><span class="badge">可选</span></div>
+        <p>配了之后，跑一轮发现时会先「搜城市里有哪些公司」，再去它们官网找岗位。
+           适合找那些没在招聘平台上发帖的公司。</p>
+        <p class="hint" style="margin:0">要花钱，按次计费。两家是互补的：扩展覆盖平台，API 覆盖公司官网。</p>
+      </div>
+    </div>
+
+    <div class="sec-title">如果选路二：三家可选</div>
     <div class="auto-grid" style="margin-top:10px">${cards}</div>
     <div class="sec-title">配到 .env 里（任选一家）</div>
     <pre class="raw-text" style="max-height:none">${esc(envLines.join(NL))}</pre>
-    <p class="hint">配置后重启服务生效。搜索按次计费，每轮最多发 ${esc(String(cap.search?.max_queries ?? 4))} 条查询。</p>`;
+    <p class="hint">配置后重启服务生效。每轮最多发 ${esc(String(cap.search?.max_queries ?? 4))} 条查询。</p>`;
 }
 
 async function loadDiscover() {
@@ -3718,7 +3747,7 @@ function renderDiscoverResults(summary) {
 function renderDiscoverRuns(runs) {
   const box = document.getElementById('discover-runs');
   if (!runs.length) {
-    box.innerHTML = '<div class="empty">还没有跑过主动发现。<br>在「一键发现岗位」里粘一次平台搜索页网址就能开始。</div>';
+    box.innerHTML = '<div class="empty">还没有跑过主动发现。<br>装好浏览器扩展后，点工具栏的「求」→ 「开始发现」（网址留空即可）。</div>';
     return;
   }
   // 一行一次运行：时间 | 结果数字 | 耗时 | 状态。

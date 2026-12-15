@@ -357,6 +357,20 @@ async function discoverAll(startUrl, pages, maxKeywords = 3) {
     return { added: 0, keywords: 0, note: '搜索计划里没有关键词，先去「发现」页看看简历技能是否抽全' };
   }
 
+  // 没给起点 URL 时，用后端算出的 seed_urls 自己挑一个（用户不用先自己搜一次）。
+  // 优先 BOSS（城市码最稳、列表页结构最规整），没有再退回第一个可用的。
+  if (!startUrl) {
+    const seeds = plan.seed_urls || [];
+    const pick = seeds.find((s) => s.platform === 'boss') || seeds[0];
+    if (!pick) {
+      return {
+        added: 0, keywords: 0,
+        note: '后端没给出可用的起点页（城市可能不在支持列表里）。去「发现」页把城市改成深圳/广州/北京等，或手动粘一个搜索结果页网址',
+      };
+    }
+    startUrl = pick.url;
+  }
+
   let tabId = null;
   let added = 0;
   let scanned = 0;

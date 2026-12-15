@@ -98,6 +98,12 @@ async def run_round(trigger: str = "manual", notify=None) -> dict:
     """
     if _round_lock.locked():
         raise RuntimeError("上一轮发现还在跑，等它结束再试")
+    # 每轮开始前先收掉僵死记录：进程被杀时 _finish_run 不会执行，
+    # 库里会留下永远是 running 的行（实测躺了 4 条，最早两个月前）
+    try:
+        reap_stale_runs()
+    except Exception:  # noqa: BLE001 - 清理失败不该挡住这一轮
+        logger.warning("清理僵死 discover_run 失败", exc_info=True)
     async with _round_lock:
         with get_pool().connection() as lock_conn:
             got = lock_conn.execute(
@@ -238,7 +244,22 @@ async def _run_round_inner(trigger: str, notify) -> dict:
     # 搜索（调 API）能找出城市里有哪些公司，抓取再去看它们在招什么。
     #
     # 分工：搜索不需要处理反爬（Provider 那边做完了），抓取才需要。
-    # 没配搜索 key 时这个阶段静默跳过，不影响原有流程。
+    #
+    # 没配搜索 key 时不能只"静默跳过"（2026-12-15 改）
+    #   用户的原话是「特别是主动搜索功能 你好好解决我是要你实现」。
+    #   实测过：没有 key 时这一轮只能扫 4 个已录入的 Moka 官网来源，
+    #   找不到任何新公司 —— 而界面上只说"未配置搜索"，用户不知道还能怎么办。
+    #   实际上还有一条路：浏览器扩展的「一键发现」（用真实登录态在
+    #   BOSS/猎聘/智联的搜索页里换词翻页）。这条路不花钱、不需要 key，
+    #   而且是唯一能覆盖这三个平台的方式。
+    #   所以这里显式把替代路径写进 summary，让界面能直接告诉用户点哪里。
+    if not search_mod.available():
+        summary["search_note"] = (
+            "没配搜索 API key，本轮只扫了已录入的官网来源。"
+            "要覆盖 BOSS/猎聘/智联的岗位，装浏览器扩展后点「一键发现」——"
+            "它用你的登录态在平台上换词搜索，不需要 API key。"
+        )
+        summary["search_alternative"] = "extension_discover"
     if search_mod.available() and fetcher.remaining > 0:
         await _step(notify, "搜索新公司…")
         try:
@@ -358,6 +379,38 @@ def _mark_source(cm, source_id: int, status: str, error: str | None, found: int)
             (status, error, found, source_id),
         )
         conn.commit()
+
+
+def reap_stale_runs(max_age_minutes: int = 30) -> int:
+    """把僵死的 running 记录收尾（2026-12-15 实测发现的问题）。
+
+    为什么需要
+        `_finish_run` 只在正常路径被调用。进程被杀（Ctrl+C、崩溃、重启）
+        时它不会执行，于是 discover_run 里留下永远是 running 的行 ——
+        实测库里躺着 4 条，最早一条是 2026-11-08，两个多月前。
+        后果不只是难看：`_load_sources` 之后的状态判断、以及界面上
+        「最近一轮」的展示都会拿到一条永远"进行中"的记录。
+
+    做法：启动时按 started_at 判断 —— 超过 max_age_minutes 且仍是 running
+    的，标记为 failed 并写明原因。阈值取 30 分钟：单轮预算
+    （discover_max_fetches）撑不到这个时长，超过就一定是僵死的。
+    """
+    with _conn() as conn:
+        cur = conn.execute(
+            "UPDATE discover_run SET status = 'failed', finished_at = now(),"
+            " summary = coalesce(summary, '{}'::jsonb) || %s::jsonb"
+            " WHERE status = 'running'"
+            "   AND started_at < now() - (%s || ' minutes')::interval"
+            " RETURNING id",
+            (json.dumps({"reaped": True,
+                         "reason": f"进程中断后遗留在 running 状态超过 {max_age_minutes} 分钟"}),
+             str(max_age_minutes)),
+        )
+        ids = [int(r[0]) for r in cur.fetchall()]
+        conn.commit()
+    if ids:
+        logger.warning("清理僵死的 discover_run：%s", ids)
+    return len(ids)
 
 
 def _finish_run(run_id: int, status: str, summary: dict) -> None:

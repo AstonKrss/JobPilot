@@ -18,7 +18,7 @@ import asyncio
 import logging
 import time
 from dataclasses import dataclass, field
-from urllib.parse import urlsplit
+from urllib.parse import urljoin, urlsplit
 
 import httpx
 
@@ -98,9 +98,22 @@ class Fetcher:
             await self._throttle(url)
             try:
                 r = await self._client.get(url)
-                if r.status_code in (301, 302, 303, 307, 308):
-                    # WAF 播种 cookie 后的二次访问。cookie 在 client jar 里，原 URL 再取一次
+                # WAF 播种 cookie 后的重访：Moka 这类站点第一次访问返回
+                # 302 到**同一个 URL**（Set-Cookie 后才给内容），
+                # 而有的站要两跳（302 → 302 → 200）。
+                # 2026-12-15 实测：原来是"只重试一次"，遇到两跳仍然拿到 302，
+                # 报成"网络连接失败" —— 而站点其实完全可达（首页 200）。
+                # 现在循环最多 3 次，且只对同源重定向这么做（见下面的 origin 检查）。
+                hops = 0
+                while r.status_code in (301, 302, 303, 307, 308) and hops < 3:
+                    loc = r.headers.get("location") or ""
+                    # 只跟随同源重定向：跨域跳转可能是被劫持或跳出招聘站，
+                    # 直接放弃比跟过去更安全
+                    if loc and urlsplit(urljoin(url, loc)).netloc != urlsplit(url).netloc:
+                        raise FetchError(f"招聘页跳转到其它站点（{loc[:60]}），已停止跟随")
+                    await asyncio.sleep(0.4)  # 给 cookie 一点落地时间
                     r = await self._client.get(url)
+                    hops += 1
                 if r.status_code in _TRANSIENT_STATUS:
                     last_err = FetchError(f"目标站临时不可用（HTTP {r.status_code}）", transient=True)
                 elif r.status_code in (401, 403):

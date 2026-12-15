@@ -30,6 +30,8 @@ from ..match.engine import rank
 from ..radar import company as company_mod
 from ..radar import gate
 
+from ..discover.platform_urls import seed_urls
+
 logger = logging.getLogger(__name__)
 router = APIRouter(prefix="/api/radar", tags=["radar"])
 
@@ -760,6 +762,10 @@ def search_plan(resume_id: int | None = None) -> dict:
         "cities_source": pref.get("cities_source"),
         "nearby_cities": pref.get("nearby_cities") or [],
         "keywords": keywords,
+        # 起点页：扩展拿它直接打开，用户不用先自己搜一次。
+        # 打开后会立刻在搜索框里覆盖成 keywords 里的词，
+        # 所以这里只需保证"落在对的平台 + 对的城市"。
+        "seed_urls": seed_urls(cities or ["深圳"]),
         "company_targets": targets,
         "filters": {
             "degree": pref.get("edu_level") or "本科",

@@ -69,6 +69,54 @@ def main() -> int:
     run2, detail2 = should_run(tailor_step, plan)
     ok(run2 is True, f"重检索有命中 → 应执行改简历（{detail2[:24]}）")
 
+    # ---- 3 多步路径的返回体不能引用未定义变量 ----
+    # 2026-12-15 独立验收抓到的 P0：加进度功能时在 _handle_multi_goal 的
+    # 返回体里写了 "timings": timings，但签名里没有这个参数 ——
+    # 多步任务跑完全部步骤后在组装返回值时抛 NameError，被 handle_message
+    # 的兜底 except 吞掉并回退单目标；用户看到"想找什么方向？"，
+    # 而实际所有步骤都做完了、结果全丢。
+    # 这条用 AST 静态检查：函数体里 Load 的名字必须来自参数/局部变量/内置。
+    import ast
+    import builtins
+    import inspect
+
+    from app.chat import agent as agent_mod
+
+    tree = ast.parse(inspect.getsource(agent_mod._handle_multi_goal))
+    fn = tree.body[0]
+    known = {a.arg for a in fn.args.args} | {a.arg for a in fn.args.kwonlyargs}
+    for node in ast.walk(fn):
+        if isinstance(node, ast.Name) and isinstance(node.ctx, ast.Store):
+            known.add(node.id)
+        elif isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
+            known.add(node.name)
+            known |= {a.arg for a in node.args.args}
+        elif isinstance(node, (ast.For, ast.comprehension)):
+            if isinstance(getattr(node, "target", None), ast.Name):
+                known.add(node.target.id)
+        elif isinstance(node, ast.withitem) and isinstance(node.optional_vars, ast.Name):
+            known.add(node.optional_vars.id)
+        elif isinstance(node, ast.Import):
+            for a in node.names:
+                known.add((a.asname or a.name).split(".")[0])
+        elif isinstance(node, ast.ImportFrom):
+            for a in node.names:
+                known.add(a.asname or a.name)
+        elif isinstance(node, ast.ExceptHandler) and node.name:
+            known.add(node.name)
+    known |= set(dir(builtins))
+    # 模块级名字（_compose_multi_reply / conversation_repo 等）也是合法的：
+    # 这个检查只想抓"函数内引用了既非参数、又非局部、又不在模块作用域的变量"
+    known |= {n for n in dir(agent_mod) if not n.startswith("__")}
+    known |= set(vars(agent_mod))
+
+    unresolved = sorted({
+        n.id for n in ast.walk(fn)
+        if isinstance(n, ast.Name) and isinstance(n.ctx, ast.Load) and n.id not in known
+    })
+    ok(not unresolved,
+       "_handle_multi_goal 无未定义变量" + (f" — 发现 {unresolved[:3]}" if unresolved else ""))
+
     passed = sum(results)
     print(f"\n{passed}/{len(results)} 通过")
     return 0 if passed == len(results) else 1

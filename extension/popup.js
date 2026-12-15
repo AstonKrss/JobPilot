@@ -234,11 +234,10 @@ if (discoverInput && discoverBtn) {
   });
 
   discoverBtn.addEventListener('click', async () => {
+    // 留空 = 让 background 用后端算出的 seed_urls 自己挑起点页。
+    // 之前这里强制要网址，等于"主动发现还要用户先自己搜一次"——
+    // 用户的原话是「特别是主动搜索功能 你好好解决我是要你实现」。
     const url = discoverInput.value.trim();
-    if (!url) {
-      discoverLast.textContent = '先粘一个平台搜索结果页的网址（用哪个词搜的都行）';
-      return;
-    }
     await chrome.storage.local.set({
       discoverUrl: url,
       discoverPages: discoverPages.value,
@@ -246,7 +245,9 @@ if (discoverInput && discoverBtn) {
     });
     discoverBtn.disabled = true;
     discoverBtn.textContent = '发现中…（别关这个弹窗）';
-    discoverLast.textContent = '正在后台逐个关键词搜索并翻页，可能需要 1-3 分钟';
+    discoverLast.textContent = url
+      ? '正在后台逐个关键词搜索并翻页，可能需要 1-3 分钟'
+      : '正在按你的城市自动打开搜索页，逐个关键词搜索并翻页，可能需要 1-3 分钟';
     chrome.runtime.sendMessage(
       {
         type: 'discover-start',

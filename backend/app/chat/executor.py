@@ -88,7 +88,7 @@ async def execute_plan(
 
         try:
             if step.type == "search":
-                res = _do_search(step, plan, last_search)
+                res = _do_search(step, plan, last_search, user_text)
                 if res["ok"]:
                     data = res["data"]
                     last_search = data
@@ -222,7 +222,67 @@ async def execute_plan(
     }
 
 
-def _do_search(step: Step, plan: Plan, last_search: dict | None) -> dict:
+# 方向词表：从用户原话里抽"想找什么"。只覆盖招聘里高频的方向，
+# 抽不到就返回空（此时调用方按空处理，和原行为一致）。
+_INTENT_WORDS = (
+    "后端", "前端", "全栈", "服务端", "客户端", "移动端", "算法", "数据",
+    "测试", "运维", "DevOps", "devops", "安全", "嵌入式", "驱动", "硬件",
+    "产品经理", "产品", "运营", "设计", "UI", "UX", "视觉",
+    "AI", "人工智能", "机器学习", "深度学习", "大模型", "NLP", "CV",
+    "Java", "Python", "Go", "C++", "C#", "PHP", "Ruby", "Rust", "Node",
+    "React", "Vue", "Android", "iOS", "Flutter",
+)
+
+
+def _intent_from_resume() -> str:
+    """从主简历的技能里推方向。用户没明说方向时的兜底。
+
+    取技能里第一个能映射到方向词的那个（词表按招聘高频度排），
+    不多取 —— 方向给太多等于没给方向。
+    """
+    try:
+        from ..db import match_repo, repo
+        from ..db.pool import get_pool
+
+        with get_pool().connection() as conn:
+            rid = repo.get_default_resume_id(conn)
+            profile = match_repo.get_current_profile(conn, rid) if rid else None
+        names = [(x.get("name") or "") if isinstance(x, dict) else str(x)
+                 for x in ((profile or {}).get("skills") or [])]
+    except Exception:  # noqa: BLE001 - 推不出来就让调用方按空处理
+        return ""
+    # 拉丁词必须词边界（"UX" 不能命中 "Linux"，"Go" 不能命中 "Django"）——
+    # 中文用子串（「自动化测试」命中「测试」是对的）
+    import re as _re
+
+    for word in _INTENT_WORDS:
+        is_latin = all(not ("一" <= ch <= "鿿") for ch in word)
+        for name in names:
+            low = name.lower()
+            if is_latin:
+                if _re.search(r"(?<![a-z0-9])" + _re.escape(word.lower()) + r"(?![a-z0-9])", low):
+                    return word
+            elif word in name:
+                return word
+    return ""
+
+
+def _guess_intent(user_text: str) -> str:
+    """从用户原话里抽岗位方向。
+
+    为什么要这个兜底
+        多步规划时模型经常不给 search 步骤填 intent（实测那条复合请求就没有），
+        空 intent 会让 direction_hits=0，进而让"改简历"被 has_results 跳过。
+        用一个词表兜底比再调一次模型便宜得多，也确定得多。
+    """
+    text = user_text or ""
+    for word in _INTENT_WORDS:
+        if word in text:
+            return word
+    return ""
+
+
+def _do_search(step: Step, plan: Plan, last_search: dict | None, user_text: str = "") -> dict:
     """执行 search 步骤。参数缺失时从上游结果补齐。"""
     intent = str(step.args.get("intent") or "").strip()
     cities = step.args.get("cities")
@@ -232,9 +292,19 @@ def _do_search(step: Step, plan: Plan, last_search: dict | None) -> dict:
     if last_search and not intent:
         intent = last_search.get("intent") or ""
 
-    # 从规划器的原始请求里拿（规划器可能把 intent 拆到别的步骤）
+    # 从用户原话里兜底抽方向（2026-12-15 实测发现）
+    #   模型规划时经常不给 search 步骤填 intent —— 实测那条用户原话
+    #   「先帮我查一下深圳有没有适合我的岗位…然后帮我修改简历」
+    #   规划出的 search.args 里没有 intent，于是召回用了空方向：
+    #   direction_hits=0 → 下游 tailor 的 run_if=has_results 判 false →
+    #   改简历被跳过（而岗位明明有 2 个方向对口的）。
+    #   这里从原话里抽一个方向词兜底，抽不到才留空。
     if not intent:
-        intent = ""
+        intent = _guess_intent(user_text)
+    if not intent:
+        # 原话里没有方向词时（「有没有适合我的岗位」这种）从简历推 ——
+        # 这是本项目的既有做法（匹配页也是按简历方向判的），不是新发明
+        intent = _intent_from_resume()
 
     res = tools.search_jobs(
         intent=intent,

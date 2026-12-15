@@ -1424,3 +1424,49 @@
   background: var(--accent);
   transition: width .4s var(--ease);
 }
+
+/* 两条发现路径并列：扩展（免费）/ API（付费）
+   面板原来的问题：未配置 key 时只列三个付费 provider，
+   等于把唯一免费的路（浏览器扩展）藏起来了。 */
+.path-compare {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: var(--sp-2);
+  margin: 12px 0;
+}
+.path-card {
+  padding: 12px 14px;
+  border: 1px solid var(--border);
+  border-radius: var(--r-md);
+  background: var(--card);
+}
+.path-card.free { border-color: var(--ok-bg, #e9f7f0); background: var(--card); }
+.path-card.free { border-left: 3px solid var(--ok); }
+.path-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+.path-head b { font-size: 13px; color: var(--text-1); }
+.path-card p {
+  margin: 0 0 8px;
+  font-size: 12.5px;
+  line-height: 1.7;
+  color: var(--text-2);
+}
+.path-card ul {
+  margin: 6px 0 10px;
+  padding-left: 18px;
+  font-size: 12px;
+  line-height: 1.75;
+  color: var(--text-3);
+}
+.path-card li { margin-bottom: 2px; }
+.path-card code {
+  font-family: var(--mono);
+  font-size: 11.5px;
+  padding: 1px 4px;
+  border-radius: 3px;
+  background: var(--surface-3);
+}
