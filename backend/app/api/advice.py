@@ -25,6 +25,7 @@ from fastapi import APIRouter, HTTPException
 from ..db import match_repo
 from ..db.pool import get_pool
 from ..match import semantic
+from ..match.rules import _is_concrete_tech
 
 logger = logging.getLogger(__name__)
 router = APIRouter(prefix="/api/advice", tags=["advice"])
@@ -260,6 +261,15 @@ async def search_strategy(resume_id: int) -> dict:
     for skill, jobs_count in demanded:
         label = skill if len(skill) <= 16 else skill[:16] + "…"
         close = related.get(skill)
+        # 具体技术名（Golang / JavaScript / Linq）不接受"语义相近"的近似
+        # （2026-12-15 端到端实测）
+        #   向量对这类短技术名没有区分度：实测 Golang→RAG(0.62)、
+        #   JavaScript→Java(0.62)、Linq→Linux(0.62) 全被判成"同属一类"。
+        #   放进「会但没写」比放进「够不着」更危险 —— 它在暗示
+        #   "你其实会，只是简历没写"，用户可能照着去投一个完全不会的岗位。
+        #   能力描述类要求（「自动化测试经验」）仍然允许近似，那正是它擅长的。
+        if close and _is_concrete_tech(skill):
+            close = None
         if close:
             fill_resume.append(
                 {

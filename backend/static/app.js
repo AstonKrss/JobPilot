@@ -1313,6 +1313,50 @@ document.getElementById('btn-ingest').addEventListener('click', async (ev) => {
 
 const DECISION_LABEL = { pass: '通过', confirm: '待确认', reject: '否决' };
 
+/* ---------- 匹配理由列表 ---------- */
+
+// 语义判定那条理由是"JD 要求 ← 简历原句"，往往很长（实测单条 240 字）。
+// 2026-12-15 端到端：语义判定覆盖率从 10% 修到全量后，一个岗位卡片
+// 最多堆出 606 字 / 9 行，把「能投」列表变成了文字墙 ——
+// 后端改好了，前端没跟上，等于白改。
+//
+// 处理口径：
+//   · 普通理由（技能命中 3/4、年限符合…）照常一行一条，它们很短
+//   · 语义判定那条只显示 JD 侧，简历原句折进 details —— 用户想核实时点开
+//   · 超过 2 条普通理由时折叠，避免卡片过长
+function renderReasons(reasons, opts = {}) {
+  const all = (reasons || [])
+    // 缺口在下面单独用红字列出，这里跳过避免同一句话说两遍
+    .filter((r) => !r.startsWith('未覆盖的必备技能'));
+  if (!all.length) return '';
+
+  const limit = opts.limit == null ? 4 : opts.limit;
+  const head = all.slice(0, limit);
+  const rest = all.slice(limit);
+
+  const one = (r) => {
+    const m = r.match(/^语义判定补上：JD「(.+?)」← 简历「(.*)」$/);
+    if (!m) return `<li>${esc(r)}</li>`;
+    const [, jd, resume] = m;
+    // 简历原句常常 100+ 字：默认只露前 40 字，点开看全
+    const short = resume.length > 40 ? resume.slice(0, 40) + '…' : resume;
+    return `<li class="reason-semantic">
+      <span class="rs-jd">${esc(jd)}</span>
+      <span class="rs-arrow">←</span>
+      <span class="rs-ev">${esc(short)}</span>
+      ${resume.length > 40
+        ? `<details class="rs-more"><summary>依据</summary><q>${esc(resume)}</q></details>`
+        : ''}
+    </li>`;
+  };
+
+  return `<ul class="reason-list">
+    ${head.map(one).join('')}
+    ${rest.length ? `<details class="rs-rest"><summary>另外 ${rest.length} 条</summary><ul class="reason-list">${rest.map(one).join('')}</ul></details>` : ''}
+  </ul>`;
+}
+
+
 /* ---------- 岗位横向对比 ---------- */
 
 // 上限 4 个。不是界面限制，是承认"选太多等于没选" ——
@@ -1464,12 +1508,7 @@ function renderMatches(data) {
                     ? `<span class="score" title="参考分：依据岗位有限的几项字段算出，不代表录用概率">${i.score} 分</span>`
                     : `<span class="item-meta">${esc(i.score_note || '信息不足，未评分')}</span>`}
                 </div>
-                <ul class="reason-list">
-                  ${(i.reasons || [])
-                    // 缺口在下面单独用红字列出，这里跳过避免同一句话说两遍
-                    .filter((r) => !r.startsWith('未覆盖的必备技能'))
-                    .map((r) => `<li>${esc(r)}</li>`).join('')}
-                </ul>
+                ${renderReasons(i.reasons, { limit: 4 })}
                 ${(i.missed_skills || []).length
                   ? `<div class="item-meta" style="margin-top:6px">未覆盖的必备技能：<span class="missed">${esc(i.missed_skills.join('、'))}</span></div>`
                   : ''}
@@ -2205,7 +2244,7 @@ function renderWorkbench(jobId, job, matches, appRes, chatlogs, nextStep, simila
           ${match.score != null ? `<span class="score">${match.score} 分</span>` : ''}
           ${matches.cached ? '<span class="item-meta">（缓存结论）</span>' : ''}
         </div>
-        <ul class="reason-list">${(match.reasons || []).slice(0, 6).map((r) => `<li>${esc(r)}</li>`).join('')}</ul>
+        ${renderReasons(match.reasons, { limit: 6 })}
         ${(match.missed_skills || []).length
           ? `<div class="item-meta" style="margin-top:6px">未覆盖的必备技能：<span class="missed">${esc(match.missed_skills.join('、'))}</span></div>`
           : ''}`;

@@ -281,6 +281,71 @@ const fullHtml = fs
     bad('选够 2 个后对比按钮可用', '按钮仍禁用');
   }
 
+  // ---------- 7. 语义判定理由的折叠渲染（2026-12-15 加）----------
+  // 为什么必须有这条
+  //   后端把语义判定的覆盖率从 10% 修到全量后，reasons 里会出现
+  //   「语义判定补上：JD「…」← 简历「<100+ 字原句>」」这类超长条目。
+  //   实测一个岗位卡片堆到 606 字 / 9 行、单行 240 字，把能投列表变成文字墙。
+  //   前端做了折叠（简历原句只露 40 字 + <details>），但没有任何断言守着它 ——
+  //   下次谁改坏 renderReasons，只有在界面上才看得出来。
+  const longEvidence = '针对文章列表集合 JOIN 分页、笔记 N+1 查询及 LIKE 全表扫描问题，'
+    + '采用两段式分页、批量加载、索引优化在 5 万文章、20 万标签关联及 10 万评论数据集上测试，'
+    + '文章列表 P95 达到 3.14ms，笔记列表 SELECT 查询次数从约 42 次/请求降至 4 次/请求。';
+  const reasonData = {
+    resume_id: 1, total_jobs: 1, counts: { pass: 1, confirm: 0, reject: 0 },
+    items: [{
+      job_id: 9, title: '软件测试实习生', company: '测试公司', city: '深圳',
+      decision: 'pass', score: 74, confidence: 1,
+      reasons: [
+        '学历符合（要求本科，你是本科）',
+        '城市符合你的期望（深圳）',
+        `语义判定补上：JD「自动化测试经验」← 简历「${longEvidence}」`,
+        '必备技能 60.0/60 — 必备技能命中 2/2',
+        '加分技能 0.0/20 — 岗位未列出加分项',
+        '经验年限 20.0/20 — 实习岗不要求经验',
+      ],
+      missed_skills: [],
+    }],
+  };
+  try {
+    wbRender.w.eval(`renderMatches(${JSON.stringify(reasonData)})`);
+  } catch (e) {
+    wbRender.errors.push('renderMatches(超长理由) 抛错: ' + e.message);
+  }
+  await sleep(150);
+
+  const rDoc = wbRender.w.document;
+  const semLi = rDoc.querySelector('.reason-semantic');
+  if (semLi) ok('语义判定理由有专门样式');
+  else bad('语义判定理由有专门样式', '找不到 .reason-semantic');
+
+  // 折叠生效：`<details>` 未展开时内部文字仍在 DOM 里（textContent 拿得到），
+  // 但用户看不见。所以不能拿 textContent 判断"可见"——
+  // 要检查 <details> 的 open 属性 + 折叠块的字符数。
+  const moreEl = rDoc.querySelector('.reason-semantic details.rs-more');
+  if (moreEl && !moreEl.open) {
+    ok('简历原句默认折叠（details 未展开）');
+  } else {
+    bad('简历原句默认折叠（details 未展开）', moreEl ? 'details 默认是展开的' : '缺少 details');
+  }
+  // 页面上直接可见的那段（.rs-ev）必须是截断后的短句
+  const evText = (rDoc.querySelector('.reason-semantic .rs-ev') || {}).textContent || '';
+  if (evText.length <= 45 && evText.endsWith('…')) {
+    ok(`可见的简历证据已截断（${evText.length} 字）`);
+  } else {
+    bad('可见的简历证据已截断', `实际 ${evText.length} 字：${evText.slice(0, 60)}`);
+  }
+
+  // 但必须能点开核实 —— 证据的核心价值是可核查
+  const more = rDoc.querySelector('.reason-semantic details.rs-more');
+  if (more) ok('依据可以点开核实');
+  else bad('依据可以点开核实', '缺少 details.rs-more');
+
+  // 超过 4 条理由要折叠
+  const rest = rDoc.querySelector('details.rs-rest');
+  if (rest && rest.textContent.includes('另外')) ok('多余理由折叠成「另外 N 条」');
+  else bad('多余理由折叠成「另外 N 条」', '未折叠');
+
   console.log(`\n${pass}/${pass + fail} 通过`);
   process.exit(fail ? 1 : 0);
 })();

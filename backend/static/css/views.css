@@ -399,6 +399,61 @@
   border-radius: 50%;
   background: var(--text-4);
 }
+/* 语义判定的证据行（2026-12-15 加）
+   后端把「JD 要求 ← 简历原句」写进 reasons，单条实测可到 240 字。
+   不特殊处理的话，一个岗位卡片能堆出 600 字 / 9 行的文字墙 ——
+   语义判定覆盖率修好之后，前端反而更难读了。
+   分工：JD 侧照常显示，简历原句只露前 40 字，全句折进 <details>。 */
+.reason-list li.reason-semantic {
+  padding-left: 11px;
+  line-height: 1.55;
+}
+.reason-list li.reason-semantic::before {
+  background: var(--accent);
+  width: 4px;
+  height: 4px;
+}
+.rs-jd { color: var(--text-2); }
+.rs-arrow { margin: 0 4px; opacity: 0.5; }
+.rs-ev { color: var(--text-3); }
+.rs-more { margin-top: 2px; }
+.rs-more summary {
+  cursor: pointer;
+  font-size: var(--fs-xs);
+  color: var(--accent);
+  list-style: none;
+  display: inline-block;
+}
+.rs-more summary::-webkit-details-marker { display: none; }
+.rs-more summary::before { content: "▸ "; }
+.rs-more[open] summary::before { content: "▾ "; }
+.rs-more q {
+  display: block;
+  margin-top: 3px;
+  padding: 6px 9px;
+  background: var(--surface-2);
+  border-left: 2px solid var(--accent);
+  border-radius: var(--r-sm);
+  font-size: var(--fs-xs);
+  line-height: 1.6;
+  color: var(--text-3);
+  quotes: none;
+}
+
+/* 「另外 N 条」折叠：理由超过 4 条时收起来 */
+.rs-rest { margin-top: 3px; }
+.rs-rest > summary {
+  cursor: pointer;
+  font-size: var(--fs-xs);
+  color: var(--accent);
+  padding-left: 11px;
+  list-style: none;
+}
+.rs-rest > summary::-webkit-details-marker { display: none; }
+.rs-rest > summary::before { content: "▸ "; }
+.rs-rest[open] > summary::before { content: "▾ "; }
+.rs-rest .reason-list { margin-top: 2px; }
+
 .missed { color: var(--danger); }
 .ok-text { color: var(--ok); }
 
