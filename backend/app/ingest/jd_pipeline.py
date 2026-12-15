@@ -19,7 +19,7 @@ from __future__ import annotations
 import logging
 import uuid
 
-from pydantic import BaseModel, ConfigDict, Field, ValidationError
+from pydantic import BaseModel, ConfigDict, Field, field_validator, ValidationError
 
 from ..db import repo
 from ..db.pool import get_pool
@@ -153,6 +153,39 @@ class JobExtract(BaseModel):
     city: str | None = None
     salary_raw: str | None = None
     job_nature: str | None = None
+
+    @field_validator("salary_raw")
+    @classmethod
+    def _validate_salary(cls, v: str | None) -> str | None:
+        """丢掉残缺的薪资串（2026-12-15 实测）。
+
+        库里有 25 个岗位的 salary_raw 是「-K」「-元/天」「元/天」这类 ——
+        模型把「15-25K」抄成了「-K」。这种值出现在卡片上比不显示更糟：
+        用户会以为系统把薪资解析错了。
+
+        判据：必须能看出「数字 + 单位」。看不出来的返回 None
+        （前端就不显示薪资，比显示「-K」诚实）。
+        """
+        if not v:
+            return None
+        t = str(v).strip()
+        if not t:
+            return None
+        # 私有区字符（U+E000–U+F8FF）：BOSS 用自定义字体把数字映射到 PUA，
+        # 页面文本层拿到的永远是乱码（实测库里有 35 条是「-K」这种）。
+        # 这种值不能猜也不能修 —— 字体的映射表在站点侧的 CSS 里，我们拿不到。
+        # 直接置空：卡片上不显示薪资，比显示一串方框诚实。
+        if any(0xE000 <= ord(ch) <= 0xF8FF for ch in t):
+            return None
+        # 「面议」是有效信息（明确说了要谈），保留
+        if "面议" in t:
+            return t
+        # 其余必须同时有数字和单位
+        has_num = any(ch.isdigit() for ch in t)
+        has_unit = any(u in t for u in ("K", "k", "万", "元", "薪", "/天", "天"))
+        if not (has_num and has_unit):
+            return None
+        return t
     edu_level: str | None = None
     edu_fulltime_required: bool | None = None
     exp_min: int | None = None

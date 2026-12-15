@@ -128,8 +128,11 @@ def _is_noise(line: str) -> bool:
         return True
     if any(p.match(line) for p in NOISE_PATTERNS):
         return True
-    # 一行里出现 3 次以上「招聘」，是站内链接堆，不是正文
-    if len(line) > 24 and len(_SEO_LINK.findall(line)) >= 3:
+    # 一行里出现 3 次以上「招聘」，是站内链接堆，不是正文。
+    # 2026-12-15 修：原来用 _SEO_LINK.findall() 数"匹配段数"，
+    # 而非贪婪的 .{0,6}? 会吃掉相邻的「招聘」，实测一行 6 个「招聘」
+    # 只返回 2 个匹配 → 判不出噪声。改成直接数出现次数，与写法无关。
+    if len(line) > 24 and line.count("招聘") >= 3:
         return True
     return False
 
@@ -238,5 +241,20 @@ def clean_jd(text: str) -> str:
     # 清洗后剩 90 字，占比 20% —— 明明清对了，却被判成误伤而退回脏文本。
     # 噪声占比高的短 JD 很常见，"占比"不是可靠信号，所以只保留绝对下限。
     if len(cleaned) < 40:
+        # 安全阀回退前先分清两种情况（2026-12-15 实测）：
+        #   ① 清洗规则误伤：原文有正文，被规则删多了 → 回退原文
+        #   ② 原文本身就是噪声页：标题 + 站内导航 + SEO 链接堆，
+        #      真正的 JD 正文压根没抓到（BOSS 列表卡片常见）
+        # 区分办法：看原文里"被判定为噪声的行"占多少。超过 60% 说明是 ②，
+        # 此时回退原文等于把一堆「热门城市 / 升级VIP / XX招聘」当 JD 送去做
+        # 技能抽取 —— 实测 job#228 就是这样，被抽出 0 个技能还进了岗位库。
+        # 这种情况返回已经清洗后的短文本（哪怕只有标题），
+        # 让下游的"JD 完整性"检查判为不可靠。
+        noise_ratio = (
+            sum(1 for ln in lines if _is_noise(ln) or _is_stop(ln)) / len(lines)
+            if lines else 0
+        )
+        if noise_ratio >= 0.6:
+            return cleaned
         return raw
     return cleaned

@@ -193,7 +193,11 @@ def recall_and_rank(
             "company": r.company,
             "city": j.get("city"),
             "url": j.get("url"),
-            "salary": j.get("salary_text") or j.get("salary"),
+            # salary_raw 才是库里的列名（job_profile.salary_raw）。
+            # 2026-12-15 验收实测：过滤逻辑改了但这里没改，
+            # 用户说了"一天 200 以上"，卡片上薪资永远显示 None，
+            # 没法确认筛选真的跑了。三处键名都认。
+            "salary": j.get("salary_raw") or j.get("salary_text") or j.get("salary"),
             "score": r.score,
             "decision": r.decision.value,
             "column": column,
