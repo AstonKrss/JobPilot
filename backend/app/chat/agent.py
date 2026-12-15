@@ -861,6 +861,238 @@ async def handle_message(
     return out
 
 
+def _intent_related(a: str, b: str) -> bool:
+    """两个检索方向是否还在同一件事上（重规划不许偷偷换方向）。
+
+    判据刻意宽松 —— 这里只需要拦住"完全跑偏"，不拦"放宽同义词"：
+      「量子计算」vs「量子 计算 量子算法」 → True（含共同实词）
+      「量子计算」vs「CAE C++ 开发」       → False（完全不搭）
+      「后端」   vs「Java 后端 服务端」     → True
+      「前端」   vs「React 前端」           → True
+
+    做法：按非字母数字切开，取长度 ≥2 的词，看两边有没有交集。
+    中文不分词，所以对中文按 2~4 字滑窗取片段。
+    """
+    def keys(text: str) -> set[str]:
+        out: set[str] = set()
+        raw = "".join(ch if ch.isalnum() else " " for ch in (text or ""))
+        for word in raw.split():
+            low = word.lower()
+            if len(low) >= 2:
+                out.add(low)
+            # 中文词再拆 2 字片段（「量子计算」→ 量子/子计/计算）
+            if any("\u4e00" <= ch <= "\u9fff" for ch in word):
+                for n in (2, 3):
+                    for i in range(max(0, len(word) - n + 1)):
+                        out.add(word[i : i + n])
+        return out
+
+    ka, kb = keys(a), keys(b)
+    if not ka or not kb:
+        return True  # 信息不足时不拦（保守）
+    return bool(ka & kb)
+
+
+async def _maybe_replan_once(
+    plan,
+    outcome: dict,
+    *,
+    user_text: str,
+    conversation_id: int | None,
+    step,
+    timings: list[dict] | None = None,
+) -> dict:
+    """执行完一轮后，检查「是否该再想一次」，需要时重规划并再跑一轮。
+
+    为什么需要这一步（用户质疑）
+        「长任务根本跑不了 我都不知道要这个agent干嘛」
+
+        原实现只在**步骤失败**时调 replan_after_failure，且它刻意不调模型。
+        更常见的失败形态是「步骤成功了但结果没用」：
+          检索 done，但 direction_hits=0 → tailor 被 run_if 跳过 → 用户白等
+          主动发现 done，新岗位入库了，但方向仍无对口 → 同上
+        这类情况执行器无法自救 —— 它不知道"0 个对口"意味着该换检索词。
+
+    预算（硬闸，防长任务无限跑）
+        只重规划 1 次。理由：
+          · 每多一次就多一次模型调用 + 一整轮检索/抓取，用户等不起
+          · 实测用户能接受的等待约 2 分钟；一轮全库匹配 + 语义判定就接近这个量
+          · 真需要多轮时，交给用户看到结果后再说（对话是连续的）
+
+    失败时行为
+        重规划或第二轮执行出任何异常 → 原样返回第一轮结果。
+        宁可少做一步，也不能把已经做好的东西弄丢。
+    """
+    from .planner import Step as PlannerStep
+    from .planner import Plan
+    from .runtime import Health, should_replan
+
+    timings = timings if timings is not None else []
+
+    # 从 outcome 反推健康度。判据只看结构化字段，不猜文本。
+    last_search = outcome.get("last_search") or {}
+    direction_hits = last_search.get("direction_hits")
+    jobs_count = len(outcome.get("jobs") or [])
+    steps_summary = (outcome.get("plan") or {}).get("steps") or []
+    any_failed = any(s.get("status") == "failed" for s in steps_summary)
+    any_skipped_by_cond = any(
+        s.get("status") == "skipped" and "没有方向对口的岗位" in str(s.get("detail") or "")
+        for s in steps_summary
+    )
+
+    # 健康度定义（2026-12-15 实测修正）
+    #
+    #   ok       = 没有步骤失败
+    #   goal_met = **方向对口**岗位能被用户看到，而不是"有几个能投的"
+    #
+    #   为什么不能看 jobs_count：
+    #     实测跑了「成都量子计算岗」——库里 0 个对口的，但检索仍然返回了
+    #     3 个"能投但与量子计算无关"的 AI 岗（因为 direction_hits 只统计
+    #     标题命中，而这 3 个是靠向量相似度捞进来的）。
+    #     jobs_count=3 让 goal_met 判成 True，重规划没触发，tailor 却被
+    #     run_if=has_results 跳过了 —— 结果就是"什么都没做，还告诉用户找到了 3 个"。
+    #     真正该看的是"用户要的方向有没有货"。
+    #
+    #   direction_hits is None 表示工具没给这个字段（旧版本 / 非检索步骤），
+    #   此时不阻塞，按达标处理 —— 没有证据就不该判失败。
+    direction_ok = direction_hits is None or bool(direction_hits)
+    health = Health(
+        ok=not any_failed,
+        goal_met=direction_ok,
+        note=(
+            f"方向对口 {direction_hits if direction_hits is not None else '未知'} 个、"
+            f"能投 {jobs_count} 个；{'有步骤因条件被跳过' if any_skipped_by_cond else '无跳过'}"
+        ),
+        unexpected=any_skipped_by_cond,
+    )
+    if not should_replan(health):
+        return outcome
+
+    try:
+        await step(f"结果不理想（{health.note}），重新规划一次…")
+        from .runtime import _decide, _apply_revision
+        from .runtime import Budget, RunState, _replan_payload
+
+        state = RunState(plan=plan, budget=Budget())
+        state.history = [
+            {"index": s.get("index"), "type": s.get("type"),
+             "ok": s.get("status") != "failed",
+             "goal_met": s.get("status") == "done",
+             "note": str(s.get("detail") or "")[:100]}
+            for s in steps_summary
+        ]
+        decision = await _decide(None, state, health)
+        kind = decision.get("kind") or "continue"
+        await step(f"重规划判断：{kind}（{decision.get('reason') or '未说明'}）")
+
+        if kind in ("finish", "ask_user"):
+            # 不追加步骤，但把结论写进 outcome 让汇总层知道
+            outcome = {**outcome, "replan_note": decision.get("reason") or ""}
+            if kind == "ask_user":
+                outcome = {
+                    **outcome,
+                    "ask_user": decision.get("question") or "要不要换个方向再找一次？",
+                }
+            return outcome
+
+        if kind != "revise":
+            return outcome
+
+        new_steps = decision.get("steps") or []
+        if not new_steps:
+            return outcome
+
+        # 代码层硬约束：重规划不许改方向，也不许凭空改简历（2026-12-15 实测）
+        #
+        #   实测：用户问「成都量子计算岗」，第一轮 0 个对口 → 重规划判 revise
+        #   → 第二轮把检索词换成了更宽的方向，捞到 3 个 CAE/C++ 岗
+        #   → 然后照着其中一个改了简历。
+        #   用户要的是量子计算，拿回来一个 C++ 实习岗的定制简历 ——
+        #   这比不做更糟：它假装完成了任务，还消耗了改写成本。
+        #
+        #   prompt 里已经写了"不许改方向"，但模型不遵守时必须有代码兜底。
+        #   判据：
+        #     · 方向变了（新 step 的 intent 既不含原 intent 的主词，
+        #       也和原 intent 无交集）→ 整条 revise 作废，按 finish 处理
+        #     · 原计划里没有 tailor 且第一轮没有对口岗位 → 不许新增 tailor
+        original_intent = ""
+        for s in plan.steps:
+            if s.type == "search":
+                original_intent = str(s.args.get("intent") or "")
+                break
+        cleaned_check = []
+        blocked_reason = ""
+        for s in new_steps:
+            stype = str(s.get("type") or "")
+            if stype == "search" and original_intent:
+                new_intent = str((s.get("args") or {}).get("intent") or "")
+                if new_intent and not _intent_related(original_intent, new_intent):
+                    blocked_reason = (
+                        f"重规划想把方向从「{original_intent}」换成「{new_intent}」"
+                    )
+                    break
+            if stype == "tailor":
+                has_tailor_before = any(x.type == "tailor" for x in plan.steps)
+                if not has_tailor_before and not direction_hits:
+                    blocked_reason = "重规划想在没有对口岗位的情况下改简历"
+                    break
+            cleaned_check.append(s)
+
+        if blocked_reason:
+            logger.warning("驳回重规划：%s", blocked_reason)
+            await step(f"驳回重规划（{blocked_reason}）")
+            return {
+                **outcome,
+                "replan_note": f"没有按原方向找到岗位。{blocked_reason}，已放弃这一轮调整。",
+                "replanned": False,
+            }
+        new_steps = cleaned_check
+        if not new_steps:
+            return outcome
+
+        # 重规划给出新步骤 → 建一个只含新步骤的计划再跑一轮。
+        # 不追加到原 plan 上：原 plan 的步骤都执行过了，混在一起会让
+        # should_run 的 depends_on 语义变得难以推理。
+        from .planner import _clean_steps
+
+        cleaned = _clean_steps(new_steps)
+        if not cleaned:
+            return outcome
+        for i, s in enumerate(cleaned, start=1):
+            s.index = i
+            s.run_if = "always"
+            s.depends_on = None
+        second = Plan(steps=cleaned, goal=plan.goal)
+        await step("按重规划执行第二轮…")
+        from . import executor as exec_mod
+
+        outcome2 = await exec_mod.execute_plan(
+            second, user_text=user_text,
+            conversation_id=conversation_id, notify=step,
+        )
+
+        # 合并两轮结果：岗位取第二轮（新的），其余保留第一轮的产出
+        merged = {**outcome}
+        if outcome2.get("jobs"):
+            merged["jobs"] = outcome2["jobs"]
+            merged["last_search"] = outcome2.get("last_search") or outcome.get("last_search")
+        if outcome2.get("blocked"):
+            merged["blocked"] = outcome2["blocked"]
+        if outcome2.get("tailor"):
+            merged["tailor"] = outcome2["tailor"]
+        merged["profile_notes"] = list(outcome.get("profile_notes") or []) + list(
+            outcome2.get("profile_notes") or []
+        )
+        merged["lines"] = list(outcome.get("lines") or []) + list(outcome2.get("lines") or [])
+        merged["replan_note"] = decision.get("reason") or ""
+        merged["replanned"] = True
+        return merged
+
+    except Exception as exc:  # noqa: BLE001 - 重规划失败不影响已有结果
+        logger.warning("bounded ReAct 重规划失败，沿用第一轮结果：%s", exc)
+        return outcome
+
+
 async def _handle_multi_goal(
     user_text: str,
     conversation_id: int | None,
@@ -901,6 +1133,25 @@ async def _handle_multi_goal(
     outcome = await exec_mod.execute_plan(plan, user_text=user_text,
                                           conversation_id=conversation_id,
                                           notify=step)
+
+    # 2b) bounded ReAct：结果未达标时再想一次（2026-12-15 加）
+    #
+    #   这是「改进版 ReAct」的接线点。原来的 replan_after_failure 只在
+    #   **步骤失败**时处置，而更常见的问题是「步骤成功了，但结果不是用户要的」：
+    #     检索跑通了，0 个对口岗位 → 后面改简历被跳过 → 用户什么都没得到
+    #     主动发现抓到了新岗位，但新岗位里仍然没有方向对口的
+    #   这类"成功但没用"的情况，现在会用 runtime.should_replan 的同一个判据
+    #   检查一次，需要时调模型重规划、追加步骤、再跑一遍执行器。
+    #
+    #   为什么放在 execute_plan 之外而不是重写执行器：
+    #     现有执行器的每条分支都有实测依据（Moka 302 重定向、重检索写回、
+    #     依赖重排…）。重写等于把这些约束重新验一遍，风险远大于收益。
+    #     包一层只影响"要不要再跑一轮"，失败时退回原结果，什么都不丢。
+    if settings.enable_bounded_react:
+        outcome = await _maybe_replan_once(
+            plan, outcome, user_text=user_text,
+            conversation_id=conversation_id, step=step,
+        )
 
     # 3) 汇总回复（第 2 次模型调用）
     await step("整理结果…")
@@ -965,6 +1216,12 @@ async def _handle_multi_goal(
             "degraded": [],
             "plan": outcome.get("plan"),
             "tailor": outcome.get("tailor"),
+            # bounded ReAct 是否真的重规划过、以及为什么（2026-12-15 加）
+            #   这两个字段让"长任务到底有没有自我纠正"变成可观测的；
+            #   否则只能靠日志推断，而日志在 SSE 里看不到。
+            "replanned": outcome.get("replanned"),
+            "replan_note": outcome.get("replan_note"),
+            "ask_user": outcome.get("ask_user"),
         },
         "direction_hits": None,
         "intent": "",
