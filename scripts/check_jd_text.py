@@ -119,11 +119,71 @@ def part_salary_guard() -> tuple[int, int]:
     return passed, failed
 
 
+def part_platform_tags() -> tuple[int, int]:
+    """平台结构化标签的识别（2026-12-15 加）。
+
+    实测 job#301「AI应用开发实习生」的 JD 开头有 4 个裸词标签
+    （Golang / Java / Docker / MySQL），模型只抽出 1 条必备技能，
+    导致必备技能项被"绝对数封顶"压到 42/60 —— 一个技能要求丰富的
+    好岗位只拿 69 分，用户看不出它其实很匹配。
+
+    标签行是确定性的文本特征（一行一个裸词、无标点、在正文之前），
+    不该交给模型判断。
+    """
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "backend"))
+    from app.ingest.jd_pipeline import _platform_skill_tags  # noqa: PLC0415
+
+    good = """AI应用开发实习生
+广州
+5天/周 3个月
+本科
+不合适
+Golang
+Java
+Docker
+MySQL
+
+岗位职责：
+1. 参与企业内部 AI 应用开发
+"""
+    tags = _platform_skill_tags(good)
+    passed = failed = 0
+
+    def chk(name, cond, detail=""):
+        nonlocal passed, failed
+        if cond:
+            passed += 1
+        else:
+            failed += 1
+            print(f"  [FAIL] {name}: {detail or tags}")
+
+    chk("抽出 4 个标签", len(tags) == 4)
+    chk("包含 Golang/Java/Docker/MySQL",
+        set(tags) == {"Golang", "Java", "Docker", "MySQL"})
+    chk("不含城市「广州」", "广州" not in tags)
+    chk("不含学历「本科」", "本科" not in tags)
+    chk("不含平台按钮「不合适」", "不合适" not in tags)
+    chk("不抽「岗位职责」之后的裸词", all("参与" not in t for t in tags))
+
+    # 边界：正文里的列表项不该被当标签
+    body_only = """某公司
+职位描述：
+Java
+Python
+"""
+    chk("到了「职位描述」就停", len(_platform_skill_tags(body_only)) == 0,
+        str(_platform_skill_tags(body_only)))
+
+    return passed, failed
+
+
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("-v", "--verbose", action="store_true", help="打印每条样本的结果")
     args = parser.parse_args()
 
+    tp, tf = part_platform_tags()
+    print(f"[{'PASS' if tf == 0 else 'FAIL'}] 平台标签识别 {tp}/{tp + tf}")
     sp, sf = part_salary_guard()
     print(f"[{'PASS' if sf == 0 else 'FAIL'}] 薪资字段守卫 {sp}/{sp + sf}（残缺值置空、面议保留）")
 

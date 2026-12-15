@@ -17,6 +17,7 @@
 from __future__ import annotations
 
 import logging
+import re
 import uuid
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator, ValidationError
@@ -106,6 +107,29 @@ JD_SYSTEM_PROMPT = """你是招聘 JD 信息抽取引擎。从 JD 原文中抽�
    nice_to_have_skills —— 加分项：原文含「优先/加分/更佳/了解/有…经验者优先」的技能。
    「熟悉」按硬性要求处理；「了解」按加分项处理。
    技能名保留原文措辞（如「Go 或 Java」原样保留，不要自行拆分或改写）。
+
+7a. **平台的结构化技能标签也要抽**（这条非常容易漏）。
+   招聘平台会把技能做成标签，在 JD 开头以「一行一个裸词」的形式出现，例如：
+
+       AI应用开发实习生
+       广州
+       5天/周 3个月
+       本科
+       不合适
+       Golang        ← 这是标签，不是标题
+       Java          ←
+       Docker        ←
+       MySQL         ←
+       岗位职责： …
+
+   这类标签是平台侧**结构化字段**，比正文里的措辞更可靠（正文可能只说
+   「熟悉一种语言」，而标签明确列了 4 个技术栈）。判断方法：
+     · 出现在「岗位职责 / 职位描述 / 任职要求」之前
+     · 每行只有一个技能名，没有句子、没有标点
+     · 长度通常在 2–20 字符
+   把它们全部计入 must_have_skills（平台把它们列在顶部，意味着是硬性标签）。
+   不要因为"没有'必须'两个字"就丢掉 —— 实测漏掉它们会让一个技能要求
+   丰富的岗位只抽出 1 条技能，打分被"绝对数封顶"压到 42/60。
 8. 只输出 JSON 对象，不要任何解释文字或 Markdown 代码块。
 9. graduate_years：原文出现「2028届」「28届」「2028 年毕业」「2027-2028 届」等写法时，
    抽出四位年份数组，如 [2028] 或 [2027, 2028]；没提填 []。
@@ -143,6 +167,61 @@ JD_USER_TEMPLATE = """JD 原文：
     "experience": "原文片段或 null"
   }}
 }}"""
+
+
+# 平台标签行的识别：一行一个裸技能词，出现在「岗位职责/职位描述/任职要求」之前。
+# 这些是平台侧的结构化字段，比正文措辞更可靠。
+_TAG_SECTION_END = ("岗位职责", "职位描述", "任职要求", "工作内容", "职位要求",
+                    "岗位要求", "工作职责", "任职资格", "岗位介绍")
+# 标签里允许出现的字符：字母数字和少量技术符号（C++ / C# / Node.js / CI/CD）
+_TAG_RE = re.compile(r"^[A-Za-z][A-Za-z0-9 .+#/&\-]{1,28}$")
+# 这些不是技能，是页面上的其他信息
+_TAG_BLACKLIST = {
+    "本科", "硕士", "大专", "博士", "不限", "实习", "全职", "兼职", "校招", "社招",
+    "不合适", "收藏", "举报", "立即沟通", "微信扫码分享", "已收藏", "感兴趣",
+    "查看地图", "公司介绍", "招聘信息", "职位描述", "岗位职责",
+}
+
+
+def _platform_skill_tags(text: str, limit: int = 40) -> list[str]:
+    """从 JD 开头的裸词行里抽出平台技能标签。
+
+    为什么需要（2026-12-15 实测）
+        job#301「AI应用开发实习生」的 JD 里，正文明确列了
+        「Golang / Java / Docker / MySQL」四个独立标签行，
+        而模型只抽出 1 条「Python、Java、Go、JavaScript 中至少一种」——
+        必备技能项因此被"绝对数封顶"压到 42/60，一个好岗位只拿 69 分。
+        标签行是确定性的文本特征，不该交给模型判断。
+
+    判据从严（宁可少抽，不可把城市名/学历当技能）：
+      · 只扫到第一个「岗位职责/任职要求」之前
+      · 每行必须整行是"裸词"（字母开头，只有字母数字和 .+#/-）
+      · 排除黑名单（本科/实习/城市名/平台按钮）
+      · 至少 3 字符（Go 这种 2 字符的会漏，但它通常在正文里出现过）
+    """
+    if not text:
+        return []
+    out: list[str] = []
+    for raw in text.splitlines()[:60]:
+        line = raw.strip().strip("：:｜|·•-—")
+        if not line:
+            continue
+        # 到了正文段落就停：之后的裸词行是列表项，不是平台标签
+        if any(line.startswith(h) for h in _TAG_SECTION_END):
+            break
+        if line in _TAG_BLACKLIST or len(line) < 3 or len(line) > 28:
+            continue
+        # 纯中文的行（城市/学历/公司名）不是技能标签
+        if not _TAG_RE.match(line):
+            continue
+        # 纯数字/日期/时长的跳过（"5天/周 3个月" 里含空格和中文，已被上面挡掉）
+        if line.replace(" ", "").replace(".", "").isdigit():
+            continue
+        if line not in out:
+            out.append(line)
+        if len(out) >= limit:
+            break
+    return out
 
 
 class JobExtract(BaseModel):
@@ -280,6 +359,23 @@ async def ingest_jd_text(
         raise JdIngestError(str(exc.user_message), status=422) from exc
 
     data = profile.model_dump()
+
+    # 平台结构化标签兜底（2026-12-15 实测）
+    #   BOSS 会把技能做成标签放在 JD 开头，一行一个裸词：
+    #       AI应用开发实习生 / 广州 / 5天/周 3个月 / 本科 / 不合适
+    #       Golang / Java / Docker / MySQL / 岗位职责：…
+    #   模型只认「必须/要求/熟悉」，这类裸词标签经常整批漏掉 ——
+    #   实测 job#301 的 JD 里 17 个技能词都在，只抽出 1 条必备，
+    #   导致必备技能项被"绝对数封顶"压到 42/60，一个好岗位只拿 69 分。
+    #   这里用确定性规则从原文补：标签行不依赖模型，也就不受它状态影响。
+    tags = _platform_skill_tags(original_text)
+    if tags:
+        existing = {str(x).strip().lower() for x in (data.get("must_have_skills") or [])}
+        added = [t for t in tags if t.strip().lower() not in existing]
+        if added:
+            data["must_have_skills"] = list(data.get("must_have_skills") or []) + added
+            logger.info("从平台标签补入 %d 项必备技能：%s", len(added), added)
+
     if org_name and not data.get("company"):
         data["company"] = org_name
 
