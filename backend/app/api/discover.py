@@ -81,6 +81,25 @@ async def capabilities() -> dict:
             # 用列表而不是含换行的字符串 —— 避免转义问题，前端也能逐行渲染
             "env_hint": ["SEARCH_PROVIDER=tavily", "SEARCH_API_KEY=tvly-xxxx"],
         },
+        # 扩展这条路必须显式报告（2026-12-15 补）
+        #   原来只报告付费 API 的状态，前端文案却已经写了"路一不需要 key"——
+        #   任何按接口判断的调用方（MCP 的 discover_run、外部脚本）都会
+        #   误以为"搜索不可用"。这让唯一免费的路在最该被发现的地方被藏起来。
+        "extension": {
+            "available": True,
+            "note": (
+                "浏览器扩展的「一键发现」用你的登录态在 BOSS/猎聘/智联里"
+                "换关键词搜索并翻页，不需要任何 API key。"
+                "装法：Chrome → 扩展程序 → 加载已解压的扩展 → 选 extension/ 目录。"
+            ),
+            "requires_login": True,
+            "platforms": ["BOSS直聘", "猎聘", "智联招聘"],
+            "how": [
+                "装好扩展后打开一次 BOSS/猎聘/智联（确保已登录）",
+                "点浏览器工具栏的「求」",
+                "「一键发现岗位」里网址留空 → 点开始发现",
+            ],
+        },
         "fetch": {
             "available": True,
             "note": "已有来源抓取始终可用（不需要额外配置）",

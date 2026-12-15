@@ -233,11 +233,47 @@ def part_orchestration() -> None:
         conn.close()
 
 
+def part_capabilities() -> None:
+    """能力清单必须把"免费的扩展路"报出来。
+
+    2026-12-15：验收发现 capabilities 只报三个付费 provider，
+    前端文案却已经写了"路一不需要 key" —— 任何按接口判断的调用方
+    （MCP / 外部脚本）都会误判成"搜索不可用"。
+    """
+    import json
+    import sys
+    from pathlib import Path as _P
+
+    sys.path.insert(0, str(_P(__file__).resolve().parents[1] / "backend"))
+    from app.api.discover import capabilities as caps_fn
+    import asyncio
+
+    cap = asyncio.run(caps_fn())
+    check("capabilities 报告 search", "search" in cap)
+    check("capabilities 报告 extension（免费路）", "extension" in cap,
+          str(list(cap.keys())))
+    ext = cap.get("extension") or {}
+    check("extension.available 为 True", ext.get("available") is True)
+    check("extension 列出平台", len(ext.get("platforms") or []) >= 1,
+          str(ext.get("platforms")))
+    check("extension 有装法说明", len(ext.get("how") or []) >= 1)
+
+    # 起点页：认不出的城市要跳过，不能猜
+    from app.discover.platform_urls import boss_search_url, seed_urls
+    check("BOSS 深圳 URL 可构造", bool(boss_search_url("深圳")))
+    check("认不出的城市返回 None", boss_search_url("火星") is None)
+    seeds = seed_urls(["深圳", "广州"])
+    check("seed_urls 覆盖三平台 × 两城", len(seeds) == 6, str(len(seeds)))
+    check("seed_urls 每条带 platform/city/url",
+          all(s.get("platform") and s.get("city") and s.get("url") for s in seeds))
+
+
 def main() -> int:
     part_moka_contract()
     part_html_anchors()
     part_heuristics()
     part_orchestration()
+    part_capabilities()
     total = PASS + FAIL
     print(f"\n{PASS}/{total} 通过")
     return 0 if FAIL == 0 else 1
