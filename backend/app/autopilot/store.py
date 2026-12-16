@@ -419,18 +419,57 @@ HR_KINDS = {
     "phone": ("电话", ("电话", "手机号", "号码", "联系方式")),
     "wechat": ("微信", ("微信", "vx", "VX", "wx")),
     "interview": ("面试", ("面试", "约个时间", "什么时候方便", "到公司", "线上聊", "腾讯会议", "笔试")),
+    "reply": ("HR 回复", ()),
 }
+
+
+def _is_resume_request(t: str) -> bool:
+    """只有“要/发/传/给/附/有 + 简历”才算要简历；避免把“看了你的简历”误判成索要简历。"""
+    nouns = ("简历", "cv", "CV", "履历", "附件")
+    verbs = ("发", "传", "发送", "提供", "给", "要", "带", "附", "有")
+    for noun in nouns:
+        idx = t.find(noun)
+        while idx >= 0:
+            before = t[max(0, idx - 8):idx]
+            after = t[idx + len(noun):idx + len(noun) + 5]
+            if any(v in before for v in verbs) or any(v in after for v in ("发", "传", "给")):
+                return True
+            idx = t.find(noun, idx + 1)
+    return False
 
 
 def detect_hr_kind(text: str) -> str | None:
     t = text or ""
     for kind, (_, words) in HR_KINDS.items():
-        if any(w in t for w in words):
+        if kind == "resume":
+            if _is_resume_request(t):
+                return kind
+            continue
+        if words and any(w in t for w in words):
             return kind
     return None
 
 
+HR_REJECTION_WORDS = (
+    "不匹配", "不合适", "不太合适", "不符合", "暂不考虑", "暂时不考虑",
+    "已招满", "岗位已关闭", "职位已关闭", "已找到合适", "暂不匹配", "拒绝",
+)
+
+
+def is_hr_rejection(text: str) -> bool:
+    t = text or ""
+    return any(w in t for w in HR_REJECTION_WORDS)
+
+
+def classify_hr_reply(text: str) -> str | None:
+    """HR 新消息分类：拒绝/不匹配返回 None；要简历等返回对应 kind；其余普通回复返回 reply。"""
+    if not (text or "").strip() or is_hr_rejection(text):
+        return None
+    return detect_hr_kind(text) or "reply"
+
+
 REPLY_TPL = {
+    "reply": "好的，收到，谢谢您的回复。我这边了解一下，稍后回复您。",
     "resume": "好的，这就把附件简历发给您，请查收，有任何问题随时联系我，谢谢！",
     "phone": "好的，我的电话已经通过平台发送给您，方便的时候随时联系我。",
     "wechat": "好的，我通过平台把微信发给您，加上后我们详细聊。",

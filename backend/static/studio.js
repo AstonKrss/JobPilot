@@ -44,7 +44,7 @@
           </div>
         </header>
         <div class="ws-body">
-          <div class="ws-chat" id="ws-chat"><div class="ws-thread" id="ws-thread"></div></div>
+          <div class="ws-chat" id="ws-chat"><div id="ws-hr-banner" style="display:none;position:sticky;top:0;z-index:5;padding:6px 12px;background:#fff7e6;border-bottom:1px solid #f0d9a8"><button id="ws-hr-open" style="border:1px solid #d4a017;background:#fff;border-radius:8px;padding:6px 10px;font-size:12.5px;cursor:pointer">有 HR 回复等你确认 · 去处理</button></div><div class="ws-thread" id="ws-thread"></div></div>
           <div class="ws-feed" id="ws-feed" hidden></div>
         </div>
         <footer class="ws-comp">
@@ -96,8 +96,8 @@
     document.querySelector('.app').prepend(left);
     $('#ws-feed').appendChild(apx);
     document.body.classList.add('ws-on');
-    wire(); loadLeft(); loadConv(); tick();
-    setInterval(tick, 3000); setInterval(loadLeft, 20000);
+    wire(); loadLeft(); loadConv(); tick(); refreshHr();
+    setInterval(tick, 3000); setInterval(loadLeft, 20000); setInterval(refreshHr, 15000);
     // 只在 Autopilot 视图时全屏
     document.querySelectorAll('.view').forEach((v) => new MutationObserver(markNav).observe(v, { attributes: true, attributeFilter: ['class'] }));
     markNav();
@@ -180,6 +180,7 @@
     const applyFold = () => { $('#ws-missions').classList.toggle('folded', folded); fold.classList.toggle('folded', folded); };
     fold.onclick = () => { folded = !folded; localStorage.setItem('ws-fold', folded ? '1' : '0'); applyFold(); }; applyFold();
     document.querySelectorAll('.ws-seg button').forEach((b) => b.onclick = () => setTab(b.dataset.tab));
+    const _hro = $('#ws-hr-open'); if (_hro) _hro.onclick = () => { setTab('feed'); setTimeout(() => document.getElementById('apx-hr')?.scrollIntoView({ block: 'start' }), 120); };
     document.querySelectorAll('.ws-chips button').forEach((b) => b.onclick = () => send(b.textContent));
     $('#ws-form').onsubmit = (e) => { e.preventDefault(); send(); };
     const inp = $('#ws-input');
@@ -232,6 +233,15 @@
     } catch (e) { /* */ }
   }
 
+  async function refreshHr() {
+    try {
+      const d = await api('/api/autopilot/dashboard?limit=1');
+      const n = ((d.hr_actions || []).filter((a) => a.status === 'review')).length;
+      const bar = $('#ws-hr-banner'); if (!bar) return;
+      bar.style.display = n ? 'block' : 'none';
+      const b = $('#ws-hr-open'); if (b) b.textContent = `有 ${n} 条 HR 回复等你确认 · 去处理`;
+    } catch (e) { /* 忽略刷新失败 */ }
+  }
   function clearThread() { const th = $('#ws-thread'); if (th) th.innerHTML = ''; }
   async function loadConv(preferId) {
     clearThread();

@@ -202,7 +202,7 @@
   }
 
   // ---------- HR 请求（需要同意） ----------
-  const HR_ICON = { resume: '📄', phone: '📞', wechat: '💬', interview: '📅' };
+  const HR_ICON = { resume: '📄', phone: '📞', wechat: '💬', interview: '📅', reply: '✉️' };
   function renderHr(d) {
     const items = (d.hr_actions || []).filter((a) => a.status === 'review');
     $('apx-hr').hidden = !items.length;
@@ -219,7 +219,7 @@
           <div class="apx-hrq">${esc(a.hr_text)}</div>
           <textarea class="apx-rv-msg" rows="2" maxlength="300">${esc(a.reply || '')}</textarea>
           <div class="apx-rv-actions">
-            <span class="apx-sub">${a.kind === 'resume' ? '同意后：发这句回复 + 点 BOSS 的「发简历」' : '同意后：发这句回复'}</span>
+            <span class="apx-sub">${a.kind === 'resume' ? '同意后：发这句回复 + 点 BOSS 的「发简历」' : a.kind === 'reply' ? '同意后：发送你确认的回复' : '同意后：发这句回复'}</span>
             <button class="apx-btn ghost" data-hract="0">不回</button>
             <button class="apx-btn primary" data-hract="1">同意</button>
           </div>

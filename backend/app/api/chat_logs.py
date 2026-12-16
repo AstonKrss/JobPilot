@@ -112,11 +112,11 @@ async def sync_chat_logs(payload: ChatLogSync) -> dict:
                 else:
                     added_hr += 1
                     last_hr = text
-                    # HR 要简历 / 电话 / 微信 / 约面试：进「等你同意」，不自动答应
+                    # HR 回复（非拒绝/不匹配）与要简历/电话/微信/约面试都进「等你同意」，不自动回复/答应
                     try:
                         from ..autopilot import store as ap_store
 
-                        kind = ap_store.detect_hr_kind(text)
+                        kind = ap_store.classify_hr_reply(text)
                         if kind:
                             ap_store.add_hr_action(
                                 conn, job_id=job_id, job_title=payload.job_title,
