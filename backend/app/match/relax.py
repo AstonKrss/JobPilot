@@ -47,11 +47,11 @@ def _relaxed_jobs(jobs: list[dict], dimension: str) -> list[dict]:
     for job in jobs:
         item = dict(job)
         if dimension == "edu":
-            item["edu_level"] = None
-            item["edu_fulltime_required"] = None
+            # 只忽略学历门槛，不抹掉字段 —— 抹掉会让 info_completeness 下降，
+            # 出现「放宽学历后通过数反而减少」的假象。
+            item["_ignore_education"] = True
         elif dimension == "exp":
-            item["exp_min"] = None
-            item["exp_max"] = None
+            item["_ignore_experience"] = True
         out.append(item)
     return out
 
@@ -76,10 +76,11 @@ DIMENSIONS = [
 
 
 def compute_relaxations(
-    resume_profile: dict, jobs: list[dict], prefs: dict
+    resume_profile: dict, jobs: list[dict], prefs: dict,
+    semantic: dict | None = None,
 ) -> dict:
-    """算出四个放宽维度各自能多放进来哪些岗位。纯规则，无模型调用。"""
-    base_results = rank(resume_profile, jobs, prefs)
+    """算出四个放宽维度各自能多放进来哪些岗位。复用匹配层同一份语义判定。"""
+    base_results = rank(resume_profile, jobs, prefs, semantic)
     base_by_job = {r.job_id: r for r in base_results}
     base_pass = {r.job_id for r in base_results if r.decision is not Decision.REJECT}
 
@@ -89,6 +90,7 @@ def compute_relaxations(
             resume_profile,
             _relaxed_jobs(jobs, dimension),
             _relaxed_prefs(prefs, dimension),
+            semantic,
         )
         opened: list[dict] = []
         for result in results:

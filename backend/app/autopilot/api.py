@@ -246,7 +246,9 @@ def mission_action(mission_id: int, action: str) -> dict:
     if not status:
         raise HTTPException(status_code=400, detail="action 只能是 pause / resume / cancel")
     with get_pool().connection() as conn:
-        mission_mod.set_status(conn, mission_id, status)
+        found = mission_mod.set_status(conn, mission_id, status)
+    if not found:
+        raise HTTPException(status_code=404, detail="任务不存在")
     return {"ok": True}
 
 
@@ -425,7 +427,7 @@ async def llm_chat_check(json_mode: bool = True) -> dict:
     import httpx
     from ..config import settings as s
     from ..llm.deepseek import _build_headers
-    payload = {"model": s.llm_model, "messages": [{"role": "system", "content": "只输出 JSON"}, {"role": "user", "content": '返回 {"ok": true}'}], "max_tokens": 50}
+    payload = {"model": s.llm_model, "messages": [{"role": "system", "content": "只输出 JSON"}, {"role": "user", "content": '返回 {"ok": true}'}], "max_tokens": 1024}
     if json_mode:
         payload["response_format"] = {"type": "json_object"}
     if s.llm_disable_thinking:
@@ -438,9 +440,15 @@ async def llm_chat_check(json_mode: bool = True) -> dict:
         try:
             async with httpx.AsyncClient(timeout=40, proxy=px, trust_env=False) as c:
                 r = await c.post(s.llm_base_url.rstrip("/") + "/chat/completions", json=payload, headers=_build_headers("diag"))
-            out.append({"via": name, "status": r.status_code, "body": r.text[:400], "ms": int((_t.monotonic()-t0)*1000)})
+            content_ok = False
+            try:
+                content_ok = bool(r.json().get("choices", [{}])[0].get("message", {}).get("content"))
+            except Exception:
+                pass
+            out.append({"via": name, "status": r.status_code, "ok": r.status_code == 200 and content_ok,
+                        "content_ok": content_ok, "body": r.text[:400], "ms": int((_t.monotonic()-t0)*1000)})
         except Exception as e:  # noqa: BLE001
-            out.append({"via": name, "error": f"{type(e).__name__}: {str(e)[:200]}", "ms": int((_t.monotonic()-t0)*1000)})
+            out.append({"via": name, "ok": False, "error": f"{type(e).__name__}: {str(e)[:200]}", "ms": int((_t.monotonic()-t0)*1000)})
     return {"model": s.llm_model, "results": out}
 
 

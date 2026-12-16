@@ -188,6 +188,8 @@ _SENIOR_WORDS = ("高级", "资深", "专家", "架构师", "负责人", "技术
 
 def _seniority_gap(resume_profile: dict, job: dict) -> str | None:
     """返回资历差距说明；没有差距返回 None。"""
+    if job.get("_ignore_experience"):
+        return None
     try:
         years = float((resume_profile.get("basic") or {}).get("work_years") or 0)
     except (TypeError, ValueError):

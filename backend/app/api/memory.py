@@ -44,7 +44,7 @@ async def recall(q: str, top_k: int = 3) -> dict:
     if not q.strip():
         raise HTTPException(status_code=400, detail="缺少查询内容")
     with get_pool().connection() as conn:
-        items = episode_mem.recall(conn, q, top_k=top_k)
+        items = episode_mem.recall(conn, q, top_k=top_k, record_hits=False)
         block = episode_mem.build_recall_block(items)
     return {
         "query": q,

@@ -1,0 +1,591 @@
+{
+  "generated_at": "2026-12-17",
+  "api_contract": {
+    "generated_at": "2026-12-17T00:30:25+0800",
+    "total": 208,
+    "passed": 208,
+    "failed": 0,
+    "pass_rate": 100.0,
+    "by_group": {
+      "setup": {
+        "total": 7,
+        "passed": 7,
+        "failed": 0
+      },
+      "01-system": {
+        "total": 36,
+        "passed": 36,
+        "failed": 0
+      },
+      "02-read": {
+        "total": 87,
+        "passed": 87,
+        "failed": 0
+      },
+      "03-negative": {
+        "total": 56,
+        "passed": 56,
+        "failed": 0
+      },
+      "04-security": {
+        "total": 8,
+        "passed": 8,
+        "failed": 0
+      },
+      "05-performance": {
+        "total": 14,
+        "passed": 14,
+        "failed": 0
+      }
+    },
+    "perf": [
+      {
+        "path": "/health",
+        "ok": true,
+        "statuses": [
+          200,
+          200,
+          200,
+          200,
+          200
+        ],
+        "p50_ms": 1.0,
+        "max_ms": 2.1,
+        "runs_ms": [
+          2.1,
+          1.0,
+          1.5,
+          1.0,
+          1.0
+        ]
+      },
+      {
+        "path": "/",
+        "ok": true,
+        "statuses": [
+          200,
+          200,
+          200,
+          200,
+          200
+        ],
+        "p50_ms": 3.0,
+        "max_ms": 3.4,
+        "runs_ms": [
+          3.0,
+          2.5,
+          3.4,
+          3.0,
+          2.0
+        ]
+      },
+      {
+        "path": "/api/jobs?limit=20",
+        "ok": true,
+        "statuses": [
+          200,
+          200,
+          200,
+          200,
+          200
+        ],
+        "p50_ms": 2.5,
+        "max_ms": 3.4,
+        "runs_ms": [
+          3.0,
+          2.5,
+          3.4,
+          2.5,
+          2.5
+        ]
+      },
+      {
+        "path": "/api/jobs/871",
+        "ok": true,
+        "statuses": [
+          200,
+          200,
+          200,
+          200,
+          200
+        ],
+        "p50_ms": 2.0,
+        "max_ms": 2.7,
+        "runs_ms": [
+          2.0,
+          1.0,
+          2.0,
+          1.0,
+          2.7
+        ]
+      },
+      {
+        "path": "/api/radar?limit=80",
+        "ok": true,
+        "statuses": [
+          200,
+          200,
+          200,
+          200,
+          200
+        ],
+        "p50_ms": 200.6,
+        "max_ms": 293.6,
+        "runs_ms": [
+          181.0,
+          200.6,
+          197.4,
+          211.3,
+          293.6
+        ]
+      },
+      {
+        "path": "/api/resumes/42/matches?force=false",
+        "ok": true,
+        "statuses": [
+          200,
+          200,
+          200,
+          200,
+          200
+        ],
+        "p50_ms": 31.8,
+        "max_ms": 33.2,
+        "runs_ms": [
+          31.8,
+          33.2,
+          31.4,
+          32.8,
+          31.1
+        ]
+      },
+      {
+        "path": "/api/resumes/42/job-scores",
+        "ok": true,
+        "statuses": [
+          200,
+          200,
+          200,
+          200,
+          200
+        ],
+        "p50_ms": 152.7,
+        "max_ms": 156.8,
+        "runs_ms": [
+          152.1,
+          153.7,
+          156.8,
+          152.7,
+          151.0
+        ]
+      },
+      {
+        "path": "/api/applications/stats",
+        "ok": true,
+        "statuses": [
+          200,
+          200,
+          200,
+          200,
+          200
+        ],
+        "p50_ms": 2.0,
+        "max_ms": 3.0,
+        "runs_ms": [
+          3.0,
+          2.5,
+          2.0,
+          2.0,
+          1.5
+        ]
+      },
+      {
+        "path": "/api/memory/overview",
+        "ok": true,
+        "statuses": [
+          200,
+          200,
+          200,
+          200,
+          200
+        ],
+        "p50_ms": 2.0,
+        "max_ms": 2.6,
+        "runs_ms": [
+          2.6,
+          2.0,
+          2.0,
+          1.0,
+          2.5
+        ]
+      },
+      {
+        "path": "/api/autopilot/settings",
+        "ok": true,
+        "statuses": [
+          200,
+          200,
+          200,
+          200,
+          200
+        ],
+        "p50_ms": 2.5,
+        "max_ms": 3.6,
+        "runs_ms": [
+          3.0,
+          2.0,
+          3.6,
+          2.5,
+          2.0
+        ]
+      },
+      {
+        "path": "/api/autopilot/plan",
+        "ok": true,
+        "statuses": [
+          200,
+          200,
+          200,
+          200,
+          200
+        ],
+        "p50_ms": 4.6,
+        "max_ms": 6.0,
+        "runs_ms": [
+          4.0,
+          4.6,
+          4.0,
+          6.0,
+          5.7
+        ]
+      },
+      {
+        "path": "/api/tasks?limit=20",
+        "ok": true,
+        "statuses": [
+          200,
+          200,
+          200,
+          200,
+          200
+        ],
+        "p50_ms": 2.0,
+        "max_ms": 3.0,
+        "runs_ms": [
+          3.0,
+          2.0,
+          2.5,
+          2.0,
+          2.0
+        ]
+      },
+      {
+        "concurrency_40": {
+          "ok": 40,
+          "total_s": 1.0
+        }
+      }
+    ],
+    "asset_bytes": {
+      "/": 40367,
+      "/app.js": 190694,
+      "/autopilot.js": 36296,
+      "/style.css": 71796,
+      "/css/base.css": 31528,
+      "/css/views.css": 39062
+    }
+  },
+  "functional": {
+    "generated_at": "2026-12-17T00:34:27+0800",
+    "total": 220,
+    "passed": 220,
+    "failed": 0,
+    "pass_rate": 100.0,
+    "by_group": {
+      "00-setup": {
+        "total": 5,
+        "passed": 5,
+        "failed": 0
+      },
+      "01-boundary": {
+        "total": 10,
+        "passed": 10,
+        "failed": 0
+      },
+      "02-profile": {
+        "total": 19,
+        "passed": 19,
+        "failed": 0
+      },
+      "03-application": {
+        "total": 18,
+        "passed": 18,
+        "failed": 0
+      },
+      "04-chatlog": {
+        "total": 18,
+        "passed": 18,
+        "failed": 0
+      },
+      "05-resume": {
+        "total": 13,
+        "passed": 13,
+        "failed": 0
+      },
+      "06-match": {
+        "total": 17,
+        "passed": 17,
+        "failed": 0
+      },
+      "06-radar": {
+        "total": 14,
+        "passed": 14,
+        "failed": 0
+      },
+      "07-workbench": {
+        "total": 16,
+        "passed": 16,
+        "failed": 0
+      },
+      "08-gap": {
+        "total": 10,
+        "passed": 10,
+        "failed": 0
+      },
+      "09-discover": {
+        "total": 5,
+        "passed": 5,
+        "failed": 0
+      },
+      "10-tasks": {
+        "total": 6,
+        "passed": 6,
+        "failed": 0
+      },
+      "11-autopilot": {
+        "total": 52,
+        "passed": 52,
+        "failed": 0
+      },
+      "12-tailor": {
+        "total": 7,
+        "passed": 7,
+        "failed": 0
+      },
+      "13-misc": {
+        "total": 10,
+        "passed": 10,
+        "failed": 0
+      }
+    }
+  },
+  "memory_eval": {
+    "generated_at": "2026-12-17T00:24:34+0800",
+    "fresh_subset": {
+      "n": 10,
+      "recall@1": 1.0,
+      "recall@3": 1.0
+    },
+    "queries": 13,
+    "recall@1": 1.0,
+    "recall@3": 1.0,
+    "mrr": 1.0,
+    "recall_at_1_count": "13/13",
+    "recall_at_3_count": "13/13",
+    "irrelevant_queries": 6,
+    "irrelevant_injected": 0,
+    "noise_injection_rate": 0.0,
+    "latency_ms_p50": 9.9,
+    "latency_ms_max": 255.3,
+    "new_vs_old": {
+      "new_rank": 1,
+      "old_rank": 2,
+      "returned_ids": [
+        16,
+        15
+      ],
+      "expected_ids": {
+        "q_cd_old": 15,
+        "q_cd_new": 16
+      }
+    },
+    "repeat_stability_ranks": [
+      1,
+      1,
+      1,
+      1,
+      1
+    ],
+    "remote_model_used": false
+  },
+  "regression": {
+    "generated_at": "2026-12-17T00:51:19+0800",
+    "total_suites": 32,
+    "passed_suites": 32,
+    "failed_suites": 0,
+    "assertions": {
+      "passed": 2704,
+      "total": 2704
+    }
+  },
+  "check_recall": {
+    "passed": 26,
+    "total": 26
+  },
+  "check_episode_recall": {
+    "passed": 12,
+    "total": 12
+  },
+  "check_jd_text": {
+    "passed": 2020,
+    "total": 2020
+  },
+  "check_radar": {
+    "passed": 57,
+    "total": 57
+  },
+  "check_memory_wired": {
+    "passed": 65,
+    "total": 65
+  },
+  "llm_chain": {
+    "generated_at": "2026-12-17T00:54:53+0800",
+    "total": 50,
+    "passed": 50,
+    "failed": 0,
+    "pass_rate": 100.0,
+    "by_group": {
+      "01-chat-search": {
+        "total": 12,
+        "passed": 12,
+        "failed": 0
+      },
+      "02-chat-followup": {
+        "total": 8,
+        "passed": 8,
+        "failed": 0
+      },
+      "03-memory": {
+        "total": 8,
+        "passed": 8,
+        "failed": 0
+      },
+      "04-memory-write": {
+        "total": 6,
+        "passed": 6,
+        "failed": 0
+      },
+      "05-offtopic": {
+        "total": 4,
+        "passed": 4,
+        "failed": 0
+      },
+      "06-clarify": {
+        "total": 3,
+        "passed": 3,
+        "failed": 0
+      },
+      "07-sse": {
+        "total": 5,
+        "passed": 5,
+        "failed": 0
+      },
+      "08-reply": {
+        "total": 4,
+        "passed": 4,
+        "failed": 0
+      }
+    }
+  },
+  "browser_recheck": {
+    "desktop_1440": {
+      "overflow": 0,
+      "low_contrast_text_nodes": 0,
+      "min_font_px": 11,
+      "jobs_count": "共 710 个",
+      "jobs_items": 710,
+      "workbench_options": 711,
+      "workbench_has_301": true,
+      "radar_before": {
+        "count": "710 个岗位里留下 80 个",
+        "items": 80
+      },
+      "radar_after_blocked": {
+        "count": "710 个岗位 · 当前显示 200 个（含 100 个已排除）",
+        "items": 200,
+        "excluded_mentions": 100
+      },
+      "drawer": {
+        "initial_inert": true,
+        "initial_aria_hidden": "true",
+        "initial_visibility": "hidden",
+        "hidden_tab_focus": 0,
+        "opened_aria_hidden": "false",
+        "opened_focus_in_drawer": true,
+        "esc_returns_focus_to": "ws-set"
+      }
+    },
+    "mobile_390": {
+      "views_checked": [
+        "autopilot",
+        "resumes",
+        "jobs",
+        "radar",
+        "match",
+        "workbench",
+        "review"
+      ],
+      "root_width": 380,
+      "scroll_width": 380,
+      "inner_width": 390,
+      "horizontal_overflow": false,
+      "ws_right_display": "none"
+    },
+    "studio_chat": {
+      "real_query": "帮我看看广州的AI应用开发实习岗位",
+      "job_cards": 9,
+      "workbench_jump_job_id": 301,
+      "conversation_options": 32,
+      "new_task_clears_thread": true
+    }
+  },
+  "llm_pipeline": {
+    "generated_at": "2026-12-17T01:00:30+0800",
+    "total": 37,
+    "passed": 37,
+    "failed": 0,
+    "pass_rate": 100.0,
+    "by_group": {
+      "01-job-ingest": {
+        "total": 10,
+        "passed": 10,
+        "failed": 0
+      },
+      "02-resume-parse": {
+        "total": 8,
+        "passed": 8,
+        "failed": 0
+      },
+      "03-review": {
+        "total": 6,
+        "passed": 6,
+        "failed": 0
+      },
+      "04-tailor": {
+        "total": 4,
+        "passed": 4,
+        "failed": 0
+      },
+      "05-gap": {
+        "total": 4,
+        "passed": 4,
+        "failed": 0
+      },
+      "06-autopilot": {
+        "total": 5,
+        "passed": 5,
+        "failed": 0
+      }
+    }
+  }
+}

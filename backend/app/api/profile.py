@@ -8,7 +8,7 @@ from __future__ import annotations
 
 import logging
 
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter, HTTPException, Query
 from pydantic import BaseModel
 
 from ..db.pool import get_pool
@@ -29,7 +29,7 @@ class SetRequest(BaseModel):
 
 
 @router.get("")
-async def get_profile(history_limit: int = 30) -> dict:
+async def get_profile(history_limit: int = Query(default=30, ge=0, le=200)) -> dict:
     with get_pool().connection() as conn:
         profile = profile_repo.get_profile(conn)
         history = profile_repo.get_history(conn, limit=history_limit)
@@ -79,10 +79,23 @@ async def set_slot(key: str, payload: SetRequest) -> dict:
     """手动设置某个槽位（界面上直接改，比靠对话推断可靠）。"""
     if key not in extract.ALLOWED_KEYS:
         raise HTTPException(status_code=400, detail=f"未知画像槽位 {key}")
+    value = payload.value
+    list_slots = {"cities", "target_roles", "hard_constraints", "excluded_companies"}
+    bool_slots = {"accept_outsourcing", "accept_relocation"}
+    str_slots = {"job_nature", "edu_level", "work_auth", "salary_floor"}
+    if key in list_slots:
+        if not isinstance(value, list) or not all(isinstance(x, str) and x.strip() for x in value):
+            raise HTTPException(status_code=400, detail=f"槽位 {key} 必须是字符串数组")
+        value = [x.strip() for x in value]
+    elif key in bool_slots:
+        if not isinstance(value, bool):
+            raise HTTPException(status_code=400, detail=f"槽位 {key} 必须是布尔值")
+    elif key in str_slots and value is not None and not isinstance(value, str):
+        raise HTTPException(status_code=400, detail=f"槽位 {key} 必须是字符串")
     action = {
         "key": key,
         "op": "replace",
-        "value": payload.value,
+        "value": value,
         "modality": "exclusive",
         "evidence": payload.evidence or "用户手动设置",
     }

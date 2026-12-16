@@ -297,13 +297,15 @@ def list_missions(conn, active_only: bool = False) -> list[dict]:
     ]
 
 
-def set_status(conn, mission_id: int, status: str) -> None:
+def set_status(conn, mission_id: int, status: str) -> bool:
     ensure_schema(conn)
-    conn.execute(
-        "UPDATE autopilot_mission SET status = %s, done_at = CASE WHEN %s IN ('done','cancelled') THEN now() END WHERE id = %s",
+    cur = conn.execute(
+        "UPDATE autopilot_mission SET status = %s, done_at = CASE WHEN %s IN ('done','cancelled') THEN now() END WHERE id = %s RETURNING id",
         (status, status, mission_id),
     )
+    found = cur.fetchone() is not None
     conn.commit()
+    return found
 
 
 def mark_round(conn, mission_id: int, note: str) -> None:

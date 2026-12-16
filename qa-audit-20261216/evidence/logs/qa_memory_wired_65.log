@@ -1,0 +1,99 @@
+== L0 门禁：原来被结构挡住的 5 条 ==
+[PASS] 放行：我是 2028 届本科
+[PASS] 放行：暂时不考虑字节跳动
+[PASS] 放行：一定要双休
+[PASS] 放行：我优先看大厂
+[PASS] 放行：我想找杭州或宁波的
+
+== L0：负例仍要挡住 ==
+[PASS] 挡住：你好
+[PASS] 挡住：谢谢
+[PASS] 挡住：简历要怎么改？
+[PASS] 挡住：这个岗位怎么样？
+[PASS] 挡住：这次先看看深圳的
+[PASS] 挡住：我今天面了两家
+
+== L0：边界 ==
+[PASS] 太短不抽
+[PASS] 空串不抽
+[PASS] 超长不抽
+[PASS] 提问会进来（已知代价，靠 L1 兜）
+
+== prefs 从画像装配 ==
+[PASS] 画像说实习 → accept_internship=True
+[PASS] 画像说不外包 → accept_outsourcing=False
+[PASS] 本轮没给城市时用画像城市
+[PASS] 画像说全职 → accept_internship=False
+[PASS] 本轮城市优先
+[PASS] 画像为空时实习放宽（宁可多给）
+[PASS] 画像为空时外包放宽
+[PASS] 画像为空时不按城市过滤
+[PASS] 兼职默认不放宽
+[PASS] 字符串 'false' 不能当真值
+[PASS] 字符串 '不接受' 读成 False
+[PASS] None 走缺省
+
+== 合并语义（静默丢数据的三个分支）==
+[PASS] additive + replace 要合并，不覆盖
+[PASS] additive 缺 op 时也要合并
+[PASS] op=add 要合并
+[PASS] remove 真的移除，不是只留
+[PASS] exclusive 覆盖
+[PASS] 重复值不重复加
+
+== 画像数组上限 ==
+画像槽位超过上限 12 项（现 14 项），截断保留前 12 项
+[PASS] additive 累加超过 12 项时截断
+[PASS] 截断保留的是最早声明的项（先说的优先）
+
+== 同键变更去重 ==
+[PASS] 两条同键变更去重为一条
+[PASS] 同键保留最后一条（更明确的表述在后）
+[PASS] 不同键不受影响，顺序保持
+[PASS] 非法槽位仍被过滤
+
+== 搜索请求 vs 长期偏好 ==
+[PASS] 祈使句判为搜索：帮我找佛山的后端实习岗位
+[PASS] 祈使句判为搜索：给我看看深圳的后端
+[PASS] 祈使句判为搜索：替我搜一下广州的测试岗
+[PASS] 「X呢」跟进判为搜索：广州的呢
+[PASS] 「X呢」跟进判为搜索：数据分析师呢
+[PASS] 「X呢」跟进判为搜索：深圳呢
+[PASS] 陈述/承诺判为偏好：以后只找广州的岗位
+[PASS] 陈述/承诺判为偏好：我想找杭州或宁波的
+[PASS] 陈述/承诺判为偏好：佛山也行，主要想留广东
+[PASS] 陈述/承诺判为偏好：以后都帮我找佛山的
+[PASS] 陈述/承诺判为偏好：不接受外包，记住了
+[PASS] COMMIT 优先于「呢」跟进：「以后只找佛山呢」仍是偏好
+
+== 静态接线：两处必须共用同一个写入函数 ==
+[PASS] 写入模块存在
+[PASS] 对话链路调用 writer.apply_actions
+[PASS] 对话链路不再硬编码 prefs
+[PASS] 对话链路用 _prefs_from_profile
+[PASS] 手动接口复用 writer.apply_text
+[PASS] PlanAgent 提示词要求输出 profile_updates
+[PASS] 提示词里写了「只说不写等于骗人」
+[PASS] 搜索请求不会改写城市/目标岗位
+[PASS] 没写入时会说明原因
+
+== 真实对话：说完话，库里有变化吗 ==
+2026-12-16 23:38:57,158 INFO    app.db.pool: 数据库连接池已建立: postgresql:***@127.0.0.1:5433/ragjob_qa
+2026-12-16 23:38:57,215 INFO    app.memory.profile_repo: 画像更新 cities: ['佛山'] -> ['佛山']（exclusive）
+2026-12-16 23:38:57,220 INFO    httpx2: HTTP Request: POST http://testserver/api/chat "HTTP/1.1 200 OK"
+[PASS] 对话接口返回 200
+[PASS] 画像 cities 真的变成佛山
+[PASS] 历史表新增了记录
+[PASS] 回复里说明了写入了什么
+[PASS] 回复没有骗人（说了记住就得真的记）
+  （已还原画像与会话数据）
+
+65/65 通过
+2026-12-16 23:39:02,451 WARNING psycopg.pool: couldn't stop thread 'pool-1-worker-0' within 5.0 seconds
+2026-12-16 23:39:02,451 WARNING psycopg.pool: hint: you can try to call 'close()' explicitly or to use the pool as context manager
+2026-12-16 23:39:07,452 WARNING psycopg.pool: couldn't stop thread 'pool-1-worker-1' within 5.0 seconds
+2026-12-16 23:39:07,453 WARNING psycopg.pool: hint: you can try to call 'close()' explicitly or to use the pool as context manager
+2026-12-16 23:39:12,456 WARNING psycopg.pool: couldn't stop thread 'pool-1-worker-2' within 5.0 seconds
+2026-12-16 23:39:12,456 WARNING psycopg.pool: hint: you can try to call 'close()' explicitly or to use the pool as context manager
+2026-12-16 23:39:17,463 WARNING psycopg.pool: couldn't stop thread 'pool-1-scheduler' within 5.0 seconds
+2026-12-16 23:39:17,463 WARNING psycopg.pool: hint: you can try to call 'close()' explicitly or to use the pool as context manager

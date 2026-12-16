@@ -60,6 +60,14 @@ MIN_RATIO = 0.95
 MIN_KEEP_LINES = 0.6
 
 
+_BULLET_CHARS = "\uf0b7•◦▪▫‣·●○▪"
+
+
+def _norm_line(line: str) -> str:
+    """比较正文行时忽略清洗器会去掉的项目符号（#403 曾因此被误报为删正文）。"""
+    return (line or "").strip().lstrip(_BULLET_CHARS).strip()
+
+
 def _substantive_lines(text: str) -> list[str]:
     """挑出可能是正文的行：长度 > 8 且不像导航链接堆。
 
@@ -302,7 +310,8 @@ def main() -> int:
 
             had = [a for a in ANCHORS if a in original]
             src_lines = _substantive_lines(original)
-            kept_lines = [ln for ln in src_lines if ln in fresh]
+            fresh_norm = {_norm_line(x) for x in fresh.splitlines()}
+            kept_lines = [ln for ln in src_lines if _norm_line(ln) in fresh_norm]
             if src_lines:
                 line_ratio = len(kept_lines) / len(src_lines)
                 check(
@@ -333,7 +342,8 @@ def main() -> int:
         #    等价于幂等；同时排除掉"结果被清空"这种极端情况
         src_lines = _substantive_lines(raw_text)
         if src_lines:
-            kept_lines = [ln for ln in src_lines if ln in twice]
+            twice_norm = {_norm_line(x) for x in twice.splitlines()}
+            kept_lines = [ln for ln in src_lines if _norm_line(ln) in twice_norm]
             line_ratio = len(kept_lines) / len(src_lines)
             check(
                 line_ratio >= MIN_KEEP_LINES,

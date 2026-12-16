@@ -159,6 +159,8 @@ def check_education(resume_basic: dict, job: dict) -> RuleCheck:
     统招只在 JD 明写时校验（三态字段为 True 时）。这是刻意的：
     「本科及以上」不含统招含义，若把它当统招要求，会误杀所有非全日制学历的候选人。
     """
+    if job.get("_ignore_education"):
+        return RuleCheck("education", "学历", Decision.PASS, "已放宽学历要求（探索口径）", None)
     jd_edu = (job.get("edu_level") or "").strip()
     evidence = _evidence(job, "edu_level")
 

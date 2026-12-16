@@ -1,0 +1,78 @@
+PASS PL-001 01-job-ingest | POST /api/jobs/ingest 成功 200 
+PASS PL-002 01-job-ingest | 返回 job_id/profile_id 
+PASS PL-003 01-job-ingest | 抽取标题含 AI应用开发 
+PASS PL-004 01-job-ingest | 抽取城市=广州 
+PASS PL-005 01-job-ingest | 抽取技能含 Python / FastAPI（必备或加分） 
+PASS PL-006 01-job-ingest | 返回完整性闸门结论 
+PASS PL-007 01-job-ingest | 首次入库 is_new=true 
+PASS PL-008 01-job-ingest | 重复入库命中同一 job_id 且 is_new=false 
+PASS PL-009 01-job-ingest | GET /api/jobs/{id} 返回原文+画像 
+PASS PL-010 01-job-ingest | 新岗位可被匹配引擎评估 
+PASS PL-011 02-resume-parse | 上传 DOCX 返回 pending 
+PASS PL-012 02-resume-parse | 同文件重复上传 reused=true 
+PASS PL-013 02-resume-parse | 后台解析任务完成 done 
+PASS PL-014 02-resume-parse | 画像抽取到本科/2028届 
+PASS PL-015 02-resume-parse | 画像技能含 Python/FastAPI 
+PASS PL-016 02-resume-parse | 画像含经历或项目 
+PASS PL-017 02-resume-parse | 画像中不泄露手机号 
+PASS PL-018 02-resume-parse | 删除测试简历 200 
+PASS PL-019 03-review | POST review 成功 200 
+PASS PL-020 03-review | 生成改写建议 >=1 条 
+PASS PL-021 03-review | 返回模式 targeted 与轮次 
+PASS PL-022 03-review | 每条带 fact_status 
+PASS PL-023 03-review | 条目含问题与方向字段 
+PASS PL-024 03-review | latest 能回读刚才的建议 
+PASS PL-025 04-tailor | POST tailor 成功 200 
+PASS PL-026 04-tailor | 返回改动/驳回统计与下载链接 
+PASS PL-027 04-tailor | 定稿 DOCX 可下载且非空 
+PASS PL-028 04-tailor | 定制简历复查接口 200 
+PASS PL-029 05-gap | POST gap/expand 成功 200 
+PASS PL-030 05-gap | 展开条目受限（<=8 技能） 
+PASS PL-031 05-gap | 包含免责声明 
+PASS PL-032 05-gap | 每个技能带 2-3 条自查问句 
+PASS PL-033 06-autopilot | dry-run cycle 成功 200 
+PASS PL-034 06-autopilot | 返回候选/判断/入队摘要 
+PASS PL-035 06-autopilot | dry_run 不向打招呼队列写入 
+PASS PL-036 06-autopilot | dashboard greets 数量未因 dry-run 增加 
+PASS PL-037 06-autopilot | dry-run 不触发浏览器搜索（extension 离线/跳过） 
+
+=== SUMMARY ===
+{
+  "generated_at": "2026-12-17T01:00:30+0800",
+  "total": 37,
+  "passed": 37,
+  "failed": 0,
+  "pass_rate": 100.0,
+  "by_group": {
+    "01-job-ingest": {
+      "total": 10,
+      "passed": 10,
+      "failed": 0
+    },
+    "02-resume-parse": {
+      "total": 8,
+      "passed": 8,
+      "failed": 0
+    },
+    "03-review": {
+      "total": 6,
+      "passed": 6,
+      "failed": 0
+    },
+    "04-tailor": {
+      "total": 4,
+      "passed": 4,
+      "failed": 0
+    },
+    "05-gap": {
+      "total": 4,
+      "passed": 4,
+      "failed": 0
+    },
+    "06-autopilot": {
+      "total": 5,
+      "passed": 5,
+      "failed": 0
+    }
+  }
+}

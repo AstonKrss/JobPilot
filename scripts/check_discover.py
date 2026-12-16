@@ -191,12 +191,16 @@ def part_orchestration() -> None:
         dag.ingest_jd_text = fake_ingest
         dag.ADAPTERS["moka"] = fake_ok   # auto 探测按域名走 html，这里直接注入 moka 键并改期望
         dag.ADAPTERS["html"] = fake_bad  # 坏源走 html 兜底 → FetchError
+        from app.discover import seed_sources as seed_mod
+        orig_seed = seed_mod.ensure_seed_sources
+        seed_mod.ensure_seed_sources = lambda conn: 0  # 隔离内置种子来源，只测本轮注入的好坏源
         try:
             import asyncio
 
             summary = asyncio.run(dag.run_round(trigger="manual"))
         finally:
             dag.ingest_jd_text = orig_ingest
+            seed_mod.ensure_seed_sources = orig_seed
 
         check("好源成功（sources_ok=1）", summary["sources_ok"] == 1, str(summary["per_source"]))
         check("坏源记入 failures 且带原因",

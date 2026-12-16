@@ -35,7 +35,7 @@
 
       <section class="ws-m">
         <header class="ws-top">
-          <div class="ws-title"><b id="ws-title">Autopilot</b><span id="ws-pill" class="ws-pill">—</span></div>
+          <div class="ws-title"><b id="ws-title">Autopilot</b><span id="ws-pill" class="ws-pill">—</span><select id="ws-conv" class="ws-conv" title="历史会话"><option value="">新任务</option></select></div>
           <div class="ws-seg"><button data-tab="chat" class="on">对话</button><button data-tab="feed">岗位流</button></div>
           <div class="ws-acts">
             <button class="ws-btn" id="ws-run">${IC.play}跑一轮</button>
@@ -185,11 +185,12 @@
     const inp = $('#ws-input');
     inp.addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); send(); } });
     inp.addEventListener('input', () => { inp.style.height = 'auto'; inp.style.height = Math.min(160, inp.scrollHeight) + 'px'; });
-    $('#ws-new').onclick = () => { go('autopilot'); setTab('chat'); inp.focus(); inp.value = '帮我在 广州 深圳 佛山 找 agent / 全栈 / 测试 实习，打 30 个招呼'; inp.select(); };
+    $('#ws-new').onclick = () => { go('autopilot'); setTab('chat'); convId = null; const sel = $('#ws-conv'); if (sel) sel.value = ''; clearThread(); welcome(); inp.value = ''; inp.style.height = 'auto'; inp.focus(); };
     $('#ws-run').onclick = async () => { try { const r = await api('/api/autopilot/run-now', { method: 'POST' }); sys(r.busy ? '正在跑一轮，等它结束再点' : '已通知扩展立即跑一轮，右边能看到进度'); } catch (e) { sys('跑不起来：' + e.message, 'err'); } };
     $('#ws-toggle').onclick = async () => { try { await api('/api/autopilot/goal', { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ enabled: !state.enabled }) }); tick(); } catch (e) { sys(e.message, 'err'); } };
     $('#ws-set').onclick = () => { const b = document.getElementById('apx-open-settings'); if (b) b.click(); };
     $('#ws-resume').onchange = async (e) => { await fetch(`/api/resumes/${e.target.value}/default`, { method: 'PUT' }); sys('已切换投递简历，下一轮生效'); };
+    const _convSel = $('#ws-conv'); if (_convSel) _convSel.onchange = (e) => { const v = e.target.value; if (!v) { convId = null; clearThread(); welcome(); } else { loadConv(Number(v)); } };
   }
   function go(v) {
     const t = document.querySelector(`.tab[data-view="${v}"]`); if (t) t.click(); else location.hash = '#' + v;
@@ -231,11 +232,21 @@
     } catch (e) { /* */ }
   }
 
-  async function loadConv() {
+  function clearThread() { const th = $('#ws-thread'); if (th) th.innerHTML = ''; }
+  async function loadConv(preferId) {
+    clearThread();
+    let items = [];
+    try { const l = await api('/api/chat'); items = l.items || []; } catch (e) { /* ignore */ }
+    const sel = $('#ws-conv');
+    if (sel) {
+      sel.innerHTML = '<option value="">新任务</option>' + items.map((c) =>
+        `<option value="${c.id}">${esc((c.title || '未命名').slice(0, 16))}</option>`).join('');
+    }
+    const want = preferId != null ? preferId : (items[0] && items[0].id);
+    if (!want) { convId = null; if (sel) sel.value = ''; return welcome(); }
+    convId = want; if (sel) sel.value = String(want);
     try {
-      const l = await api('/api/chat'); const c = (l.items || [])[0];
-      if (!c) return welcome();
-      convId = c.id; const d = await api('/api/chat/' + c.id);
+      const d = await api('/api/chat/' + want);
       (d.messages || []).slice(-20).forEach((m) => msg(m.role === 'user' ? 'user' : 'bot', m.content, m.created_at));
       if (!(d.messages || []).length) welcome();
     } catch (e) { welcome(); }
@@ -247,6 +258,19 @@
     const th = $('#ws-thread'); const d = document.createElement('div'); d.className = 'ws-msg ' + role;
     d.innerHTML = (role === 'bot' ? '<span class="ws-av">' + IC.bolt + '</span>' : '') + `<div class="ws-bub">${esc(text).replace(/\n/g, '<br>')}${at ? `<time>${tm(at)}</time>` : ''}</div>`;
     th.appendChild(d); $('#ws-chat').scrollTop = 1e9; return d;
+  }
+  function jobCards(jobs) {
+    if (!jobs || !jobs.length) return;
+    const wrap = document.createElement('div'); wrap.className = 'ws-jobs';
+    wrap.innerHTML = jobs.map((j) => {
+      const dec = j.decision === 'reject' ? 'reject' : j.decision === 'confirm' ? 'confirm' : 'pass';
+      const label = j.decision === 'reject' ? '不匹配' : j.decision === 'confirm' ? '待确认' : '推荐';
+      const score = j.score != null ? ` · ${Math.round(j.score)}分` : '';
+      const rtext = j.reason || (Array.isArray(j.reasons) ? j.reasons[0] : '');
+      return `<div class="ws-job ${dec}"><div class="ws-job-h"><b>${esc(j.title || '岗位')}</b><span>${j.city ? esc(j.city) : '城市未标'}${score}</span></div>${rtext ? `<small>${esc(rtext)}</small>` : ''}<div class="ws-job-a"><span class="badge">${label}</span><button data-workbench="${Number(j.job_id) || 0}">打开工作台</button></div></div>`;
+    }).join('');
+    $('#ws-thread').appendChild(wrap);
+    $('#ws-chat').scrollTop = 1e9;
   }
   function sys(text, lv) { const d = document.createElement('div'); d.className = 'ws-sys ' + (lv || ''); d.textContent = text; $('#ws-thread').appendChild(d); $('#ws-chat').scrollTop = 1e9; }
   function runCard(ev) {
@@ -262,7 +286,16 @@
       const r = await api('/api/chat', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ message: text, conversation_id: convId }) });
       convId = r.conversation_id || convId; p.classList.remove('typing');
       $('.ws-bub', p).innerHTML = esc(r.reply || '（没有回复）').replace(/\n/g, '<br>');
-      if (r.route === 'settings' || r.route === 'mission') { loadLeft(); tick(); }
+      jobCards(r.jobs || []);
+      const sel = $('#ws-conv');
+      if (sel && convId) {
+        if (![...sel.options].some((o) => o.value === String(convId))) {
+          const o = document.createElement('option'); o.value = String(convId); o.textContent = text.slice(0, 16); sel.insertBefore(o, sel.children[1] || null);
+        }
+        sel.value = String(convId);
+      }
+      const route = (r.trace && r.trace.route) || r.route;
+      if (['settings', 'mission', 'constraint'].includes(route)) { loadLeft(); tick(); }
     } catch (e) { p.classList.remove('typing'); p.classList.add('err'); $('.ws-bub', p).textContent = '出错了：' + e.message; }
     busy = false;
   }

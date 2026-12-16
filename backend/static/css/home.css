@@ -39,7 +39,7 @@
 }
 .home-metric .d {
   margin-top: 1px;
-  font-size: 10.5px;
+  font-size:11.5px;
   color: var(--text-4);
 }
 /* 指标的状态色只给数字，不给整卡上色 —— 整卡上色会让四张卡抢注意力 */
@@ -148,7 +148,7 @@
 }
 .mem-ep-sum {
   margin-top: 1px;
-  font-size: 10.5px;
+  font-size:11.5px;
   line-height: 1.6;
   color: var(--text-4);
 }
@@ -190,7 +190,7 @@
   width: 96px;
   text-align: right;
   font-family: var(--font-mono);
-  font-size: 10.5px;
+  font-size:11.5px;
   font-variant-numeric: tabular-nums;
   color: var(--text-4);
 }

@@ -1,0 +1,43 @@
+PASSED  eval_rules_base           0.4s counts=None | reject   → reject   16
+PASSED  eval_rules_hard           0.4s counts=None | reject   → reject   4
+PASSED  eval_rules_ext            0.4s counts=None | reject   → reject   7
+PASSED  check_match               0.4s counts=(20, 20) | 20/20 通过
+PASSED  check_radar               1.3s counts=(57, 57) | 57/57 通过
+PASSED  check_jd_text             1.0s counts=(2020, 2020) | 2020/2020 通过
+PASSED  check_jd_guard            0.1s counts=(50, 50) | 50/50 通过
+PASSED  check_ats                 0.9s counts=(35, 35) | 35/35 通过
+PASSED  check_factcheck           0.1s counts=(20, 20) | 20/20 通过
+PASSED  check_after              21.7s counts=(27, 27) | 2026-12-17 00:48:31,412 WARNING psycopg.pool: hint: you can try to call 'close()' explicitly or to u
+PASSED  check_fuzz               49.5s counts=(33, 33) | 2026-12-17 00:49:20,852 WARNING psycopg.pool: hint: you can try to call 'close()' explicitly or to u
+PASSED  check_failover            1.0s counts=(13, 13) | 意图规划失败：模拟网关 503 不可用
+PASSED  check_eval_harness        0.7s counts=(12, 12) | 12/12 通过
+PASSED  check_episode_recall      0.5s counts=(12, 12) | 12/12 通过
+PASSED  check_layout              0.4s counts=(6, 6) | 6/6 通过
+PASSED  check_contract            0.1s counts=(15, 15) | 15/15 通过
+PASSED  check_autopilot           1.0s counts=None | 全部通过
+PASSED  check_dialogue           20.6s counts=(26, 26) | hint: you can try to call 'close()' explicitly or to use the pool as context manager
+PASSED  check_runtime             0.5s counts=(23, 23) | 重规划调用失败，按 continue 处理：模型挂了
+PASSED  check_plan_rewire         0.9s counts=(6, 6) | 6/6 通过
+PASSED  check_recall             21.7s counts=(26, 26) | hint: you can try to call 'close()' explicitly or to use the pool as context manager
+PASSED  check_semantic            0.9s counts=(53, 53) | 53/53 通过
+PASSED  check_memory_wired       21.6s counts=(65, 65) | 2026-12-17 00:50:30,873 WARNING psycopg.pool: hint: you can try to call 'close()' explicitly or to u
+PASSED  check_tasks              20.6s counts=(20, 20) | hint: you can try to call 'close()' explicitly or to use the pool as context manager
+PASSED  check_gap                21.0s counts=(23, 23) | hint: you can try to call 'close()' explicitly or to use the pool as context manager
+PASSED  check_discover            1.3s counts=(49, 49) | 49/49 通过
+PASSED  check_mcp                 2.5s counts=(11, 11) | 11/11 通过
+PASSED  check_tailor_pii          0.9s counts=(6, 6) | 6/6 通过
+PASSED  check_pdf_convert         0.6s counts=None | [INFO] 已修正转换后排版 8 处（表格 8 + 段落合并 0）
+PASSED  check_embed_cache         0.8s counts=None | 结果: PASS
+PASSED  check_search              0.8s counts=(50, 50) | 50/50 通过
+PASSED  check_api                 0.4s counts=(26, 26) | 26/26 通过
+
+ {
+  "generated_at": "2026-12-17T00:51:19+0800",
+  "total_suites": 32,
+  "passed_suites": 32,
+  "failed_suites": 0,
+  "assertions": {
+    "passed": 2704,
+    "total": 2704
+  }
+}

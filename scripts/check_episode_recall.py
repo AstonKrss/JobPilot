@@ -87,22 +87,22 @@ def main() -> int:
     print("\n== 频次衰减：霸榜优势有界且会过期 ==")
     # 同相似度同年龄，57 次命中 vs 0 次：旧公式永久领先 0.20；
     # 新公式在最后命中过去 90 天后只剩 0.1×exp(-1.5)≈0.022
-    base, _ = ep._score_one(0.50, ago(10), 0, None, now)
-    hot, _ = ep._score_one(0.50, ago(10), 57, ago(90), now)
+    base, _ = ep._score_one(0.60, ago(10), 0, None, now)
+    hot, _ = ep._score_one(0.60, ago(10), 57, ago(90), now)
     gap = hot - base
     check(f"冷置 90 天的霸榜记忆优势 < 0.03（实测 {gap:.4f}）", 0 <= gap < 0.03)
-    hot_fresh, _ = ep._score_one(0.50, ago(10), 57, ago(1), now)
-    check("最近仍在被用的记忆保留大部分频次加成（不搞一刀切清零）",
-          hot_fresh - base > 0.08, f"gap={hot_fresh - base:.4f}")
+    hot_fresh, _ = ep._score_one(0.60, ago(10), 57, ago(1), now)
+    check("最近仍在被用的记忆保留频次加成（不搞一刀切清零）",
+          hot_fresh - base > 0.02, f"gap={hot_fresh - base:.4f}")
 
     print("\n== 边界与回退 ==")
     score, keep = ep._score_one(0.60, ago(10), 10, None, now)
     expected_freq = min(10 / 5.0, 1.0) * math.exp(-10 / 60.0)
     check("last_hit_at 缺失时回退 created_at",
-          abs(score - (0.7 * 0.60 + 0.2 * math.exp(-10 / 30.0) + 0.1 * expected_freq)) < 1e-9)
+          abs(score - (ep.W_SIM * 0.60 + ep.W_TIME * math.exp(-10 / 30.0) + ep.W_FREQ * expected_freq)) < 1e-9)
     score, keep = ep._score_one(0.60, ago(10), 0, ago(1), now)
     check("hit_count=0 时频次项为 0（不看 last_hit_at）",
-          abs(score - (0.7 * 0.60 + 0.2 * math.exp(-10 / 30.0))) < 1e-9)
+          abs(score - (ep.W_SIM * 0.60 + ep.W_TIME * math.exp(-10 / 30.0))) < 1e-9)
     _, keep = ep._score_one(0.60, now + timedelta(days=1), 0, None, now)
     check("未来时间不奖励（衰减按 1.0）", keep)
     _, keep = ep._score_one(0.60, None, 0, None, now)

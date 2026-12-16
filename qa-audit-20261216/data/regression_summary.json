@@ -1,0 +1,538 @@
+{
+  "generated_at": "2026-12-17T00:51:19+0800",
+  "total_suites": 32,
+  "passed_suites": 32,
+  "failed_suites": 0,
+  "assertions": {
+    "passed": 2704,
+    "total": 2704
+  },
+  "results": [
+    {
+      "name": "eval_rules_base",
+      "cmd": "eval/run_eval.py",
+      "status": "passed",
+      "exit_code": 0,
+      "duration_s": 0.4,
+      "counts": null,
+      "tail": [
+        "=== 混淆矩阵（期望 → 实际）===",
+        "confirm  → confirm  5",
+        "pass     → pass     21",
+        "reject   → reject   16"
+      ]
+    },
+    {
+      "name": "eval_rules_hard",
+      "cmd": "eval/run_eval.py --cases eval/cases_hard.jsonl",
+      "status": "passed",
+      "exit_code": 0,
+      "duration_s": 0.4,
+      "counts": null,
+      "tail": [
+        "=== 混淆矩阵（期望 → 实际）===",
+        "confirm  → confirm  3",
+        "pass     → pass     12",
+        "reject   → reject   4"
+      ]
+    },
+    {
+      "name": "eval_rules_ext",
+      "cmd": "eval/run_eval.py --cases eval/cases_ext.jsonl",
+      "status": "passed",
+      "exit_code": 0,
+      "duration_s": 0.4,
+      "counts": null,
+      "tail": [
+        "=== 混淆矩阵（期望 → 实际）===",
+        "confirm  → confirm  6",
+        "pass     → pass     8",
+        "reject   → reject   7"
+      ]
+    },
+    {
+      "name": "check_match",
+      "cmd": "scripts/check_match.py",
+      "status": "passed",
+      "exit_code": 0,
+      "duration_s": 0.4,
+      "counts": [
+        20,
+        20
+      ],
+      "tail": [
+        "[PASS] 两字符技能不做子串匹配：简历 Go 不应命中 Django 岗",
+        "[PASS] 年限阶梯递减：74.0 > 64.0 > 57.0",
+        "[PASS] 年限超出不扣分：74.0 == 74.0",
+        "20/20 通过"
+      ]
+    },
+    {
+      "name": "check_radar",
+      "cmd": "scripts/check_radar.py",
+      "status": "passed",
+      "exit_code": 0,
+      "duration_s": 1.3,
+      "counts": [
+        57,
+        57
+      ],
+      "tail": [
+        "[PASS] 单岗位判定带公司分档",
+        "[PASS] 单岗位与列表判定一致",
+        "[PASS] 不存在的岗位返回 404",
+        "57/57 通过"
+      ]
+    },
+    {
+      "name": "check_jd_text",
+      "cmd": "scripts/check_jd_text.py",
+      "status": "passed",
+      "exit_code": 0,
+      "duration_s": 1.0,
+      "counts": [
+        2020,
+        2020
+      ],
+      "tail": [
+        "[PASS] 平台标签识别 7/7",
+        "[PASS] 薪资字段守卫 10/10（残缺值置空、面议保留）",
+        "样本 362 条（其中可做前后对比的 321 条）",
+        "2020/2020 通过"
+      ]
+    },
+    {
+      "name": "check_jd_guard",
+      "cmd": "scripts/check_jd_guard.py",
+      "status": "passed",
+      "exit_code": 0,
+      "duration_s": 0.1,
+      "counts": [
+        50,
+        50
+      ],
+      "tail": [
+        "[PASS] 连续两次清理结果一致",
+        "[PASS] 空输入不崩",
+        "[PASS] None 输入不崩",
+        "50/50 通过"
+      ]
+    },
+    {
+      "name": "check_ats",
+      "cmd": "scripts/check_ats.py",
+      "status": "passed",
+      "exit_code": 0,
+      "duration_s": 0.9,
+      "counts": [
+        35,
+        35
+      ],
+      "tail": [
+        "[PASS] 报告带文件名",
+        "[PASS] 报告带统计",
+        "[PASS] 计数三项齐全",
+        "35/35 通过"
+      ]
+    },
+    {
+      "name": "check_factcheck",
+      "cmd": "scripts/check_factcheck.py",
+      "status": "passed",
+      "exit_code": 0,
+      "duration_s": 0.1,
+      "counts": [
+        20,
+        20
+      ],
+      "tail": [
+        "拦下原因：新增数字「1亿」，原文中未出现",
+        "[PASS] 拦截伪造：负责→主导（抬高）",
+        "拦下原因：抬高了职责程度（「主导」在描述这件事的原文里没有）",
+        "20/20 通过"
+      ]
+    },
+    {
+      "name": "check_after",
+      "cmd": "scripts/check_after.py",
+      "status": "passed",
+      "exit_code": 0,
+      "duration_s": 21.7,
+      "counts": [
+        27,
+        27
+      ],
+      "tail": [
+        "2026-12-17 00:48:26,403 WARNING psycopg.pool: couldn't stop thread 'pool-1-worker-2' within 5.0 seconds",
+        "2026-12-17 00:48:26,403 WARNING psycopg.pool: hint: you can try to call 'close()' explicitly or to use the pool as context manager",
+        "2026-12-17 00:48:31,412 WARNING psycopg.pool: couldn't stop thread 'pool-1-scheduler' within 5.0 seconds",
+        "2026-12-17 00:48:31,412 WARNING psycopg.pool: hint: you can try to call 'close()' explicitly or to use the pool as context manager"
+      ]
+    },
+    {
+      "name": "check_fuzz",
+      "cmd": "scripts/check_fuzz.py",
+      "status": "passed",
+      "exit_code": 0,
+      "duration_s": 49.5,
+      "counts": [
+        33,
+        33
+      ],
+      "tail": [
+        "2026-12-17 00:49:15,845 WARNING psycopg.pool: couldn't stop thread 'pool-1-worker-2' within 5.0 seconds",
+        "2026-12-17 00:49:15,845 WARNING psycopg.pool: hint: you can try to call 'close()' explicitly or to use the pool as context manager",
+        "2026-12-17 00:49:20,852 WARNING psycopg.pool: couldn't stop thread 'pool-1-scheduler' within 5.0 seconds",
+        "2026-12-17 00:49:20,852 WARNING psycopg.pool: hint: you can try to call 'close()' explicitly or to use the pool as context manager"
+      ]
+    },
+    {
+      "name": "check_failover",
+      "cmd": "scripts/check_failover.py",
+      "status": "passed",
+      "exit_code": 0,
+      "duration_s": 1.0,
+      "counts": [
+        13,
+        13
+      ],
+      "tail": [
+        "意图规划失败：模拟网关 503 不可用",
+        "语义判定失败，本次仅用规则匹配：模拟语义判定超时",
+        "回复生成失败，退回模板：模拟网关 503 不可用",
+        "意图规划失败：模拟网关 503 不可用"
+      ]
+    },
+    {
+      "name": "check_eval_harness",
+      "cmd": "scripts/check_eval_harness.py",
+      "status": "passed",
+      "exit_code": 0,
+      "duration_s": 0.7,
+      "counts": [
+        12,
+        12
+      ],
+      "tail": [
+        "== ② run_scenarios：--resume 路径解析与已通过场景过滤 ==",
+        "[PASS] 只跳过 ok=True 的场景（failed 保留重跑）",
+        "[PASS] run_scenarios EXPECT_KEYS 完整",
+        "12/12 通过"
+      ]
+    },
+    {
+      "name": "check_episode_recall",
+      "cmd": "scripts/check_episode_recall.py",
+      "status": "passed",
+      "exit_code": 0,
+      "duration_s": 0.5,
+      "counts": [
+        12,
+        12
+      ],
+      "tail": [
+        "[PASS] hit_count=0 时频次项为 0（不看 last_hit_at）",
+        "[PASS] 未来时间不奖励（衰减按 1.0）",
+        "[PASS] created_at 缺失按不过期处理",
+        "12/12 通过"
+      ]
+    },
+    {
+      "name": "check_layout",
+      "cmd": "scripts/check_layout.py",
+      "status": "passed",
+      "exit_code": 0,
+      "duration_s": 0.4,
+      "counts": [
+        6,
+        6
+      ],
+      "tail": [
+        "[PASS] 侧边栏短标签 → 左栏整体在前",
+        "[PASS] 旋转文本 → 排到最后",
+        "[PASS] 端到端 PDF 提取",
+        "6/6 通过"
+      ]
+    },
+    {
+      "name": "check_contract",
+      "cmd": "scripts/check_contract.py",
+      "status": "passed",
+      "exit_code": 0,
+      "duration_s": 0.1,
+      "counts": [
+        15,
+        15
+      ],
+      "tail": [
+        "PASS  匹配页的岗位数由 JS 填充",
+        "PASS  存在 hashchange 处理",
+        "PASS  未知视图会跳回首页",
+        "15/15 通过"
+      ]
+    },
+    {
+      "name": "check_autopilot",
+      "cmd": "scripts/check_autopilot.py",
+      "status": "passed",
+      "exit_code": 0,
+      "duration_s": 1.0,
+      "counts": null,
+      "tail": [
+        "PASS 资历不符 fit 封顶 40",
+        "INFO fixture：198 岗位，规则通过/待确认 26，其中资历闸门拦下 1：高级ai工程师",
+        "PASS 假模型端到端能产出判定  (25 个)",
+        "全部通过"
+      ]
+    },
+    {
+      "name": "check_dialogue",
+      "cmd": "scripts/check_dialogue.py",
+      "status": "passed",
+      "exit_code": 0,
+      "duration_s": 20.6,
+      "counts": [
+        26,
+        26
+      ],
+      "tail": [
+        "couldn't stop thread 'pool-1-worker-2' within 5.0 seconds",
+        "hint: you can try to call 'close()' explicitly or to use the pool as context manager",
+        "couldn't stop thread 'pool-1-scheduler' within 5.0 seconds",
+        "hint: you can try to call 'close()' explicitly or to use the pool as context manager"
+      ]
+    },
+    {
+      "name": "check_runtime",
+      "cmd": "scripts/check_runtime.py",
+      "status": "passed",
+      "exit_code": 0,
+      "duration_s": 0.5,
+      "counts": [
+        23,
+        23
+      ],
+      "tail": [
+        "23/23 通过",
+        "[STDERR]",
+        "重规划调用失败，按 continue 处理：模型挂了",
+        "重规划调用失败，按 continue 处理：模型挂了"
+      ]
+    },
+    {
+      "name": "check_plan_rewire",
+      "cmd": "scripts/check_plan_rewire.py",
+      "status": "passed",
+      "exit_code": 0,
+      "duration_s": 0.9,
+      "counts": [
+        6,
+        6
+      ],
+      "tail": [
+        "PASS  首轮 0 命中 → 跳过改简历（检索没有方向对口的岗位，跳过）",
+        "PASS  重检索有命中 → 应执行改简历（）",
+        "PASS  _handle_multi_goal 无未定义变量",
+        "6/6 通过"
+      ]
+    },
+    {
+      "name": "check_recall",
+      "cmd": "scripts/check_recall.py",
+      "status": "passed",
+      "exit_code": 0,
+      "duration_s": 21.7,
+      "counts": [
+        26,
+        26
+      ],
+      "tail": [
+        "couldn't stop thread 'pool-1-worker-2' within 5.0 seconds",
+        "hint: you can try to call 'close()' explicitly or to use the pool as context manager",
+        "couldn't stop thread 'pool-1-scheduler' within 5.0 seconds",
+        "hint: you can try to call 'close()' explicitly or to use the pool as context manager"
+      ]
+    },
+    {
+      "name": "check_semantic",
+      "cmd": "scripts/check_semantic.py",
+      "status": "passed",
+      "exit_code": 0,
+      "duration_s": 0.9,
+      "counts": [
+        53,
+        53
+      ],
+      "tail": [
+        "PASS  缺 4 项具体技术栈时不被能力词凑数通过",
+        "PASS  否决理由点明了具体技术栈缺失",
+        "PASS  能力类要求（自动化测试经验 ← pytest）语义补上后通过",
+        "53/53 通过"
+      ]
+    },
+    {
+      "name": "check_memory_wired",
+      "cmd": "scripts/check_memory_wired.py",
+      "status": "passed",
+      "exit_code": 0,
+      "duration_s": 21.6,
+      "counts": [
+        65,
+        65
+      ],
+      "tail": [
+        "2026-12-17 00:50:25,859 WARNING psycopg.pool: couldn't stop thread 'pool-1-worker-2' within 5.0 seconds",
+        "2026-12-17 00:50:25,859 WARNING psycopg.pool: hint: you can try to call 'close()' explicitly or to use the pool as context manager",
+        "2026-12-17 00:50:30,873 WARNING psycopg.pool: couldn't stop thread 'pool-1-scheduler' within 5.0 seconds",
+        "2026-12-17 00:50:30,873 WARNING psycopg.pool: hint: you can try to call 'close()' explicitly or to use the pool as context manager"
+      ]
+    },
+    {
+      "name": "check_tasks",
+      "cmd": "scripts/check_tasks.py",
+      "status": "passed",
+      "exit_code": 0,
+      "duration_s": 20.6,
+      "counts": [
+        20,
+        20
+      ],
+      "tail": [
+        "couldn't stop thread 'pool-1-worker-2' within 5.0 seconds",
+        "hint: you can try to call 'close()' explicitly or to use the pool as context manager",
+        "couldn't stop thread 'pool-1-scheduler' within 5.0 seconds",
+        "hint: you can try to call 'close()' explicitly or to use the pool as context manager"
+      ]
+    },
+    {
+      "name": "check_gap",
+      "cmd": "scripts/check_gap.py",
+      "status": "passed",
+      "exit_code": 0,
+      "duration_s": 21.0,
+      "counts": [
+        23,
+        23
+      ],
+      "tail": [
+        "couldn't stop thread 'pool-1-worker-2' within 5.0 seconds",
+        "hint: you can try to call 'close()' explicitly or to use the pool as context manager",
+        "couldn't stop thread 'pool-1-scheduler' within 5.0 seconds",
+        "hint: you can try to call 'close()' explicitly or to use the pool as context manager"
+      ]
+    },
+    {
+      "name": "check_discover",
+      "cmd": "scripts/check_discover.py",
+      "status": "passed",
+      "exit_code": 0,
+      "duration_s": 1.3,
+      "counts": [
+        49,
+        49
+      ],
+      "tail": [
+        "[PASS] 认不出的城市返回 None",
+        "[PASS] seed_urls 覆盖三平台 × 两城",
+        "[PASS] seed_urls 每条带 platform/city/url",
+        "49/49 通过"
+      ]
+    },
+    {
+      "name": "check_mcp",
+      "cmd": "scripts/check_mcp.py",
+      "status": "passed",
+      "exit_code": 0,
+      "duration_s": 2.5,
+      "counts": [
+        11,
+        11
+      ],
+      "tail": [
+        "[PASS] job_verdict 返回闸门与匹配",
+        "[PASS] skill_gap_priority 返回聚合清单",
+        "[PASS] 不存在的岗位返回 404 人话（不是堆栈）",
+        "11/11 通过"
+      ]
+    },
+    {
+      "name": "check_tailor_pii",
+      "cmd": "scripts/check_tailor_pii.py",
+      "status": "passed",
+      "exit_code": 0,
+      "duration_s": 0.9,
+      "counts": [
+        6,
+        6
+      ],
+      "tail": [
+        "PASS  联系方式段落全部受保护（6 个）",
+        "PASS  改手机号的请求被拦（或在保护集内）",
+        "PASS  学校段落受保护",
+        "6/6 通过"
+      ]
+    },
+    {
+      "name": "check_pdf_convert",
+      "cmd": "scripts/check_pdf_convert.py data/fixtures/resumes/standard.pdf",
+      "status": "passed",
+      "exit_code": 0,
+      "duration_s": 0.6,
+      "counts": null,
+      "tail": [
+        "[INFO] (1/1) Page 1",
+        "[INFO] Terminated in 0.06s.",
+        "[INFO] PDF 转 DOCX 完成：9 段（正文 9 / 表格 0）",
+        "[INFO] 已修正转换后排版 8 处（表格 8 + 段落合并 0）"
+      ]
+    },
+    {
+      "name": "check_embed_cache",
+      "cmd": "scripts/check_embed_cache.py",
+      "status": "passed",
+      "exit_code": 0,
+      "duration_s": 0.8,
+      "counts": null,
+      "tail": [
+        "第一次编码后: 2412 条（新增 4）",
+        "第二次编码（内存已清空，应靠库命中）",
+        "两次结果一致: True | 新增写入: 4（应为 4）",
+        "结果: PASS"
+      ]
+    },
+    {
+      "name": "check_search",
+      "cmd": "scripts/check_search.py",
+      "status": "passed",
+      "exit_code": 0,
+      "duration_s": 0.8,
+      "counts": [
+        50,
+        50
+      ],
+      "tail": [
+        "[PASS] 有 search_api_key",
+        "[PASS] 有 search_timeout_s",
+        "[PASS] search_max_queries 是正整数",
+        "50/50 通过"
+      ]
+    },
+    {
+      "name": "check_api",
+      "cmd": "scripts/check_api.py",
+      "status": "passed",
+      "exit_code": 0,
+      "duration_s": 0.4,
+      "counts": [
+        26,
+        26
+      ],
+      "tail": [
+        "[PASS] POST /api/profile/observe",
+        "[PASS] 闲聊被规则预筛挡住（没有调用模型）",
+        "[PASS] 不存在的简历返回 404",
+        "26/26 通过"
+      ]
+    }
+  ]
+}

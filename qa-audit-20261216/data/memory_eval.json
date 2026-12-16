@@ -1,0 +1,494 @@
+{
+  "summary": {
+    "generated_at": "2026-12-17T00:24:34+0800",
+    "fresh_subset": {
+      "n": 10,
+      "recall@1": 1.0,
+      "recall@3": 1.0
+    },
+    "queries": 13,
+    "recall@1": 1.0,
+    "recall@3": 1.0,
+    "mrr": 1.0,
+    "recall_at_1_count": "13/13",
+    "recall_at_3_count": "13/13",
+    "irrelevant_queries": 6,
+    "irrelevant_injected": 0,
+    "noise_injection_rate": 0.0,
+    "latency_ms_p50": 9.9,
+    "latency_ms_max": 255.3,
+    "new_vs_old": {
+      "new_rank": 1,
+      "old_rank": 2,
+      "returned_ids": [
+        16,
+        15
+      ],
+      "expected_ids": {
+        "q_cd_old": 15,
+        "q_cd_new": 16
+      }
+    },
+    "repeat_stability_ranks": [
+      1,
+      1,
+      1,
+      1,
+      1
+    ],
+    "remote_model_used": false
+  },
+  "results": [
+    {
+      "query": "广州AI应用开发实习面试都问什么",
+      "expected": "q_ai_gz",
+      "expected_id": 3,
+      "returned_ids": [
+        3,
+        14,
+        9
+      ],
+      "returned_topics": [
+        "广州AI应用开发实习面试复盘",
+        "技术面项目深挖高频问题",
+        "RAG项目面试高频问题"
+      ],
+      "rank": 1,
+      "recall@1": true,
+      "recall@3": true,
+      "scores": [
+        [
+          0.7979,
+          0.819
+        ],
+        [
+          0.6104,
+          0.608
+        ],
+        [
+          0.6081,
+          0.602
+        ]
+      ],
+      "ms": 255.3,
+      "status": 200
+    },
+    {
+      "query": "深圳后端实习生offer薪资怎么谈",
+      "expected": "q_sz_backend",
+      "expected_id": 4,
+      "returned_ids": [
+        4,
+        1,
+        12
+      ],
+      "returned_topics": [
+        "深圳后端实习Offer薪资谈判",
+        "评估深圳AI Agent后端岗位匹配",
+        "实习到岗时间与HR沟通"
+      ],
+      "rank": 1,
+      "recall@1": true,
+      "recall@3": true,
+      "scores": [
+        [
+          0.8559,
+          0.879
+        ],
+        [
+          0.6151,
+          0.65
+        ],
+        [
+          0.5625,
+          0.584
+        ]
+      ],
+      "ms": 13.5,
+      "status": 200
+    },
+    {
+      "query": "简历项目经历怎么量化",
+      "expected": "q_resume_star",
+      "expected_id": 5,
+      "returned_ids": [
+        5,
+        3,
+        14
+      ],
+      "returned_topics": [
+        "简历项目经历STAR量化改写",
+        "广州AI应用开发实习面试复盘",
+        "技术面项目深挖高频问题"
+      ],
+      "rank": 1,
+      "recall@1": true,
+      "recall@3": true,
+      "scores": [
+        [
+          0.7045,
+          0.707
+        ],
+        [
+          0.5706,
+          0.555
+        ],
+        [
+          0.5425,
+          0.529
+        ]
+      ],
+      "ms": 9.8,
+      "status": 200
+    },
+    {
+      "query": "算法笔试怎么准备刷题",
+      "expected": "q_algorithm",
+      "expected_id": 6,
+      "returned_ids": [
+        6,
+        3
+      ],
+      "returned_topics": [
+        "算法笔试刷题计划",
+        "广州AI应用开发实习面试复盘"
+      ],
+      "rank": 1,
+      "recall@1": true,
+      "recall@3": true,
+      "scores": [
+        [
+          0.781,
+          0.816
+        ],
+        [
+          0.5579,
+          0.54
+        ]
+      ],
+      "ms": 8.6,
+      "status": 200
+    },
+    {
+      "query": "产品经理实习岗位有哪些坑",
+      "expected": "q_pm",
+      "expected_id": 7,
+      "returned_ids": [
+        7,
+        4,
+        12
+      ],
+      "returned_topics": [
+        "产品经理实习岗位避坑",
+        "深圳后端实习Offer薪资谈判",
+        "实习到岗时间与HR沟通"
+      ],
+      "rank": 1,
+      "recall@1": true,
+      "recall@3": true,
+      "scores": [
+        [
+          0.7399,
+          0.801
+        ],
+        [
+          0.5852,
+          0.564
+        ],
+        [
+          0.57,
+          0.592
+        ]
+      ],
+      "ms": 9.9,
+      "status": 200
+    },
+    {
+      "query": "国企校招时间线是什么时候",
+      "expected": "q_soe",
+      "expected_id": 8,
+      "returned_ids": [
+        8,
+        12
+      ],
+      "returned_topics": [
+        "国企校招时间线与批次",
+        "实习到岗时间与HR沟通"
+      ],
+      "rank": 1,
+      "recall@1": true,
+      "recall@3": true,
+      "scores": [
+        [
+          0.6848,
+          0.753
+        ],
+        [
+          0.5277,
+          0.543
+        ]
+      ],
+      "ms": 9.9,
+      "status": 200
+    },
+    {
+      "query": "RAG项目面试会问哪些问题",
+      "expected": "q_rag_interview",
+      "expected_id": 9,
+      "returned_ids": [
+        9,
+        3,
+        14
+      ],
+      "returned_topics": [
+        "RAG项目面试高频问题",
+        "广州AI应用开发实习面试复盘",
+        "技术面项目深挖高频问题"
+      ],
+      "rank": 1,
+      "recall@1": true,
+      "recall@3": true,
+      "scores": [
+        [
+          0.789,
+          0.812
+        ],
+        [
+          0.6847,
+          0.687
+        ],
+        [
+          0.6405,
+          0.643
+        ]
+      ],
+      "ms": 9.8,
+      "status": 200
+    },
+    {
+      "query": "怎么识别外包岗位",
+      "expected": "q_outsourcing",
+      "expected_id": 10,
+      "returned_ids": [
+        10,
+        2
+      ],
+      "returned_topics": [
+        "外包岗位识别与筛选",
+        "求职助手模型身份询问"
+      ],
+      "rank": 1,
+      "recall@1": true,
+      "recall@3": true,
+      "scores": [
+        [
+          0.6748,
+          0.756
+        ],
+        [
+          0.5281,
+          0.544
+        ]
+      ],
+      "ms": 9.7,
+      "status": 200
+    },
+    {
+      "query": "佛山制造业IT岗位怎么样",
+      "expected": "q_foshan_manufacturing",
+      "expected_id": 11,
+      "returned_ids": [
+        11,
+        1
+      ],
+      "returned_topics": [
+        "佛山制造业IT岗位对比",
+        "评估深圳AI Agent后端岗位匹配"
+      ],
+      "rank": 1,
+      "recall@1": true,
+      "recall@3": true,
+      "scores": [
+        [
+          0.7108,
+          0.821
+        ],
+        [
+          0.5474,
+          0.571
+        ]
+      ],
+      "ms": 10.2,
+      "status": 200
+    },
+    {
+      "query": "实习到岗时间怎么和HR沟通",
+      "expected": "q_onboard",
+      "expected_id": 12,
+      "returned_ids": [
+        12,
+        4,
+        7
+      ],
+      "returned_topics": [
+        "实习到岗时间与HR沟通",
+        "深圳后端实习Offer薪资谈判",
+        "产品经理实习岗位避坑"
+      ],
+      "rank": 1,
+      "recall@1": true,
+      "recall@3": true,
+      "scores": [
+        [
+          0.784,
+          0.841
+        ],
+        [
+          0.6645,
+          0.657
+        ],
+        [
+          0.5869,
+          0.623
+        ]
+      ],
+      "ms": 10.1,
+      "status": 200
+    },
+    {
+      "query": "群面有什么技巧",
+      "expected": "q_group_interview",
+      "expected_id": 13,
+      "returned_ids": [
+        13,
+        14
+      ],
+      "returned_topics": [
+        "群面无领导小组讨论技巧",
+        "技术面项目深挖高频问题"
+      ],
+      "rank": 1,
+      "recall@1": true,
+      "recall@3": true,
+      "scores": [
+        [
+          0.6934,
+          0.714
+        ],
+        [
+          0.5492,
+          0.537
+        ]
+      ],
+      "ms": 9.5,
+      "status": 200
+    },
+    {
+      "query": "技术面项目深挖会问什么",
+      "expected": "q_tech_deep_dive",
+      "expected_id": 14,
+      "returned_ids": [
+        14,
+        9,
+        3
+      ],
+      "returned_topics": [
+        "技术面项目深挖高频问题",
+        "RAG项目面试高频问题",
+        "广州AI应用开发实习面试复盘"
+      ],
+      "rank": 1,
+      "recall@1": true,
+      "recall@3": true,
+      "scores": [
+        [
+          0.787,
+          0.813
+        ],
+        [
+          0.6026,
+          0.595
+        ],
+        [
+          0.6008,
+          0.59
+        ]
+      ],
+      "ms": 10.4,
+      "status": 200
+    },
+    {
+      "query": "成都嵌入式实习通勤住哪里",
+      "expected": "q_cd_new",
+      "expected_id": 16,
+      "returned_ids": [
+        16,
+        15
+      ],
+      "returned_topics": [
+        "成都嵌入式实习通勤与住宿(新)",
+        "成都嵌入式实习通勤与住宿(旧)"
+      ],
+      "rank": 1,
+      "recall@1": true,
+      "recall@3": true,
+      "scores": [
+        [
+          0.8449,
+          0.87
+        ],
+        [
+          0.7675,
+          0.886
+        ]
+      ],
+      "ms": 10.7,
+      "status": 200,
+      "old_rank": 2
+    }
+  ],
+  "irrelevant": [
+    {
+      "query": "火星表面大气成分是什么",
+      "count": 0,
+      "topics": [],
+      "scores": [],
+      "status": 200
+    },
+    {
+      "query": "量子纠缠的数学证明",
+      "count": 0,
+      "topics": [],
+      "scores": [],
+      "status": 200
+    },
+    {
+      "query": "计算流体力学有限元网格划分",
+      "count": 0,
+      "topics": [],
+      "scores": [],
+      "status": 200
+    },
+    {
+      "query": "中世纪欧洲城堡建筑结构",
+      "count": 0,
+      "topics": [],
+      "scores": [],
+      "status": 200
+    },
+    {
+      "query": "癌细胞凋亡信号通路",
+      "count": 0,
+      "topics": [],
+      "scores": [],
+      "status": 200
+    },
+    {
+      "query": "船舶柴油机推进原理",
+      "count": 0,
+      "topics": [],
+      "scores": [],
+      "status": 200
+    }
+  ]
+}

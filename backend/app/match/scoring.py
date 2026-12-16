@@ -112,6 +112,12 @@ def score_experience(resume_years: float | None, job: dict) -> tuple[ScorePart, 
     """
     exp_min = job.get("exp_min")
     years = resume_years if resume_years is not None else 0.0
+    if job.get("_ignore_experience"):
+        return (
+            ScorePart("经验年限", float(EXPERIENCE_POINTS), EXPERIENCE_POINTS,
+                      "已放宽年限要求（探索口径）"),
+            None,
+        )
 
     if exp_min is None:
         # 实习岗没写年限要求 = 本来就不要求经验，给满分。

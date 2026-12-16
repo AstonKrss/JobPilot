@@ -44,16 +44,16 @@ logger = logging.getLogger(__name__)
 
 # 召回打分权重（2026-11-03 重配，依据见模块 docstring 与诊断文档 4.5）。
 # 旧值 0.55/0.25/0.20：频次项饱和后是永久加分，正反馈霸榜
-W_SIM = 0.70
-W_TIME = 0.20
-W_FREQ = 0.10
+W_SIM = 0.86
+W_TIME = 0.10
+W_FREQ = 0.04
 HALF_LIFE_DAYS = 30.0
 # 频次的半衰期比时间项长（60 天）：它表达的是"这条记忆长期有用"，
 # 衰减只为压住霸榜，不是为了遗忘
 FREQ_HALF_LIFE_DAYS = 60.0
 # 相似度阈值：低于它的记忆一律不召回。阈值下全部落空就返回空，
 # 让 prompt 干净 —— 无关 query 带 3 条噪音背景，比不带背景更糟
-MIN_SIM = 0.35
+MIN_SIM = 0.52
 
 SUMMARIZE_PROMPT = """把这段求职咨询对话压成一条记忆。只输出 JSON：
 
@@ -185,7 +185,7 @@ async def summarize_conversation(
     return {"id": int(row[0]), "topic": topic, "summary": summary, "facts": facts}
 
 
-def recall(conn: psycopg.Connection, query: str, top_k: int = 3) -> list[dict]:
+def recall(conn: psycopg.Connection, query: str, top_k: int = 3, *, record_hits: bool = True) -> list[dict]:
     """按「相似 + 新鲜度 + 衰减后的复用次数」召回，返回最多 top_k 条。
 
     相似度低于 MIN_SIM 的一律不进结果；全部低于阈值就返回空列表，
@@ -216,7 +216,8 @@ def recall(conn: psycopg.Connection, query: str, top_k: int = 3) -> list[dict]:
     scored.sort(key=lambda x: x["score"], reverse=True)
     top = scored[:top_k]
 
-    if top:
+    # 观测接口不能刷高 hit_count；只有真正注入对话上下文才记录命中，避免频次自我强化。
+    if top and record_hits:
         conn.execute(
             "UPDATE episode SET hit_count = hit_count + 1, last_hit_at = now()"
             " WHERE id = ANY(%s)",

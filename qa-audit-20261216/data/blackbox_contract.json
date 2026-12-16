@@ -1,0 +1,3321 @@
+{
+  "summary": {
+    "generated_at": "2026-12-17T00:30:25+0800",
+    "total": 208,
+    "passed": 208,
+    "failed": 0,
+    "pass_rate": 100.0,
+    "by_group": {
+      "setup": {
+        "total": 7,
+        "passed": 7,
+        "failed": 0
+      },
+      "01-system": {
+        "total": 36,
+        "passed": 36,
+        "failed": 0
+      },
+      "02-read": {
+        "total": 87,
+        "passed": 87,
+        "failed": 0
+      },
+      "03-negative": {
+        "total": 56,
+        "passed": 56,
+        "failed": 0
+      },
+      "04-security": {
+        "total": 8,
+        "passed": 8,
+        "failed": 0
+      },
+      "05-performance": {
+        "total": 14,
+        "passed": 14,
+        "failed": 0
+      }
+    },
+    "perf": [
+      {
+        "path": "/health",
+        "ok": true,
+        "statuses": [
+          200,
+          200,
+          200,
+          200,
+          200
+        ],
+        "p50_ms": 1.0,
+        "max_ms": 2.1,
+        "runs_ms": [
+          2.1,
+          1.0,
+          1.5,
+          1.0,
+          1.0
+        ]
+      },
+      {
+        "path": "/",
+        "ok": true,
+        "statuses": [
+          200,
+          200,
+          200,
+          200,
+          200
+        ],
+        "p50_ms": 3.0,
+        "max_ms": 3.4,
+        "runs_ms": [
+          3.0,
+          2.5,
+          3.4,
+          3.0,
+          2.0
+        ]
+      },
+      {
+        "path": "/api/jobs?limit=20",
+        "ok": true,
+        "statuses": [
+          200,
+          200,
+          200,
+          200,
+          200
+        ],
+        "p50_ms": 2.5,
+        "max_ms": 3.4,
+        "runs_ms": [
+          3.0,
+          2.5,
+          3.4,
+          2.5,
+          2.5
+        ]
+      },
+      {
+        "path": "/api/jobs/871",
+        "ok": true,
+        "statuses": [
+          200,
+          200,
+          200,
+          200,
+          200
+        ],
+        "p50_ms": 2.0,
+        "max_ms": 2.7,
+        "runs_ms": [
+          2.0,
+          1.0,
+          2.0,
+          1.0,
+          2.7
+        ]
+      },
+      {
+        "path": "/api/radar?limit=80",
+        "ok": true,
+        "statuses": [
+          200,
+          200,
+          200,
+          200,
+          200
+        ],
+        "p50_ms": 200.6,
+        "max_ms": 293.6,
+        "runs_ms": [
+          181.0,
+          200.6,
+          197.4,
+          211.3,
+          293.6
+        ]
+      },
+      {
+        "path": "/api/resumes/42/matches?force=false",
+        "ok": true,
+        "statuses": [
+          200,
+          200,
+          200,
+          200,
+          200
+        ],
+        "p50_ms": 31.8,
+        "max_ms": 33.2,
+        "runs_ms": [
+          31.8,
+          33.2,
+          31.4,
+          32.8,
+          31.1
+        ]
+      },
+      {
+        "path": "/api/resumes/42/job-scores",
+        "ok": true,
+        "statuses": [
+          200,
+          200,
+          200,
+          200,
+          200
+        ],
+        "p50_ms": 152.7,
+        "max_ms": 156.8,
+        "runs_ms": [
+          152.1,
+          153.7,
+          156.8,
+          152.7,
+          151.0
+        ]
+      },
+      {
+        "path": "/api/applications/stats",
+        "ok": true,
+        "statuses": [
+          200,
+          200,
+          200,
+          200,
+          200
+        ],
+        "p50_ms": 2.0,
+        "max_ms": 3.0,
+        "runs_ms": [
+          3.0,
+          2.5,
+          2.0,
+          2.0,
+          1.5
+        ]
+      },
+      {
+        "path": "/api/memory/overview",
+        "ok": true,
+        "statuses": [
+          200,
+          200,
+          200,
+          200,
+          200
+        ],
+        "p50_ms": 2.0,
+        "max_ms": 2.6,
+        "runs_ms": [
+          2.6,
+          2.0,
+          2.0,
+          1.0,
+          2.5
+        ]
+      },
+      {
+        "path": "/api/autopilot/settings",
+        "ok": true,
+        "statuses": [
+          200,
+          200,
+          200,
+          200,
+          200
+        ],
+        "p50_ms": 2.5,
+        "max_ms": 3.6,
+        "runs_ms": [
+          3.0,
+          2.0,
+          3.6,
+          2.5,
+          2.0
+        ]
+      },
+      {
+        "path": "/api/autopilot/plan",
+        "ok": true,
+        "statuses": [
+          200,
+          200,
+          200,
+          200,
+          200
+        ],
+        "p50_ms": 4.6,
+        "max_ms": 6.0,
+        "runs_ms": [
+          4.0,
+          4.6,
+          4.0,
+          6.0,
+          5.7
+        ]
+      },
+      {
+        "path": "/api/tasks?limit=20",
+        "ok": true,
+        "statuses": [
+          200,
+          200,
+          200,
+          200,
+          200
+        ],
+        "p50_ms": 2.0,
+        "max_ms": 3.0,
+        "runs_ms": [
+          3.0,
+          2.0,
+          2.5,
+          2.0,
+          2.0
+        ]
+      },
+      {
+        "concurrency_40": {
+          "ok": 40,
+          "total_s": 1.0
+        }
+      }
+    ],
+    "asset_bytes": {
+      "/": 40367,
+      "/app.js": 190694,
+      "/autopilot.js": 36296,
+      "/style.css": 71796,
+      "/css/base.css": 31528,
+      "/css/views.css": 39062
+    }
+  },
+  "checks": [
+    {
+      "id": "BB-001",
+      "group": "setup",
+      "name": "取简历列表",
+      "passed": true,
+      "detail": "{\"count\":11,\"items\":[{\"id\":42,\"file_name\":\"软件工程师-方镇涛.pdf\",\"parse_status\":\"done\",\"source_kind\":\"text_layer\",\"page_count\":2,\"parse_error\":null,\"created_at\":\"2026-12-14T15:20:53.629571+08:00\",\"is_default\":true,\"has_profile\":true},{\"id\":48,\"file_name\":\"C_周砚清_AI 应用 - 数据方向实习.pdf\",\"parse_status\":\"done\",\"source_kind\":\"text_layer\",\"page_count\":1,\"parse_error\":null,\"created_at\":\"2026-12-14T23:51:50.129463+08:00\",\"is_default\":false,\"has_profile\":true},{\"id\":47,\"file_name\":\"B_林书瑶_前端开发校招.pdf\",\"parse_status\":",
+      "method": "GET",
+      "url": "/api/resumes",
+      "status": 200,
+      "expected": [
+        200
+      ],
+      "ms": 4.0
+    },
+    {
+      "id": "BB-002",
+      "group": "setup",
+      "name": "取岗位列表",
+      "passed": true,
+      "detail": "{\"count\":10,\"items\":[{\"id\":871,\"source\":\"boss\",\"url\":\"https://www.zhipin.com/job_detail/5803f1c4c539c81e0n150tW_FVFQ.html\",\"title\":\"前端开发工程师（实习）\",\"company\":\"精宇创\",\"city\":\"佛山\",\"job_nature\":\"实习\",\"edu_level\":\"大专\",\"exp_min\":0,\"exp_max\":null,\"must_have_skills\":[],\"nice_to_have_skills\":[],\"created_at\":\"2026-12-16T23:10:32.304606+08:00\",\"detail_level\":\"digest\",\"graduate_years\":[],\"integrity\":null,\"has_profile\":true},{\"id\":870,\"source\":\"boss\",\"url\":\"https://www.zhipin.com/job_detail/13107378da6077d10n1839",
+      "method": "GET",
+      "url": "/api/jobs?limit=10",
+      "status": 200,
+      "expected": [
+        200
+      ],
+      "ms": 2.5
+    },
+    {
+      "id": "BB-003",
+      "group": "setup",
+      "name": "取会话列表",
+      "passed": true,
+      "detail": "{\"items\":[{\"id\":1034,\"title\":\"正常\",\"updated_at\":\"2026-12-17T00:23:13.772174+08:00\",\"messages\":2},{\"id\":1033,\"title\":\"正常\",\"updated_at\":\"2026-12-17T00:23:13.716678+08:00\",\"messages\":2},{\"id\":1032,\"title\":\"岗位岗位岗位岗位岗位岗位岗位岗位岗位岗位岗位岗位岗位岗位岗位\",\"updated_at\":\"2026-12-17T00:23:08.734351+08:00\",\"messages\":2},{\"id\":1031,\"title\":\"\\u0001\\u0002正常请求\",\"updated_at\":\"2026-12-17T00:22:39.587621+08:00\",\"messages\":2},{\"id\":1030,\"title\":\"<script>alert(1)</script>\",\"updated_at\":\"2026-12-16T22:22:17.744543+08:00\",\"messages",
+      "method": "GET",
+      "url": "/api/chat",
+      "status": 200,
+      "expected": [
+        200
+      ],
+      "ms": 5.2
+    },
+    {
+      "id": "BB-004",
+      "group": "setup",
+      "name": "取投递列表",
+      "passed": true,
+      "detail": "{\"count\":22,\"counts\":{\"applied\":22},\"status_labels\":{\"candidate\":\"未投\",\"applied\":\"已投\"},\"items\":[{\"id\":25,\"job_id\":658,\"status\":\"applied\",\"note\":\"Autopilot 自动打招呼\",\"created_at\":\"2026-12-16T17:11:51.771888+08:00\",\"updated_at\":\"2026-12-16T17:11:51.771888+08:00\",\"title\":\"AI应用开发工程师\",\"company\":\"迈络科技\",\"city\":\"广州\",\"salary_raw\":\"10-15K·13薪\",\"source\":\"boss\",\"url\":\"https://www.zhipin.com/job_detail/deb78dca499e5b9b0nJy29m8GFVZ.html\",\"status_label\":\"已投\"},{\"id\":24,\"job_id\":646,\"status\":\"applied\",\"note\":\"Autopi",
+      "method": "GET",
+      "url": "/api/applications",
+      "status": 200,
+      "expected": [
+        200
+      ],
+      "ms": 2.0
+    },
+    {
+      "id": "BB-005",
+      "group": "setup",
+      "name": "取任务列表",
+      "passed": true,
+      "detail": "{\"count\":5,\"running\":0,\"pending\":0,\"items\":[{\"id\":317,\"type\":\"match_rebuild\",\"status\":\"failed\",\"progress\":\"失败\",\"error\":\"404: 简历不存在\",\"attempts\":2,\"max_attempts\":2,\"created_at\":\"2026-12-17 00:27:51.002047+08:00\",\"started_at\":\"2026-12-17 00:27:51.417316+08:00\",\"finished_at\":\"2026-12-17 00:27:51.420075+08:00\",\"payload\":{\"resume_id\":999999}},{\"id\":316,\"type\":\"discover_run\",\"status\":\"done\",\"progress\":\"完成\",\"error\":null,\"attempts\":1,\"max_attempts\":2,\"created_at\":\"2026-12-16 22:02:51.754089+08:00\",\"start",
+      "method": "GET",
+      "url": "/api/tasks?limit=5",
+      "status": 200,
+      "expected": [
+        200
+      ],
+      "ms": 2.0
+    },
+    {
+      "id": "BB-006",
+      "group": "setup",
+      "name": "取发现来源",
+      "passed": true,
+      "detail": "{\"count\":27,\"items\":[{\"id\":402,\"company_key\":null,\"name\":\"第四范式\",\"url\":\"https://app.mokahr.com/apply/4paradigm/5072\",\"adapter\":\"moka\",\"enabled\":true,\"last_run_at\":null,\"last_status\":null,\"last_error\":null,\"last_found\":null,\"note\":\"Autopilot 2026-12-15：外企/小众科技，含大湾区或远程岗位\"},{\"id\":403,\"company_key\":null,\"name\":\"大疆 DJI\",\"url\":\"https://app.mokahr.com/apply/dji/170070\",\"adapter\":\"moka\",\"enabled\":true,\"last_run_at\":null,\"last_status\":null,\"last_error\":null,\"last_found\":null,\"note\":\"Moka ATS；2026-12-15 Au",
+      "method": "GET",
+      "url": "/api/discover/sources",
+      "status": 200,
+      "expected": [
+        200
+      ],
+      "ms": 5.0
+    },
+    {
+      "id": "BB-007",
+      "group": "setup",
+      "name": "取公司列表",
+      "passed": true,
+      "detail": "{\"count\":523,\"items\":[{\"id\":2,\"name\":\"美云智数\",\"norm_key\":\"美云智数\",\"parent\":\"美的集团\",\"hq_city\":\"佛山\",\"industry\":\"工业软件\",\"nature\":\"子公司\",\"scale\":null,\"is_big_tech\":false,\"is_outsourcing\":false,\"campus_channel\":true,\"edu_note\":null,\"note\":\"美的集团旗下做制造业数字化的公司，客户是集团内部与其他制造企业；不是互联网大厂，招聘口径更看项目经历而非学校\",\"tags\":[\"美的系\",\"制造业数字化\",\"工业互联网\",\"隐形好厂\"],\"aliases\":[\"美云智数科技\",\"美云智数科技有限公司\",\"Midea Cloud\"],\"source\":\"user\",\"jobs\":6,\"master_ratio\":0,\"score\":90.0,\"tier\":\"T0\",\"label\":\"首选\",\"reasons\":[\"工业软件方向 +14\",\"子公司 +2\",\"美的集团旗下 +10：集团背书",
+      "method": "GET",
+      "url": "/api/radar/companies",
+      "status": 200,
+      "expected": [
+        200
+      ],
+      "ms": 11.6
+    },
+    {
+      "id": "BB-008",
+      "group": "01-system",
+      "name": "[prod] /health 200",
+      "passed": true,
+      "detail": "{\"ok\":true,\"db\":true,\"llm_configured\":true}",
+      "method": "GET",
+      "url": "/health",
+      "status": 200,
+      "expected": [
+        200
+      ],
+      "ms": 14.5
+    },
+    {
+      "id": "BB-009",
+      "group": "01-system",
+      "name": "[prod] /health 字段 ok/db/llm_configured",
+      "passed": true,
+      "detail": "{\"ok\": true, \"db\": true, \"llm_configured\": true}",
+      "method": "",
+      "url": "",
+      "status": null,
+      "expected": null,
+      "ms": null
+    },
+    {
+      "id": "BB-010",
+      "group": "01-system",
+      "name": "[prod] 首页 HTML 200",
+      "passed": true,
+      "detail": "<!DOCTYPE html>\r <html lang=\"zh-CN\">\r <head>\r <meta charset=\"utf-8\">\r <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\r <title>小新求职 · 本地求职副驾</title>\r <link rel=\"icon\" href=\"./logo96.png\" type=\"image/png\">\r <link rel=\"stylesheet\" href=\"./css/base.css?v=20261215j\">\r <link rel=\"stylesheet\" href=\"./css/chat.css?v=20261215j\">\r <link rel=\"stylesheet\" href=\"./css/views.css?v=20261215r\">\r <link rel=\"stylesheet\" href=\"./css/home.css?v=20261215c\">\r   <link rel=\"stylesheet\" href=\"./css/",
+      "method": "GET",
+      "url": "/",
+      "status": 200,
+      "expected": [
+        200
+      ],
+      "ms": 9.1
+    },
+    {
+      "id": "BB-011",
+      "group": "01-system",
+      "name": "[prod] 首页含标题/入口脚本",
+      "passed": true,
+      "detail": "len=33867 ct=text/html; charset=utf-8",
+      "method": "",
+      "url": "",
+      "status": null,
+      "expected": null,
+      "ms": null
+    },
+    {
+      "id": "BB-012",
+      "group": "01-system",
+      "name": "[prod] 首页 Cache-Control no-cache",
+      "passed": true,
+      "detail": "no-cache, must-revalidate",
+      "method": "",
+      "url": "",
+      "status": null,
+      "expected": null,
+      "ms": null
+    },
+    {
+      "id": "BB-013",
+      "group": "01-system",
+      "name": "[prod] 静态资源 /app.js",
+      "passed": true,
+      "detail": "/**\r  * 小新求职前端。\r  *\r  * 刻意保持无框架：只有四个视图、一次请求对应一次渲染，没有需要跨组件共享的复杂状态。\r  * 引入构建工具与状态库会让「改一行看效果」多出编译等待，对单用户本地工具是负收益。\r  */\r \r // 换行符常量。为什么不用反斜杠-n 字面量：\r // 这个项目的 JS 有一部分是通过 Python 脚本注入的（scripts/inject_*.py），\r // 而 bash heredoc 会把那个转义序列解释成真实换行，导致字符串断裂。\r // 用常量避免这个坑，也让「要换行」这件事在代码里显式可见。\r const NL = String.fromCharCode(10);\r \r const state = {\r   resumes: [],\r   jobs: [],\r   jobSource: '',      // '' = 全部平台；否则按 source 过滤\r   jobSources: {},     // { boss: 12, liepin: 3, ... }\r \r   // 最近一次匹配结果，供\"岗位对比\"取字段用。\r   ",
+      "method": "GET",
+      "url": "/app.js",
+      "status": 200,
+      "expected": [
+        200
+      ],
+      "ms": 3.0
+    },
+    {
+      "id": "BB-014",
+      "group": "01-system",
+      "name": "[prod] /app.js Content-Type 合理",
+      "passed": true,
+      "detail": "text/javascript; charset=utf-8",
+      "method": "",
+      "url": "",
+      "status": null,
+      "expected": null,
+      "ms": null
+    },
+    {
+      "id": "BB-015",
+      "group": "01-system",
+      "name": "[prod] 静态资源 /autopilot.js",
+      "passed": true,
+      "detail": "/* Autopilot 看板（交互版）\r  *\r  * 所有外部文本（岗位名、公司、HR 消息、话术）一律经 esc() 转义后才进 innerHTML。\r  * 后端没重启时接口是 404：页面不报一堆红字，而是给出明确的\"重启后端\"引导卡片。\r  */\r (() => {\r   const $ = (id) => document.getElementById(id);\r   const root = $('view-autopilot');\r   if (!root) return;\r \r   const esc = (t) => String(t ?? '').replace(/[&<>\"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '\"': '&quot;', \"'\": '&#39;' }[c]));\r   const STATUS = { review: '待你确认', pending: '已同意·排队中', claimed: '发送中', sent: '已打招呼', failed: '失败', skipp",
+      "method": "GET",
+      "url": "/autopilot.js",
+      "status": 200,
+      "expected": [
+        200
+      ],
+      "ms": 3.5
+    },
+    {
+      "id": "BB-016",
+      "group": "01-system",
+      "name": "[prod] /autopilot.js Content-Type 合理",
+      "passed": true,
+      "detail": "text/javascript; charset=utf-8",
+      "method": "",
+      "url": "",
+      "status": null,
+      "expected": null,
+      "ms": null
+    },
+    {
+      "id": "BB-017",
+      "group": "01-system",
+      "name": "[prod] 静态资源 /css/base.css",
+      "passed": true,
+      "detail": "/* ============================================================================\r    小新求职 · 设计系统 v3\r    ----------------------------------------------------------------------------\r    参考对象（都是实际去看过的产品）\r      · Linear         —— 深色克制、细描边、极简图标、紧凑但不挤\r      · Vercel Dashboard —— 黑底高对比、等宽字体做数字、卡片靠描边分隔\r      · Stripe Dashboard —— 数据可视化克制、状态色语义化、表格精致\r      · Raycast        —— 命令面板式的输入、hover 反馈明确\r    共同点（也是我们原来的问题所在）\r      1. 它们都**不靠阴影做层次**。用 1px 描边 + 背景明度差。阴影只在浮层用。\r         我们原来是「4% 阴影」，等于没有；后来改成「大扩散阴影」",
+      "method": "GET",
+      "url": "/css/base.css",
+      "status": 200,
+      "expected": [
+        200
+      ],
+      "ms": 3.0
+    },
+    {
+      "id": "BB-018",
+      "group": "01-system",
+      "name": "[prod] /css/base.css Content-Type 合理",
+      "passed": true,
+      "detail": "text/css; charset=utf-8",
+      "method": "",
+      "url": "",
+      "status": null,
+      "expected": null,
+      "ms": null
+    },
+    {
+      "id": "BB-019",
+      "group": "01-system",
+      "name": "[prod] 静态资源 /favicon.svg",
+      "passed": true,
+      "detail": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 32 32\">   <rect width=\"32\" height=\"32\" rx=\"7.5\" fill=\"#007aff\"/>   <g transform=\"translate(4.6 4.6) scale(0.95)\">     <path d=\"M2.01 21L23 12 2.01 3 2 10l15 2-15 2z\" fill=\"#fff\"/>   </g> </svg> ",
+      "method": "GET",
+      "url": "/favicon.svg",
+      "status": 200,
+      "expected": [
+        200
+      ],
+      "ms": 2.5
+    },
+    {
+      "id": "BB-020",
+      "group": "01-system",
+      "name": "[prod] /favicon.svg Content-Type 合理",
+      "passed": true,
+      "detail": "image/svg+xml",
+      "method": "",
+      "url": "",
+      "status": null,
+      "expected": null,
+      "ms": null
+    },
+    {
+      "id": "BB-021",
+      "group": "01-system",
+      "name": "[qa] /health 200",
+      "passed": true,
+      "detail": "{\"ok\":true,\"db\":true,\"llm_configured\":true}",
+      "method": "GET",
+      "url": "/health",
+      "status": 200,
+      "expected": [
+        200
+      ],
+      "ms": 3.0
+    },
+    {
+      "id": "BB-022",
+      "group": "01-system",
+      "name": "[qa] /health 字段 ok/db/llm_configured",
+      "passed": true,
+      "detail": "{\"ok\": true, \"db\": true, \"llm_configured\": true}",
+      "method": "",
+      "url": "",
+      "status": null,
+      "expected": null,
+      "ms": null
+    },
+    {
+      "id": "BB-023",
+      "group": "01-system",
+      "name": "[qa] 首页 HTML 200",
+      "passed": true,
+      "detail": "<!DOCTYPE html>\r <html lang=\"zh-CN\">\r <head>\r <meta charset=\"utf-8\">\r <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\r <title>小新求职 · 本地求职副驾</title>\r <link rel=\"icon\" href=\"./logo96.png\" type=\"image/png\">\r <link rel=\"stylesheet\" href=\"./css/base.css?v=20261215j\">\r <link rel=\"stylesheet\" href=\"./css/chat.css?v=20261215j\">\r <link rel=\"stylesheet\" href=\"./css/views.css?v=20261215r\">\r <link rel=\"stylesheet\" href=\"./css/home.css?v=20261215c\">\r   <link rel=\"stylesheet\" href=\"./css/",
+      "method": "GET",
+      "url": "/",
+      "status": 200,
+      "expected": [
+        200
+      ],
+      "ms": 35.3
+    },
+    {
+      "id": "BB-024",
+      "group": "01-system",
+      "name": "[qa] 首页含标题/入口脚本",
+      "passed": true,
+      "detail": "len=33867 ct=text/html; charset=utf-8",
+      "method": "",
+      "url": "",
+      "status": null,
+      "expected": null,
+      "ms": null
+    },
+    {
+      "id": "BB-025",
+      "group": "01-system",
+      "name": "[qa] 首页 Cache-Control no-cache",
+      "passed": true,
+      "detail": "no-cache, must-revalidate",
+      "method": "",
+      "url": "",
+      "status": null,
+      "expected": null,
+      "ms": null
+    },
+    {
+      "id": "BB-026",
+      "group": "01-system",
+      "name": "[qa] 静态资源 /app.js",
+      "passed": true,
+      "detail": "/**\r  * 小新求职前端。\r  *\r  * 刻意保持无框架：只有四个视图、一次请求对应一次渲染，没有需要跨组件共享的复杂状态。\r  * 引入构建工具与状态库会让「改一行看效果」多出编译等待，对单用户本地工具是负收益。\r  */\r \r // 换行符常量。为什么不用反斜杠-n 字面量：\r // 这个项目的 JS 有一部分是通过 Python 脚本注入的（scripts/inject_*.py），\r // 而 bash heredoc 会把那个转义序列解释成真实换行，导致字符串断裂。\r // 用常量避免这个坑，也让「要换行」这件事在代码里显式可见。\r const NL = String.fromCharCode(10);\r \r const state = {\r   resumes: [],\r   jobs: [],\r   jobSource: '',      // '' = 全部平台；否则按 source 过滤\r   jobSources: {},     // { boss: 12, liepin: 3, ... }\r \r   // 最近一次匹配结果，供\"岗位对比\"取字段用。\r   ",
+      "method": "GET",
+      "url": "/app.js",
+      "status": 200,
+      "expected": [
+        200
+      ],
+      "ms": 3.5
+    },
+    {
+      "id": "BB-027",
+      "group": "01-system",
+      "name": "[qa] /app.js Content-Type 合理",
+      "passed": true,
+      "detail": "text/javascript; charset=utf-8",
+      "method": "",
+      "url": "",
+      "status": null,
+      "expected": null,
+      "ms": null
+    },
+    {
+      "id": "BB-028",
+      "group": "01-system",
+      "name": "[qa] 静态资源 /autopilot.js",
+      "passed": true,
+      "detail": "/* Autopilot 看板（交互版）\r  *\r  * 所有外部文本（岗位名、公司、HR 消息、话术）一律经 esc() 转义后才进 innerHTML。\r  * 后端没重启时接口是 404：页面不报一堆红字，而是给出明确的\"重启后端\"引导卡片。\r  */\r (() => {\r   const $ = (id) => document.getElementById(id);\r   const root = $('view-autopilot');\r   if (!root) return;\r \r   const esc = (t) => String(t ?? '').replace(/[&<>\"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '\"': '&quot;', \"'\": '&#39;' }[c]));\r   const STATUS = { review: '待你确认', pending: '已同意·排队中', claimed: '发送中', sent: '已打招呼', failed: '失败', skipp",
+      "method": "GET",
+      "url": "/autopilot.js",
+      "status": 200,
+      "expected": [
+        200
+      ],
+      "ms": 2.0
+    },
+    {
+      "id": "BB-029",
+      "group": "01-system",
+      "name": "[qa] /autopilot.js Content-Type 合理",
+      "passed": true,
+      "detail": "text/javascript; charset=utf-8",
+      "method": "",
+      "url": "",
+      "status": null,
+      "expected": null,
+      "ms": null
+    },
+    {
+      "id": "BB-030",
+      "group": "01-system",
+      "name": "[qa] 静态资源 /css/base.css",
+      "passed": true,
+      "detail": "/* ============================================================================\r    小新求职 · 设计系统 v3\r    ----------------------------------------------------------------------------\r    参考对象（都是实际去看过的产品）\r      · Linear         —— 深色克制、细描边、极简图标、紧凑但不挤\r      · Vercel Dashboard —— 黑底高对比、等宽字体做数字、卡片靠描边分隔\r      · Stripe Dashboard —— 数据可视化克制、状态色语义化、表格精致\r      · Raycast        —— 命令面板式的输入、hover 反馈明确\r    共同点（也是我们原来的问题所在）\r      1. 它们都**不靠阴影做层次**。用 1px 描边 + 背景明度差。阴影只在浮层用。\r         我们原来是「4% 阴影」，等于没有；后来改成「大扩散阴影」",
+      "method": "GET",
+      "url": "/css/base.css",
+      "status": 200,
+      "expected": [
+        200
+      ],
+      "ms": 2.0
+    },
+    {
+      "id": "BB-031",
+      "group": "01-system",
+      "name": "[qa] /css/base.css Content-Type 合理",
+      "passed": true,
+      "detail": "text/css; charset=utf-8",
+      "method": "",
+      "url": "",
+      "status": null,
+      "expected": null,
+      "ms": null
+    },
+    {
+      "id": "BB-032",
+      "group": "01-system",
+      "name": "[qa] 静态资源 /favicon.svg",
+      "passed": true,
+      "detail": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 32 32\">   <rect width=\"32\" height=\"32\" rx=\"7.5\" fill=\"#007aff\"/>   <g transform=\"translate(4.6 4.6) scale(0.95)\">     <path d=\"M2.01 21L23 12 2.01 3 2 10l15 2-15 2z\" fill=\"#fff\"/>   </g> </svg> ",
+      "method": "GET",
+      "url": "/favicon.svg",
+      "status": 200,
+      "expected": [
+        200
+      ],
+      "ms": 2.5
+    },
+    {
+      "id": "BB-033",
+      "group": "01-system",
+      "name": "[qa] /favicon.svg Content-Type 合理",
+      "passed": true,
+      "detail": "image/svg+xml",
+      "method": "",
+      "url": "",
+      "status": null,
+      "expected": null,
+      "ms": null
+    },
+    {
+      "id": "BB-034",
+      "group": "01-system",
+      "name": "未知 API 返回 404 而非 HTML",
+      "passed": true,
+      "detail": "{\"detail\":\"Not Found\"}",
+      "method": "GET",
+      "url": "/api/does-not-exist",
+      "status": 404,
+      "expected": [
+        404
+      ],
+      "ms": 3.0
+    },
+    {
+      "id": "BB-035",
+      "group": "01-system",
+      "name": "CORS 预检：允许本地前端",
+      "passed": true,
+      "detail": "OK",
+      "method": "OPTIONS",
+      "url": "/api/jobs",
+      "status": 200,
+      "expected": [
+        200,
+        405
+      ],
+      "ms": 1.0
+    },
+    {
+      "id": "BB-036",
+      "group": "01-system",
+      "name": "CORS 预检返回允许本地 Origin",
+      "passed": true,
+      "detail": "acao=http://127.0.0.1:8000 status=200",
+      "method": "",
+      "url": "",
+      "status": null,
+      "expected": null,
+      "ms": null
+    },
+    {
+      "id": "BB-037",
+      "group": "01-system",
+      "name": "CORS 预检：拒绝外部 Origin",
+      "passed": true,
+      "detail": "Disallowed CORS origin",
+      "method": "OPTIONS",
+      "url": "/api/jobs",
+      "status": 400,
+      "expected": [
+        200,
+        400,
+        403,
+        405
+      ],
+      "ms": 0.0
+    },
+    {
+      "id": "BB-038",
+      "group": "01-system",
+      "name": "首页获取安全头",
+      "passed": true,
+      "detail": "<!DOCTYPE html>\r <html lang=\"zh-CN\">\r <head>\r <meta charset=\"utf-8\">\r <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\r <title>小新求职 · 本地求职副驾</title>\r <link rel=\"icon\" href=\"./logo96.png\" type=\"image/png\">\r <link rel=\"stylesheet\" href=\"./css/base.css?v=20261215j\">\r <link rel=\"stylesheet\" href=\"./css/chat.css?v=20261215j\">\r <link rel=\"stylesheet\" href=\"./css/views.css?v=20261215r\">\r <link rel=\"stylesheet\" href=\"./css/home.css?v=20261215c\">\r   <link rel=\"stylesheet\" href=\"./css/",
+      "method": "GET",
+      "url": "/",
+      "status": 200,
+      "expected": [
+        200
+      ],
+      "ms": 3.5
+    },
+    {
+      "id": "BB-039",
+      "group": "01-system",
+      "name": "安全头：X-Content-Type-Options",
+      "passed": true,
+      "detail": "nosniff",
+      "method": "",
+      "url": "",
+      "status": null,
+      "expected": null,
+      "ms": null
+    },
+    {
+      "id": "BB-040",
+      "group": "01-system",
+      "name": "安全头：X-Frame-Options / CSP frame-ancestors",
+      "passed": true,
+      "detail": "xfo=DENY csp=frame-ancestors 'none'",
+      "method": "",
+      "url": "",
+      "status": null,
+      "expected": null,
+      "ms": null
+    },
+    {
+      "id": "BB-041",
+      "group": "01-system",
+      "name": "API 错误响应不泄露堆栈/路径",
+      "passed": true,
+      "detail": "检查静态首页与后续错误用例",
+      "method": "",
+      "url": "",
+      "status": null,
+      "expected": null,
+      "ms": null
+    },
+    {
+      "id": "BB-042",
+      "group": "01-system",
+      "name": "不支持的方法返回 405",
+      "passed": true,
+      "detail": "{\"detail\":\"Method Not Allowed\"}",
+      "method": "DELETE",
+      "url": "/api/jobs",
+      "status": 405,
+      "expected": [
+        405
+      ],
+      "ms": 2.0
+    },
+    {
+      "id": "BB-043",
+      "group": "01-system",
+      "name": "畸形 JSON 返回 422",
+      "passed": true,
+      "detail": "{\"detail\":[{\"type\":\"json_invalid\",\"loc\":[\"body\",1],\"msg\":\"JSON decode error\",\"input\":{},\"ctx\":{\"error\":\"Expecting property name enclosed in double quotes\"}}]}",
+      "method": "POST",
+      "url": "/api/jobs/ingest",
+      "status": 422,
+      "expected": [
+        422
+      ],
+      "ms": 1.0
+    },
+    {
+      "id": "BB-044",
+      "group": "02-read",
+      "name": "GET /api/resumes",
+      "passed": true,
+      "detail": "{\"count\":11,\"items\":[{\"id\":42,\"file_name\":\"软件工程师-方镇涛.pdf\",\"parse_status\":\"done\",\"source_kind\":\"text_layer\",\"page_count\":2,\"parse_error\":null,\"created_at\":\"2026-12-14T15:20:53.629571+08:00\",\"is_default\":true,\"has_profile\":true},{\"id\":48,\"file_name\":\"C_周砚清_AI 应用 - 数据方向实习.pdf\",\"parse_status\":\"done\",\"source_kind\":\"text_layer\",\"page_count\":1,\"parse_error\":null,\"created_at\":\"2026-12-14T23:51:50.129463+08:00\",\"is_default\":false,\"has_profile\":true},{\"id\":47,\"file_name\":\"B_林书瑶_前端开发校招.pdf\",\"parse_status\":",
+      "method": "GET",
+      "url": "/api/resumes",
+      "status": 200,
+      "expected": [
+        200
+      ],
+      "ms": 2.0
+    },
+    {
+      "id": "BB-045",
+      "group": "02-read",
+      "name": "响应结构 /api/resumes",
+      "passed": true,
+      "detail": "keys ok",
+      "method": "",
+      "url": "",
+      "status": null,
+      "expected": null,
+      "ms": null
+    },
+    {
+      "id": "BB-046",
+      "group": "02-read",
+      "name": "GET /api/resumes/42",
+      "passed": true,
+      "detail": "{\"id\":42,\"file_name\":\"软件工程师-方镇涛.pdf\",\"page_count\":2,\"source_kind\":\"text_layer\",\"parse_status\":\"done\",\"parse_error\":null,\"created_at\":\"2026-12-14T15:20:53.629571+08:00\",\"file_path\":\"D:\\\\Users\\\\32239\\\\agent\\\\rag-求职\\\\data\\\\uploads\\\\d8f46b115e0c4742a5534173d791dffa.pdf\",\"profile\":{\"basic\":{\"major\":\"计算机科学与技术\",\"school\":\"佛山大学\",\"edu_level\":\"本科\",\"work_years\":0.4,\"current_city\":null,\"edu_fulltime\":true,\"graduation_year\":2028},\"skills\":[{\"name\":\"Java\",\"level\":null,\"evidence\":\"编程语言: Java、Python、C\"},{\"name\":",
+      "method": "GET",
+      "url": "/api/resumes/42",
+      "status": 200,
+      "expected": [
+        200
+      ],
+      "ms": 6.5
+    },
+    {
+      "id": "BB-047",
+      "group": "02-read",
+      "name": "响应结构 /api/resumes/42",
+      "passed": true,
+      "detail": "keys ok",
+      "method": "",
+      "url": "",
+      "status": null,
+      "expected": null,
+      "ms": null
+    },
+    {
+      "id": "BB-048",
+      "group": "02-read",
+      "name": "GET /api/resumes/42/file",
+      "passed": true,
+      "detail": "%PDF-1.4 %µ¶  1 0 obj <</Title<FEFF4E2A4EBA7B805386>/Creator(Mozilla/5.0 \\(X11; Linux x86_64\\) AppleWebKit/537.36 \\(KHTML, like Gecko\\) HeadlessChrome/140.0.0.0 Safari/537.36)/Producer(Skia/PDF m140)/CreationDate(D:20261213093736+00'00')/ModDate(D:20261213093736+00'00')/AIGC({\"ContentProducer\":\"001191110105089686060300000\",\"ProduceID\":\"40ee9000-aaaa-4248-9240-a5db466adeaa\",\"ContentPropagator\":\"001191110105089686060300000\",\"PropagateID\":\"40ee9000-aaaa-4248-9240-a5db466adeaa\",\"ReservedCode1\":\"\",\"R",
+      "method": "GET",
+      "url": "/api/resumes/42/file",
+      "status": 200,
+      "expected": [
+        200
+      ],
+      "ms": 4.0
+    },
+    {
+      "id": "BB-049",
+      "group": "02-read",
+      "name": "GET /api/resumes/42/matches?force=false",
+      "passed": true,
+      "detail": "{\"items\":[{\"url\":\"https://www.zhipin.com/job_detail/1dd308e4ed7b98a10nxz3d6_FVJS.html\",\"city\":\"广州\",\"score\":91.4,\"title\":\"AI应用开发实习生\",\"checks\":[{\"rule\":\"education\",\"label\":\"学历\",\"detail\":\"学历符合（要求本科，你是本科）\",\"decision\":\"pass\",\"jd_evidence\":\"本科及以上在校生\"},{\"rule\":\"city\",\"label\":\"城市\",\"detail\":\"城市符合你的期望（广州）\",\"decision\":\"pass\",\"jd_evidence\":null},{\"rule\":\"job_nature\",\"label\":\"工作性质\",\"detail\":\"工作性质：实习\",\"decision\":\"pass\",\"jd_evidence\":\"5天/周 3个月\"},{\"rule\":\"must_skills\",\"label\":\"必备技能\",\"detail\":\"必备技能命中 6/7（2 项由语义判",
+      "method": "GET",
+      "url": "/api/resumes/42/matches?force=false",
+      "status": 200,
+      "expected": [
+        200
+      ],
+      "ms": 30.6
+    },
+    {
+      "id": "BB-050",
+      "group": "02-read",
+      "name": "响应结构 /api/resumes/42/matches",
+      "passed": true,
+      "detail": "keys ok",
+      "method": "",
+      "url": "",
+      "status": null,
+      "expected": null,
+      "ms": null
+    },
+    {
+      "id": "BB-051",
+      "group": "02-read",
+      "name": "GET /api/resumes/42/job-scores",
+      "passed": true,
+      "detail": "{\"resume_id\":42,\"total\":710,\"items\":[{\"job_id\":432,\"decision\":\"pass\",\"score\":82.0,\"detail_level\":\"full\"},{\"job_id\":19,\"decision\":\"pass\",\"score\":80.0,\"detail_level\":\"full\"},{\"job_id\":515,\"decision\":\"pass\",\"score\":79.0,\"detail_level\":\"full\"},{\"job_id\":357,\"decision\":\"pass\",\"score\":73.0,\"detail_level\":\"full\"},{\"job_id\":75,\"decision\":\"pass\",\"score\":72.0,\"detail_level\":\"full\"},{\"job_id\":436,\"decision\":\"pass\",\"score\":72.0,\"detail_level\":\"full\"},{\"job_id\":17,\"decision\":\"pass\",\"score\":70.0,\"detail_level",
+      "method": "GET",
+      "url": "/api/resumes/42/job-scores",
+      "status": 200,
+      "expected": [
+        200
+      ],
+      "ms": 153.9
+    },
+    {
+      "id": "BB-052",
+      "group": "02-read",
+      "name": "响应结构 /api/resumes/42/job-scores",
+      "passed": true,
+      "detail": "keys ok",
+      "method": "",
+      "url": "",
+      "status": null,
+      "expected": null,
+      "ms": null
+    },
+    {
+      "id": "BB-053",
+      "group": "02-read",
+      "name": "GET /api/resumes/42/review",
+      "passed": true,
+      "detail": "{\"resume_id\":42,\"job_id\":null,\"count\":0,\"items\":[]}",
+      "method": "GET",
+      "url": "/api/resumes/42/review",
+      "status": 200,
+      "expected": [
+        200
+      ],
+      "ms": 2.0
+    },
+    {
+      "id": "BB-054",
+      "group": "02-read",
+      "name": "响应结构 /api/resumes/42/review",
+      "passed": true,
+      "detail": "keys ok",
+      "method": "",
+      "url": "",
+      "status": null,
+      "expected": null,
+      "ms": null
+    },
+    {
+      "id": "BB-055",
+      "group": "02-read",
+      "name": "GET /api/resumes/42/review/latest",
+      "passed": true,
+      "detail": "{\"exists\":false,\"resume_id\":42,\"job_id\":null}",
+      "method": "GET",
+      "url": "/api/resumes/42/review/latest",
+      "status": 200,
+      "expected": [
+        200
+      ],
+      "ms": 2.6
+    },
+    {
+      "id": "BB-056",
+      "group": "02-read",
+      "name": "响应结构 /api/resumes/42/review/latest",
+      "passed": true,
+      "detail": "keys ok",
+      "method": "",
+      "url": "",
+      "status": null,
+      "expected": null,
+      "ms": null
+    },
+    {
+      "id": "BB-057",
+      "group": "02-read",
+      "name": "GET /api/jobs?limit=5",
+      "passed": true,
+      "detail": "{\"count\":5,\"items\":[{\"id\":871,\"source\":\"boss\",\"url\":\"https://www.zhipin.com/job_detail/5803f1c4c539c81e0n150tW_FVFQ.html\",\"title\":\"前端开发工程师（实习）\",\"company\":\"精宇创\",\"city\":\"佛山\",\"job_nature\":\"实习\",\"edu_level\":\"大专\",\"exp_min\":0,\"exp_max\":null,\"must_have_skills\":[],\"nice_to_have_skills\":[],\"created_at\":\"2026-12-16T23:10:32.304606+08:00\",\"detail_level\":\"digest\",\"graduate_years\":[],\"integrity\":null,\"has_profile\":true},{\"id\":870,\"source\":\"boss\",\"url\":\"https://www.zhipin.com/job_detail/13107378da6077d10n1839S",
+      "method": "GET",
+      "url": "/api/jobs?limit=5",
+      "status": 200,
+      "expected": [
+        200
+      ],
+      "ms": 2.0
+    },
+    {
+      "id": "BB-058",
+      "group": "02-read",
+      "name": "响应结构 /api/jobs",
+      "passed": true,
+      "detail": "keys ok",
+      "method": "",
+      "url": "",
+      "status": null,
+      "expected": null,
+      "ms": null
+    },
+    {
+      "id": "BB-059",
+      "group": "02-read",
+      "name": "GET /api/jobs?limit=5&source=boss",
+      "passed": true,
+      "detail": "{\"count\":5,\"items\":[{\"id\":871,\"source\":\"boss\",\"url\":\"https://www.zhipin.com/job_detail/5803f1c4c539c81e0n150tW_FVFQ.html\",\"title\":\"前端开发工程师（实习）\",\"company\":\"精宇创\",\"city\":\"佛山\",\"job_nature\":\"实习\",\"edu_level\":\"大专\",\"exp_min\":0,\"exp_max\":null,\"must_have_skills\":[],\"nice_to_have_skills\":[],\"created_at\":\"2026-12-16T23:10:32.304606+08:00\",\"detail_level\":\"digest\",\"graduate_years\":[],\"integrity\":null,\"has_profile\":true},{\"id\":870,\"source\":\"boss\",\"url\":\"https://www.zhipin.com/job_detail/13107378da6077d10n1839S",
+      "method": "GET",
+      "url": "/api/jobs?limit=5&source=boss",
+      "status": 200,
+      "expected": [
+        200
+      ],
+      "ms": 1.4
+    },
+    {
+      "id": "BB-060",
+      "group": "02-read",
+      "name": "响应结构 /api/jobs",
+      "passed": true,
+      "detail": "keys ok",
+      "method": "",
+      "url": "",
+      "status": null,
+      "expected": null,
+      "ms": null
+    },
+    {
+      "id": "BB-061",
+      "group": "02-read",
+      "name": "GET /api/jobs/871",
+      "passed": true,
+      "detail": "{\"job_id\":871,\"source\":\"boss\",\"url\":\"https://www.zhipin.com/job_detail/5803f1c4c539c81e0n150tW_FVFQ.html\",\"raw_text\":\"前端开发工程师（实习）\\n前端开发工程师（实习）\\n-K\\n经验不限\\n大专\\n精宇创\\n佛山·南海区·丹灶\",\"profile\":{\"title\":\"前端开发工程师（实习）\",\"company\":\"精宇创\",\"city\":\"佛山\",\"edu_level\":\"大专\",\"job_nature\":\"实习\",\"exp_min\":0,\"exp_max\":null,\"hard_constraint_evidence\":{\"edu_level\":\"大专\",\"experience\":\"经验不限\",\"job_nature\":\"前端开发工程师（实习）\",\"edu_fulltime_required\":null},\"must_have_skills\":[],\"nice_to_have_skills\":[],\"description\":\"前端开发工程师实习岗位，学历要求大",
+      "method": "GET",
+      "url": "/api/jobs/871",
+      "status": 200,
+      "expected": [
+        200
+      ],
+      "ms": 2.0
+    },
+    {
+      "id": "BB-062",
+      "group": "02-read",
+      "name": "响应结构 /api/jobs/871",
+      "passed": true,
+      "detail": "keys ok",
+      "method": "",
+      "url": "",
+      "status": null,
+      "expected": null,
+      "ms": null
+    },
+    {
+      "id": "BB-063",
+      "group": "02-read",
+      "name": "GET /api/chat",
+      "passed": true,
+      "detail": "{\"items\":[{\"id\":1034,\"title\":\"正常\",\"updated_at\":\"2026-12-17T00:23:13.772174+08:00\",\"messages\":2},{\"id\":1033,\"title\":\"正常\",\"updated_at\":\"2026-12-17T00:23:13.716678+08:00\",\"messages\":2},{\"id\":1032,\"title\":\"岗位岗位岗位岗位岗位岗位岗位岗位岗位岗位岗位岗位岗位岗位岗位\",\"updated_at\":\"2026-12-17T00:23:08.734351+08:00\",\"messages\":2},{\"id\":1031,\"title\":\"\\u0001\\u0002正常请求\",\"updated_at\":\"2026-12-17T00:22:39.587621+08:00\",\"messages\":2},{\"id\":1030,\"title\":\"<script>alert(1)</script>\",\"updated_at\":\"2026-12-16T22:22:17.744543+08:00\",\"messages",
+      "method": "GET",
+      "url": "/api/chat",
+      "status": 200,
+      "expected": [
+        200
+      ],
+      "ms": 4.5
+    },
+    {
+      "id": "BB-064",
+      "group": "02-read",
+      "name": "响应结构 /api/chat",
+      "passed": true,
+      "detail": "keys ok",
+      "method": "",
+      "url": "",
+      "status": null,
+      "expected": null,
+      "ms": null
+    },
+    {
+      "id": "BB-065",
+      "group": "02-read",
+      "name": "GET /api/chat/1034",
+      "passed": true,
+      "detail": "{\"id\":1034,\"title\":\"正常\",\"slots\":{\"cities\":[\"深圳\",\"广州\",\"佛山\"]},\"created_at\":\"2026-12-17T00:23:13.721617+08:00\",\"messages\":[{\"role\":\"user\",\"content\":\"正常\",\"meta\":null,\"created_at\":\"2026-12-17T00:23:13.772174+08:00\"},{\"role\":\"assistant\",\"content\":\"请问你想找哪个方向的岗位呢？可以告诉我具体岗位或技术栈，我来帮你匹配。\",\"meta\":null,\"created_at\":\"2026-12-17T00:23:13.772174+08:00\"}]}",
+      "method": "GET",
+      "url": "/api/chat/1034",
+      "status": 200,
+      "expected": [
+        200
+      ],
+      "ms": 1.0
+    },
+    {
+      "id": "BB-066",
+      "group": "02-read",
+      "name": "响应结构 /api/chat/1034",
+      "passed": true,
+      "detail": "keys ok",
+      "method": "",
+      "url": "",
+      "status": null,
+      "expected": null,
+      "ms": null
+    },
+    {
+      "id": "BB-067",
+      "group": "02-read",
+      "name": "GET /api/applications",
+      "passed": true,
+      "detail": "{\"count\":22,\"counts\":{\"applied\":22},\"status_labels\":{\"candidate\":\"未投\",\"applied\":\"已投\"},\"items\":[{\"id\":25,\"job_id\":658,\"status\":\"applied\",\"note\":\"Autopilot 自动打招呼\",\"created_at\":\"2026-12-16T17:11:51.771888+08:00\",\"updated_at\":\"2026-12-16T17:11:51.771888+08:00\",\"title\":\"AI应用开发工程师\",\"company\":\"迈络科技\",\"city\":\"广州\",\"salary_raw\":\"10-15K·13薪\",\"source\":\"boss\",\"url\":\"https://www.zhipin.com/job_detail/deb78dca499e5b9b0nJy29m8GFVZ.html\",\"status_label\":\"已投\"},{\"id\":24,\"job_id\":646,\"status\":\"applied\",\"note\":\"Autopi",
+      "method": "GET",
+      "url": "/api/applications",
+      "status": 200,
+      "expected": [
+        200
+      ],
+      "ms": 1.0
+    },
+    {
+      "id": "BB-068",
+      "group": "02-read",
+      "name": "响应结构 /api/applications",
+      "passed": true,
+      "detail": "keys ok",
+      "method": "",
+      "url": "",
+      "status": null,
+      "expected": null,
+      "ms": null
+    },
+    {
+      "id": "BB-069",
+      "group": "02-read",
+      "name": "GET /api/applications/stats",
+      "passed": true,
+      "detail": "{\"tracked\":22,\"applied\":22,\"replied\":0,\"status_counts\":{\"applied\":22},\"by_source\":[{\"source\":\"boss\",\"total\":22,\"replied\":0,\"label\":\"BOSS直聘\"}],\"status_labels\":{\"candidate\":\"未投\",\"applied\":\"已投\"}}",
+      "method": "GET",
+      "url": "/api/applications/stats",
+      "status": 200,
+      "expected": [
+        200
+      ],
+      "ms": 2.7
+    },
+    {
+      "id": "BB-070",
+      "group": "02-read",
+      "name": "响应结构 /api/applications/stats",
+      "passed": true,
+      "detail": "keys ok",
+      "method": "",
+      "url": "",
+      "status": null,
+      "expected": null,
+      "ms": null
+    },
+    {
+      "id": "BB-071",
+      "group": "02-read",
+      "name": "GET /api/applications/followups",
+      "passed": true,
+      "detail": "{\"days\":10,\"count\":1,\"items\":[{\"job_id\":14,\"title\":\"AI应用研发实习生（后端/数据方向）\",\"company\":\"虎一科技 Typhur\",\"source\":\"boss\",\"url\":\"https://www.zhipin.com/job_detail/7f074da2ac2a48a60nJ72t66GFFZ.html?pk=cpc_job_index_foshan&ka=rcmd_list_job_4&lid=41a75071-f04a-4c8f-bd27-8f1ecd1333df.f1:common.eyJzZXNzaW9uSWQiOiJhNGZmYjE2Ny00NTBiLTQzM2UtOWRjMi1iOTFiNmQzZWNkZDQiLCJyY2RCelR5cGUiOiJmMV9ncmNkIn0.5&sessionId=a4ffb167-450b-433e-9dc2-b91b6d3ecdd4\",\"applied_at\":\"2026-10-29T22:40:28.504333+08:00\",\"last_hr_at\":null,\"qu",
+      "method": "GET",
+      "url": "/api/applications/followups",
+      "status": 200,
+      "expected": [
+        200
+      ],
+      "ms": 2.0
+    },
+    {
+      "id": "BB-072",
+      "group": "02-read",
+      "name": "响应结构 /api/applications/followups",
+      "passed": true,
+      "detail": "keys ok",
+      "method": "",
+      "url": "",
+      "status": null,
+      "expected": null,
+      "ms": null
+    },
+    {
+      "id": "BB-073",
+      "group": "02-read",
+      "name": "GET /api/applications/calibration",
+      "passed": true,
+      "detail": "{\"resume_id\":42,\"buckets\":[{\"key\":\"lt60\",\"label\":\"60 分以下\",\"lo\":0,\"hi\":60,\"applied\":0,\"replied\":0,\"rate\":null,\"enough\":false},{\"key\":\"60s\",\"label\":\"60–69\",\"lo\":60,\"hi\":70,\"applied\":0,\"replied\":0,\"rate\":null,\"enough\":false},{\"key\":\"70s\",\"label\":\"70–79\",\"lo\":70,\"hi\":80,\"applied\":1,\"replied\":0,\"rate\":null,\"enough\":false},{\"key\":\"80p\",\"label\":\"80 分以上\",\"lo\":80,\"hi\":101,\"applied\":3,\"replied\":0,\"rate\":0.0,\"enough\":true}],\"total_applied\":22,\"matched\":4,\"verdict\":{\"level\":\"unknown\",\"text\":\"只有 4 个岗位同时有分数记录",
+      "method": "GET",
+      "url": "/api/applications/calibration",
+      "status": 200,
+      "expected": [
+        200
+      ],
+      "ms": 16.3
+    },
+    {
+      "id": "BB-074",
+      "group": "02-read",
+      "name": "响应结构 /api/applications/calibration",
+      "passed": true,
+      "detail": "keys ok",
+      "method": "",
+      "url": "",
+      "status": null,
+      "expected": null,
+      "ms": null
+    },
+    {
+      "id": "BB-075",
+      "group": "02-read",
+      "name": "GET /api/applications/by-job/871",
+      "passed": true,
+      "detail": "{\"exists\":false,\"job_id\":871}",
+      "method": "GET",
+      "url": "/api/applications/by-job/871",
+      "status": 200,
+      "expected": [
+        200
+      ],
+      "ms": 2.1
+    },
+    {
+      "id": "BB-076",
+      "group": "02-read",
+      "name": "响应结构 /api/applications/by-job/871",
+      "passed": true,
+      "detail": "keys ok",
+      "method": "",
+      "url": "",
+      "status": null,
+      "expected": null,
+      "ms": null
+    },
+    {
+      "id": "BB-077",
+      "group": "02-read",
+      "name": "GET /api/chat-logs?job_id=871",
+      "passed": true,
+      "detail": "{\"count\":0,\"items\":[]}",
+      "method": "GET",
+      "url": "/api/chat-logs?job_id=871",
+      "status": 200,
+      "expected": [
+        200
+      ],
+      "ms": 1.0
+    },
+    {
+      "id": "BB-078",
+      "group": "02-read",
+      "name": "响应结构 /api/chat-logs",
+      "passed": true,
+      "detail": "keys ok",
+      "method": "",
+      "url": "",
+      "status": null,
+      "expected": null,
+      "ms": null
+    },
+    {
+      "id": "BB-079",
+      "group": "02-read",
+      "name": "GET /api/profile",
+      "passed": true,
+      "detail": "{\"count\":4,\"profile\":{\"accept_outsourcing\":{\"value\":false,\"evidence\":\"不投外包\",\"modality\":\"exclusive\",\"updated_at\":\"2026-12-17T00:27:31.802774+08:00\"},\"cities\":{\"value\":[\"深圳\",\"广州\",\"佛山\"],\"evidence\":\"用户手动设置\",\"modality\":\"exclusive\",\"updated_at\":\"2026-12-17T00:27:31.795860+08:00\"},\"edu_level\":{\"value\":\"本科\",\"evidence\":\"计算机本科2028届\",\"modality\":\"exclusive\",\"updated_at\":\"2026-12-16T14:59:28.682613+08:00\"},\"work_auth\":{\"value\":\"2028届\",\"evidence\":\"计算机本科2028届\",\"modality\":\"exclusive\",\"updated_at\":\"2026-12-16T14",
+      "method": "GET",
+      "url": "/api/profile",
+      "status": 200,
+      "expected": [
+        200
+      ],
+      "ms": 2.0
+    },
+    {
+      "id": "BB-080",
+      "group": "02-read",
+      "name": "响应结构 /api/profile",
+      "passed": true,
+      "detail": "keys ok",
+      "method": "",
+      "url": "",
+      "status": null,
+      "expected": null,
+      "ms": null
+    },
+    {
+      "id": "BB-081",
+      "group": "02-read",
+      "name": "GET /api/memory/overview",
+      "passed": true,
+      "detail": "{\"profile_count\":4,\"profile\":{\"accept_outsourcing\":{\"value\":false,\"evidence\":\"不投外包\",\"modality\":\"exclusive\",\"updated_at\":\"2026-12-17T00:27:31.802774+08:00\"},\"cities\":{\"value\":[\"深圳\",\"广州\",\"佛山\"],\"evidence\":\"用户手动设置\",\"modality\":\"exclusive\",\"updated_at\":\"2026-12-17T00:27:31.795860+08:00\"},\"edu_level\":{\"value\":\"本科\",\"evidence\":\"计算机本科2028届\",\"modality\":\"exclusive\",\"updated_at\":\"2026-12-16T14:59:28.682613+08:00\"},\"work_auth\":{\"value\":\"2028届\",\"evidence\":\"计算机本科2028届\",\"modality\":\"exclusive\",\"updated_at\":\"2026-",
+      "method": "GET",
+      "url": "/api/memory/overview",
+      "status": 200,
+      "expected": [
+        200
+      ],
+      "ms": 4.0
+    },
+    {
+      "id": "BB-082",
+      "group": "02-read",
+      "name": "响应结构 /api/memory/overview",
+      "passed": true,
+      "detail": "keys ok",
+      "method": "",
+      "url": "",
+      "status": null,
+      "expected": null,
+      "ms": null
+    },
+    {
+      "id": "BB-083",
+      "group": "02-read",
+      "name": "GET /api/memory/recall?q=AI%20Agent%20%E6%B7%B1%E5%9C%B3&top_k=3",
+      "passed": true,
+      "detail": "{\"query\":\"AI Agent 深圳\",\"count\":2,\"items\":[{\"id\":1,\"topic\":\"评估深圳AI Agent后端岗位匹配\",\"summary\":\"用户目标为深圳AI Agent方向后端，但两轮筛选均无严格对口岗位；最高分80的「软件开发工程师」「资深后端工程师」城市与方向细节缺失，需点开核实。建议优先投递这两个岗位，并将简历中Agent项目经验前置、量化成果。\",\"facts\":[\"深圳AI Agent后端严格对口岗位稀缺，高分岗位城市/方向信息缺失需人工核实\",\"80分岗位（软件开发工程师、资深后端工程师）为当前最优投递选项\",\"简历优化方向：Agent项目经验前置并量化成果\"],\"created_at\":\"2026-10-23T15:31:00.933088+08:00\",\"score\":0.6497,\"sim\":0.69},{\"id\":2,\"topic\":\"求职助手模型身份询问\",\"summary\":\"用户询问助手底层模型，助手未透露具体模型名称，仅说明自身为求职助手的规划模块，负责理解求职需求、协调岗位检索、分析匹配度和优化简历，并引导用户继续",
+      "method": "GET",
+      "url": "/api/memory/recall?q=AI%20Agent%20%E6%B7%B1%E5%9C%B3&top_k=3",
+      "status": 200,
+      "expected": [
+        200
+      ],
+      "ms": 8.3
+    },
+    {
+      "id": "BB-084",
+      "group": "02-read",
+      "name": "响应结构 /api/memory/recall",
+      "passed": true,
+      "detail": "keys ok",
+      "method": "",
+      "url": "",
+      "status": null,
+      "expected": null,
+      "ms": null
+    },
+    {
+      "id": "BB-085",
+      "group": "02-read",
+      "name": "GET /api/workbench/similar/871?limit=5",
+      "passed": true,
+      "detail": "{\"job_id\":871,\"items\":[{\"job_id\":617,\"title\":\"前端开发工程师（实习）\",\"sim\":1.0,\"overlap\":0,\"status\":null,\"replied\":false},{\"job_id\":606,\"title\":\"前端开发工程师（实习）\",\"sim\":1.0,\"overlap\":0,\"status\":null,\"replied\":false},{\"job_id\":32,\"title\":\"前端开发工程师\",\"sim\":0.904,\"overlap\":0,\"status\":null,\"replied\":false},{\"job_id\":62,\"title\":\"前端实习生\",\"sim\":0.868,\"overlap\":0,\"status\":null,\"replied\":false},{\"job_id\":5,\"title\":\"后端开发实习生\",\"sim\":0.865,\"overlap\":0,\"status\":null,\"replied\":false}],\"total\":5,\"applied\":0,\"replied\":0}",
+      "method": "GET",
+      "url": "/api/workbench/similar/871?limit=5",
+      "status": 200,
+      "expected": [
+        200
+      ],
+      "ms": 51.4
+    },
+    {
+      "id": "BB-086",
+      "group": "02-read",
+      "name": "响应结构 /api/workbench/similar/871",
+      "passed": true,
+      "detail": "keys ok",
+      "method": "",
+      "url": "",
+      "status": null,
+      "expected": null,
+      "ms": null
+    },
+    {
+      "id": "BB-087",
+      "group": "02-read",
+      "name": "GET /api/advice/search-strategy?resume_id=42",
+      "passed": true,
+      "detail": "{\"resume_id\":42,\"matched_at\":\"2026-12-17T00:27:49.443559+08:00\",\"diagnosis\":{\"verdict\":\"方向偏了，补技能解决不了\",\"reason\":\"545 个否决里 108 个卡在必备技能；而能投的 165 个岗位，缺口分散在 8 项不同技能上，没有一项被重复要求 —— 说明你抓来的岗位要求偏高或方向分散，补任何一项都只会改善一两个岗位\"},\"summary\":{\"total\":710,\"pass\":14,\"confirm\":151,\"reject\":545},\"reject_by_rule\":[{\"rule\":\"city\",\"label\":\"城市\",\"count\":484},{\"rule\":\"must_skills\",\"label\":\"必备技能\",\"count\":108},{\"rule\":\"education\",\"label\":\"学历\",\"count\":29},{\"rule\":\"job_nature\",\"label\":\"工作性质\",\"count\":4}],\"fill_resume\":[],\"change_di",
+      "method": "GET",
+      "url": "/api/advice/search-strategy?resume_id=42",
+      "status": 200,
+      "expected": [
+        200
+      ],
+      "ms": 24.9
+    },
+    {
+      "id": "BB-088",
+      "group": "02-read",
+      "name": "响应结构 /api/advice/search-strategy",
+      "passed": true,
+      "detail": "keys ok",
+      "method": "",
+      "url": "",
+      "status": null,
+      "expected": null,
+      "ms": null
+    },
+    {
+      "id": "BB-089",
+      "group": "02-read",
+      "name": "GET /api/radar?limit=10",
+      "passed": true,
+      "detail": "{\"pref\":{\"cities\":[\"深圳\",\"广州\",\"佛山\"],\"nearby_cities\":[\"广州\"],\"graduation_year\":2028,\"edu_level\":\"本科\",\"stage\":\"internship\",\"accept_outsourcing\":false,\"weight_company\":0.45,\"weight_match\":0.35,\"weight_distance\":0.2,\"cities_source\":\"profile\"},\"resume_id\":42,\"total_jobs\":710,\"returned\":10,\"grade_counts\":{\"reachable\":281,\"blocked\":391,\"stretch\":11,\"unknown\":27},\"offtopic\":255,\"blocked_hidden\":391,\"blocked_in_page\":0,\"verdict\":{\"level\":\"ok\",\"text\":\"能投 292 个（达标 281 + 够一够 11），其中 3 个来自你设为优先梯队的公司。另有 391 个已排除",
+      "method": "GET",
+      "url": "/api/radar?limit=10",
+      "status": 200,
+      "expected": [
+        200
+      ],
+      "ms": 183.7
+    },
+    {
+      "id": "BB-090",
+      "group": "02-read",
+      "name": "响应结构 /api/radar",
+      "passed": true,
+      "detail": "keys ok",
+      "method": "",
+      "url": "",
+      "status": null,
+      "expected": null,
+      "ms": null
+    },
+    {
+      "id": "BB-091",
+      "group": "02-read",
+      "name": "GET /api/radar/job/871?resume_id=42",
+      "passed": true,
+      "detail": "{\"job_id\":871,\"title\":\"前端开发工程师（实习）\",\"company\":\"精宇创\",\"city\":\"佛山\",\"salary_raw\":null,\"job_nature\":\"实习\",\"edu_level\":\"大专\",\"exp_min\":0,\"exp_max\":null,\"graduate_years\":[],\"campus_type\":\"实习\",\"detail_level\":\"digest\",\"url\":\"https://www.zhipin.com/job_detail/5803f1c4c539c81e0n150tW_FVFQ.html\",\"source\":\"boss\",\"must_have_skills\":[],\"company_profile\":{\"name\":\"精宇创\",\"parent\":null,\"industry\":null,\"nature\":null,\"tags\":[],\"note\":null,\"source\":\"inferred\"},\"company_score\":{\"score\":55.0,\"tier\":\"T2\",\"label\":\"保底\",\"reas",
+      "method": "GET",
+      "url": "/api/radar/job/871?resume_id=42",
+      "status": 200,
+      "expected": [
+        200
+      ],
+      "ms": 20.6
+    },
+    {
+      "id": "BB-092",
+      "group": "02-read",
+      "name": "响应结构 /api/radar/job/871",
+      "passed": true,
+      "detail": "keys ok",
+      "method": "",
+      "url": "",
+      "status": null,
+      "expected": null,
+      "ms": null
+    },
+    {
+      "id": "BB-093",
+      "group": "02-read",
+      "name": "GET /api/radar/companies",
+      "passed": true,
+      "detail": "{\"count\":523,\"items\":[{\"id\":2,\"name\":\"美云智数\",\"norm_key\":\"美云智数\",\"parent\":\"美的集团\",\"hq_city\":\"佛山\",\"industry\":\"工业软件\",\"nature\":\"子公司\",\"scale\":null,\"is_big_tech\":false,\"is_outsourcing\":false,\"campus_channel\":true,\"edu_note\":null,\"note\":\"美的集团旗下做制造业数字化的公司，客户是集团内部与其他制造企业；不是互联网大厂，招聘口径更看项目经历而非学校\",\"tags\":[\"美的系\",\"制造业数字化\",\"工业互联网\",\"隐形好厂\"],\"aliases\":[\"美云智数科技\",\"美云智数科技有限公司\",\"Midea Cloud\"],\"source\":\"user\",\"jobs\":6,\"master_ratio\":0,\"score\":90.0,\"tier\":\"T0\",\"label\":\"首选\",\"reasons\":[\"工业软件方向 +14\",\"子公司 +2\",\"美的集团旗下 +10：集团背书",
+      "method": "GET",
+      "url": "/api/radar/companies",
+      "status": 200,
+      "expected": [
+        200
+      ],
+      "ms": 14.2
+    },
+    {
+      "id": "BB-094",
+      "group": "02-read",
+      "name": "响应结构 /api/radar/companies",
+      "passed": true,
+      "detail": "keys ok",
+      "method": "",
+      "url": "",
+      "status": null,
+      "expected": null,
+      "ms": null
+    },
+    {
+      "id": "BB-095",
+      "group": "02-read",
+      "name": "GET /api/radar/plan?resume_id=42",
+      "passed": true,
+      "detail": "{\"stage\":\"internship\",\"cities\":[\"深圳\",\"广州\",\"佛山\"],\"cities_source\":\"profile\",\"nearby_cities\":[\"广州\"],\"keywords\":[{\"q\":\"Java 实习生\",\"why\":\"简历方向是 Java，实习岗标题多写「Java 实习生」\",\"priority\":1},{\"q\":\"Python 实习生\",\"why\":\"简历方向是 Python，实习岗标题多写「Python 实习生」\",\"priority\":1},{\"q\":\"后端开发实习生\",\"why\":\"方向词比框架名命中多，且不限定语言\",\"priority\":2},{\"q\":\"软件开发实习生\",\"why\":\"制造业公司常用这个写法，不写具体技术栈\",\"priority\":3},{\"q\":\"软件测试实习生\",\"why\":\"门槛通常低于开发岗，可作为保底通道\",\"priority\":4}],\"seed_urls\":[{\"platform\":\"boss\",\"label\":\"BOSS直聘\",\"city\":\"深圳\",\"url\":\"https://www.zhi",
+      "method": "GET",
+      "url": "/api/radar/plan?resume_id=42",
+      "status": 200,
+      "expected": [
+        200
+      ],
+      "ms": 9.0
+    },
+    {
+      "id": "BB-096",
+      "group": "02-read",
+      "name": "响应结构 /api/radar/plan",
+      "passed": true,
+      "detail": "keys ok",
+      "method": "",
+      "url": "",
+      "status": null,
+      "expected": null,
+      "ms": null
+    },
+    {
+      "id": "BB-097",
+      "group": "02-read",
+      "name": "GET /api/discover/capabilities",
+      "passed": true,
+      "detail": "{\"search\":{\"available\":false,\"provider\":\"none\",\"note\":\"未配置。在 .env 里设置 SEARCH_PROVIDER 与 SEARCH_API_KEY 即可启用\",\"providers\":[{\"id\":\"tavily\",\"name\":\"Tavily\",\"desc\":\"专为 LLM 应用设计，返回内容已清洗\",\"signup\":\"https://tavily.com\"},{\"id\":\"serper\",\"name\":\"Serper\",\"desc\":\"Google 结果代理，覆盖最全\",\"signup\":\"https://serper.dev\"},{\"id\":\"bocha\",\"name\":\"Bocha 博查\",\"desc\":\"中文语境更好，国内站点覆盖优于 Google\",\"signup\":\"https://open.bochaai.com\"}],\"env_hint\":[\"SEARCH_PROVIDER=tavily\",\"SEARCH_API_KEY=tvly-xxxx\"]},\"extension\":{\"available\":true,\"",
+      "method": "GET",
+      "url": "/api/discover/capabilities",
+      "status": 200,
+      "expected": [
+        200
+      ],
+      "ms": 1.0
+    },
+    {
+      "id": "BB-098",
+      "group": "02-read",
+      "name": "响应结构 /api/discover/capabilities",
+      "passed": true,
+      "detail": "keys ok",
+      "method": "",
+      "url": "",
+      "status": null,
+      "expected": null,
+      "ms": null
+    },
+    {
+      "id": "BB-099",
+      "group": "02-read",
+      "name": "GET /api/discover/sources",
+      "passed": true,
+      "detail": "{\"count\":27,\"items\":[{\"id\":402,\"company_key\":null,\"name\":\"第四范式\",\"url\":\"https://app.mokahr.com/apply/4paradigm/5072\",\"adapter\":\"moka\",\"enabled\":true,\"last_run_at\":null,\"last_status\":null,\"last_error\":null,\"last_found\":null,\"note\":\"Autopilot 2026-12-15：外企/小众科技，含大湾区或远程岗位\"},{\"id\":403,\"company_key\":null,\"name\":\"大疆 DJI\",\"url\":\"https://app.mokahr.com/apply/dji/170070\",\"adapter\":\"moka\",\"enabled\":true,\"last_run_at\":null,\"last_status\":null,\"last_error\":null,\"last_found\":null,\"note\":\"Moka ATS；2026-12-15 Au",
+      "method": "GET",
+      "url": "/api/discover/sources",
+      "status": 200,
+      "expected": [
+        200
+      ],
+      "ms": 4.0
+    },
+    {
+      "id": "BB-100",
+      "group": "02-read",
+      "name": "响应结构 /api/discover/sources",
+      "passed": true,
+      "detail": "keys ok",
+      "method": "",
+      "url": "",
+      "status": null,
+      "expected": null,
+      "ms": null
+    },
+    {
+      "id": "BB-101",
+      "group": "02-read",
+      "name": "GET /api/discover/runs?limit=5",
+      "passed": true,
+      "detail": "{\"count\":5,\"items\":[{\"id\":72,\"started_at\":\"2026-12-16 22:02:51.812536+08:00\",\"finished_at\":\"2026-12-16 22:03:42.329258+08:00\",\"status\":\"done\",\"trigger\":\"queue\",\"sources_checked\":26,\"jobs_found\":86,\"jobs_new\":0,\"urgent_count\":0,\"elapsed_ms\":50600,\"error\":null,\"summary\":{\"run_id\":72,\"failures\":[{\"reason\":\"解析异常：Moka 页面没有内嵌岗位列表（可能全部岗位已关闭）\",\"source\":\"YY\"},{\"reason\":\"解析异常：Moka 页面没有内嵌岗位列表（可能全部岗位已关闭）\",\"source\":\"文远知行 WeRide\"},{\"reason\":\"解析异常：Moka 页面没有内嵌岗位列表（可能全部岗位已关闭）\",\"source\":\"Anker 安克创新\"},{\"reason\":\"解",
+      "method": "GET",
+      "url": "/api/discover/runs?limit=5",
+      "status": 200,
+      "expected": [
+        200
+      ],
+      "ms": 4.0
+    },
+    {
+      "id": "BB-102",
+      "group": "02-read",
+      "name": "响应结构 /api/discover/runs",
+      "passed": true,
+      "detail": "keys ok",
+      "method": "",
+      "url": "",
+      "status": null,
+      "expected": null,
+      "ms": null
+    },
+    {
+      "id": "BB-103",
+      "group": "02-read",
+      "name": "GET /api/tasks?limit=10",
+      "passed": true,
+      "detail": "{\"count\":10,\"running\":0,\"pending\":0,\"items\":[{\"id\":317,\"type\":\"match_rebuild\",\"status\":\"failed\",\"progress\":\"失败\",\"error\":\"404: 简历不存在\",\"attempts\":2,\"max_attempts\":2,\"created_at\":\"2026-12-17 00:27:51.002047+08:00\",\"started_at\":\"2026-12-17 00:27:51.417316+08:00\",\"finished_at\":\"2026-12-17 00:27:51.420075+08:00\",\"payload\":{\"resume_id\":999999}},{\"id\":316,\"type\":\"discover_run\",\"status\":\"done\",\"progress\":\"完成\",\"error\":null,\"attempts\":1,\"max_attempts\":2,\"created_at\":\"2026-12-16 22:02:51.754089+08:00\",\"star",
+      "method": "GET",
+      "url": "/api/tasks?limit=10",
+      "status": 200,
+      "expected": [
+        200
+      ],
+      "ms": 1.9
+    },
+    {
+      "id": "BB-104",
+      "group": "02-read",
+      "name": "响应结构 /api/tasks",
+      "passed": true,
+      "detail": "keys ok",
+      "method": "",
+      "url": "",
+      "status": null,
+      "expected": null,
+      "ms": null
+    },
+    {
+      "id": "BB-105",
+      "group": "02-read",
+      "name": "GET /api/gap/priority?resume_id=42",
+      "passed": true,
+      "detail": "{\"resume_id\":42,\"count\":21,\"items\":[{\"item\":\"能独立搭建一个 SpringBoot 工程并跑通 REST 接口，说明自动配置和 starter 依赖是怎么生效的\",\"skill\":\"SpringBoot\",\"skill_norm\":\"springboot\",\"status\":\"never\",\"jobs_n\":16,\"sample_jobs\":[\"后端开发工程师（外包驻场）\",\"Java（港企/粤语精通）\",\"渠道-南海农商-中级Java-7963\"],\"item_hash\":\"03f20f56d3458a875bfa22af69ec7b7312ff0a9902cba82474458b910c758f88\",\"status_label\":\"没接触\"},{\"item\":\"能讲清 @SpringBootApplication 组合了哪些注解、各自作用是什么\",\"skill\":\"SpringBoot\",\"skill_norm\":\"springboot\",\"status\":\"never\",\"jobs_n\":16,\"sample_jobs\":[\"后端开发",
+      "method": "GET",
+      "url": "/api/gap/priority?resume_id=42",
+      "status": 200,
+      "expected": [
+        200
+      ],
+      "ms": 7.0
+    },
+    {
+      "id": "BB-106",
+      "group": "02-read",
+      "name": "响应结构 /api/gap/priority",
+      "passed": true,
+      "detail": "keys ok",
+      "method": "",
+      "url": "",
+      "status": null,
+      "expected": null,
+      "ms": null
+    },
+    {
+      "id": "BB-107",
+      "group": "02-read",
+      "name": "GET /api/autopilot/goal",
+      "passed": true,
+      "detail": "{\"enabled\":true,\"require_approval\":false,\"max_keywords\":8,\"pages_per_keyword\":3,\"resume_id\":null,\"keywords\":[\"AI Agent 实习\",\"智能体开发 实习\",\"大模型应用开发 实习\",\"全栈开发 实习\",\"软件测试 实习\",\"测试开发 实习\",\"AI应用开发 实习\",\"全栈工程师 实习\"],\"cities\":[\"广州\",\"深圳\",\"佛山\"],\"daily_greet\":30,\"min_fit\":55.0,\"accept_internship\":true,\"accept_outsourcing\":false,\"exclude_title_words\":[],\"exclude_companies\":[],\"greet_style\":\"简洁真诚，突出与岗位最相关的 1-2 项经历，不超过 80 字\",\"interval_min\":120,\"updated_at\":\"2026-12-17T00:27:51.517052+08:00\"}",
+      "method": "GET",
+      "url": "/api/autopilot/goal",
+      "status": 200,
+      "expected": [
+        200
+      ],
+      "ms": 2.0
+    },
+    {
+      "id": "BB-108",
+      "group": "02-read",
+      "name": "响应结构 /api/autopilot/goal",
+      "passed": true,
+      "detail": "keys ok",
+      "method": "",
+      "url": "",
+      "status": null,
+      "expected": null,
+      "ms": null
+    },
+    {
+      "id": "BB-109",
+      "group": "02-read",
+      "name": "GET /api/autopilot/plan",
+      "passed": true,
+      "detail": "{\"enabled\":true,\"keywords\":[\"AI Agent 实习\",\"全栈工程师 实习\",\"全栈开发 实习\",\"大模型应用开发 实习\",\"测试工程师 实习\",\"软件测试 实习\"],\"cities\":[\"佛山\",\"广州\",\"深圳\"],\"missions\":[{\"id\":3,\"city\":\"佛山\",\"direction\":\"AI Agent/软件测试/全栈开发/智\",\"target\":10,\"sent\":1,\"remaining\":9},{\"id\":2,\"city\":\"深圳\",\"direction\":\"AI Agent/软件测试/全栈开发/智\",\"target\":10,\"sent\":7,\"remaining\":3},{\"id\":1,\"city\":\"广州\",\"direction\":\"AI Agent/软件测试/全栈开发/智\",\"target\":10,\"sent\":7,\"remaining\":3}],\"search_tasks\":[{\"platform\":\"boss\",\"city\":\"佛山\",\"keyword\":\"AI Agent 实习\",\"url\":\"https://www.",
+      "method": "GET",
+      "url": "/api/autopilot/plan",
+      "status": 200,
+      "expected": [
+        200
+      ],
+      "ms": 4.0
+    },
+    {
+      "id": "BB-110",
+      "group": "02-read",
+      "name": "响应结构 /api/autopilot/plan",
+      "passed": true,
+      "detail": "keys ok",
+      "method": "",
+      "url": "",
+      "status": null,
+      "expected": null,
+      "ms": null
+    },
+    {
+      "id": "BB-111",
+      "group": "02-read",
+      "name": "GET /api/autopilot/selftest",
+      "passed": true,
+      "detail": "{\"ok\":true,\"cases\":{\"学生投高级岗被拦\":\"PASS\",\"学生投3年以上被拦\":\"PASS\",\"实习岗不拦\":\"PASS\",\"真实话术放行\":\"PASS\",\"编造数字和技术名被拦\":\"PASS\",\"占位符被拦\":\"PASS\",\"保底话术过校验\":\"PASS\",\"搜索词非空且带实习\":\"PASS\",\"资历不符 fit 封顶 40\":\"PASS\"}}",
+      "method": "GET",
+      "url": "/api/autopilot/selftest",
+      "status": 200,
+      "expected": [
+        200
+      ],
+      "ms": 1.9
+    },
+    {
+      "id": "BB-112",
+      "group": "02-read",
+      "name": "响应结构 /api/autopilot/selftest",
+      "passed": true,
+      "detail": "keys ok",
+      "method": "",
+      "url": "",
+      "status": null,
+      "expected": null,
+      "ms": null
+    },
+    {
+      "id": "BB-113",
+      "group": "02-read",
+      "name": "GET /api/autopilot/resume",
+      "passed": true,
+      "detail": "{\"resume_id\":42,\"file_name\":\"软件工程师-方镇涛.pdf\",\"url\":\"/api/resumes/42/file\"}",
+      "method": "GET",
+      "url": "/api/autopilot/resume",
+      "status": 200,
+      "expected": [
+        200
+      ],
+      "ms": 2.0
+    },
+    {
+      "id": "BB-114",
+      "group": "02-read",
+      "name": "响应结构 /api/autopilot/resume",
+      "passed": true,
+      "detail": "keys ok",
+      "method": "",
+      "url": "",
+      "status": null,
+      "expected": null,
+      "ms": null
+    },
+    {
+      "id": "BB-115",
+      "group": "02-read",
+      "name": "GET /api/autopilot/missions",
+      "passed": true,
+      "detail": "{\"items\":[{\"id\":3,\"text\":\"在boss上面帮我找agent 或者全栈开发 智能体开发 软件测试的实习 打招呼30个 三个城市都可以 广州 深圳 佛山\",\"city\":\"佛山\",\"direction\":\"AI Agent/软件测试/全栈开发/智\",\"match_terms\":[\"agent\",\"智能体\",\"ai应用\",\"大模型\",\"llm\",\"aigc\",\"ai开发\",\"ai工程\",\"rag\",\"测试\",\"qa\",\"质量\",\"测开\",\"全栈\",\"前后端\",\"full stack\"],\"search_terms\":[\"AI Agent 实习\",\"大模型应用开发 实习\",\"软件测试 实习\",\"测试工程师 实习\",\"全栈开发 实习\",\"全栈工程师 实习\"],\"target\":10,\"status\":\"active\",\"rounds\":19,\"last_round_at\":\"2026-12-16T21:02:26.963806+08:00\",\"note\":\"本轮从库里选出 0 个；还差 9 个\",\"created_at\":\"2026-12-15T22:29:25.8810",
+      "method": "GET",
+      "url": "/api/autopilot/missions",
+      "status": 200,
+      "expected": [
+        200
+      ],
+      "ms": 2.0
+    },
+    {
+      "id": "BB-116",
+      "group": "02-read",
+      "name": "响应结构 /api/autopilot/missions",
+      "passed": true,
+      "detail": "keys ok",
+      "method": "",
+      "url": "",
+      "status": null,
+      "expected": null,
+      "ms": null
+    },
+    {
+      "id": "BB-117",
+      "group": "02-read",
+      "name": "GET /api/autopilot/ext/poll",
+      "passed": true,
+      "detail": "{\"run\":false,\"actions\":false,\"legacy\":false}",
+      "method": "GET",
+      "url": "/api/autopilot/ext/poll",
+      "status": 200,
+      "expected": [
+        200
+      ],
+      "ms": 4.5
+    },
+    {
+      "id": "BB-118",
+      "group": "02-read",
+      "name": "响应结构 /api/autopilot/ext/poll",
+      "passed": true,
+      "detail": "keys ok",
+      "method": "",
+      "url": "",
+      "status": null,
+      "expected": null,
+      "ms": null
+    },
+    {
+      "id": "BB-119",
+      "group": "02-read",
+      "name": "GET /api/autopilot/settings",
+      "passed": true,
+      "detail": "{\"goal\":{\"enabled\":true,\"require_approval\":false,\"max_keywords\":8,\"pages_per_keyword\":3,\"resume_id\":null,\"keywords\":[\"AI Agent 实习\",\"智能体开发 实习\",\"大模型应用开发 实习\",\"全栈开发 实习\",\"软件测试 实习\",\"测试开发 实习\",\"AI应用开发 实习\",\"全栈工程师 实习\"],\"cities\":[\"广州\",\"深圳\",\"佛山\"],\"daily_greet\":30,\"min_fit\":55.0,\"accept_internship\":true,\"accept_outsourcing\":false,\"exclude_title_words\":[],\"exclude_companies\":[],\"greet_style\":\"简洁真诚，突出与岗位最相关的 1-2 项经历，不超过 80 字\",\"interval_min\":120,\"updated_at\":\"2026-12-17T00:27:51.517052+08:00\"},\"today\":{},\"effec",
+      "method": "GET",
+      "url": "/api/autopilot/settings",
+      "status": 200,
+      "expected": [
+        200
+      ],
+      "ms": 2.0
+    },
+    {
+      "id": "BB-120",
+      "group": "02-read",
+      "name": "响应结构 /api/autopilot/settings",
+      "passed": true,
+      "detail": "keys ok",
+      "method": "",
+      "url": "",
+      "status": null,
+      "expected": null,
+      "ms": null
+    },
+    {
+      "id": "BB-121",
+      "group": "02-read",
+      "name": "GET /api/autopilot/dashboard?limit=10",
+      "passed": true,
+      "detail": "{\"goal\":{\"enabled\":true,\"require_approval\":false,\"max_keywords\":8,\"pages_per_keyword\":3,\"resume_id\":null,\"keywords\":[\"AI Agent 实习\",\"智能体开发 实习\",\"大模型应用开发 实习\",\"全栈开发 实习\",\"软件测试 实习\",\"测试开发 实习\",\"AI应用开发 实习\",\"全栈工程师 实习\"],\"cities\":[\"广州\",\"深圳\",\"佛山\"],\"daily_greet\":30,\"min_fit\":55.0,\"accept_internship\":true,\"accept_outsourcing\":false,\"exclude_title_words\":[],\"exclude_companies\":[],\"greet_style\":\"简洁真诚，突出与岗位最相关的 1-2 项经历，不超过 80 字\",\"interval_min\":120,\"updated_at\":\"2026-12-17T00:27:51.517052+08:00\"},\"effective\":{\"dai",
+      "method": "GET",
+      "url": "/api/autopilot/dashboard?limit=10",
+      "status": 200,
+      "expected": [
+        200
+      ],
+      "ms": 5.3
+    },
+    {
+      "id": "BB-122",
+      "group": "02-read",
+      "name": "响应结构 /api/autopilot/dashboard",
+      "passed": true,
+      "detail": "keys ok",
+      "method": "",
+      "url": "",
+      "status": null,
+      "expected": null,
+      "ms": null
+    },
+    {
+      "id": "BB-123",
+      "group": "02-read",
+      "name": "GET /api/autopilot/live?after=0",
+      "passed": true,
+      "detail": "{\"events\":[{\"id\":267,\"at\":\"2026-12-16T19:09:24.114521+08:00\",\"source\":\"agent\",\"stage\":\"开始\",\"level\":\"ok\",\"text\":\"开始一轮（schedule）\",\"data\":{\"run\":\"r1797419364-b2f2\"}},{\"id\":268,\"at\":\"2026-12-16T19:09:24.290363+08:00\",\"source\":\"backend\",\"stage\":\"判断岗位\",\"level\":\"info\",\"text\":\"规则筛完剩 0 个候选（否决 251，已沟通 36，已判过 51，约束排除 0，资历不符 11）\",\"data\":{}},{\"id\":269,\"at\":\"2026-12-16T19:09:24.291677+08:00\",\"source\":\"backend\",\"stage\":\"判断岗位\",\"level\":\"info\",\"text\":\"模型判断了 0 个岗位\",\"data\":{}},{\"id\":270,\"at\":\"2026-12-16T19:09:24.29",
+      "method": "GET",
+      "url": "/api/autopilot/live?after=0",
+      "status": 200,
+      "expected": [
+        200
+      ],
+      "ms": 4.0
+    },
+    {
+      "id": "BB-124",
+      "group": "02-read",
+      "name": "响应结构 /api/autopilot/live",
+      "passed": true,
+      "detail": "keys ok",
+      "method": "",
+      "url": "",
+      "status": null,
+      "expected": null,
+      "ms": null
+    },
+    {
+      "id": "BB-125",
+      "group": "02-read",
+      "name": "GET /api/autopilot/agent/tools",
+      "passed": true,
+      "detail": "{\"tools\":[{\"name\":\"autopilot_status\",\"kind\":\"backend\",\"risk\":\"read\",\"needs_user\":false,\"doc\":\"今日额度、任务进度、平台健康度、生效中的约束。\"},{\"name\":\"set_setting\",\"kind\":\"backend\",\"risk\":\"write\",\"needs_user\":false,\"doc\":\"改 Autopilot 设置（今天/长期）。可传原话 text 或结构化 changes。\"},{\"name\":\"add_constraint\",\"kind\":\"backend\",\"risk\":\"write\",\"needs_user\":false,\"doc\":\"记一条约束（不投外包 / 排除某公司 / 只投某城市…），默认长期，说「今天」只管今天。\"},{\"name\":\"why_job\",\"kind\":\"backend\",\"risk\":\"read\",\"needs_user\":false,\"doc\":\"查某个岗位为什么投 / 没投（读 job_decision 和打招呼队列，不现编）。\"},{\"",
+      "method": "GET",
+      "url": "/api/autopilot/agent/tools",
+      "status": 200,
+      "expected": [
+        200
+      ],
+      "ms": 2.0
+    },
+    {
+      "id": "BB-126",
+      "group": "02-read",
+      "name": "响应结构 /api/autopilot/agent/tools",
+      "passed": true,
+      "detail": "keys ok",
+      "method": "",
+      "url": "",
+      "status": null,
+      "expected": null,
+      "ms": null
+    },
+    {
+      "id": "BB-127",
+      "group": "02-read",
+      "name": "GET /api/autopilot/agent/why/871",
+      "passed": true,
+      "detail": "{\"ok\":true,\"data\":null,\"observation\":\"这个岗位 Autopilot 还没判断过\",\"error\":null}",
+      "method": "GET",
+      "url": "/api/autopilot/agent/why/871",
+      "status": 200,
+      "expected": [
+        200
+      ],
+      "ms": 3.0
+    },
+    {
+      "id": "BB-128",
+      "group": "02-read",
+      "name": "响应结构 /api/autopilot/agent/why/871",
+      "passed": true,
+      "detail": "keys ok",
+      "method": "",
+      "url": "",
+      "status": null,
+      "expected": null,
+      "ms": null
+    },
+    {
+      "id": "BB-129",
+      "group": "02-read",
+      "name": "GET /api/agent/status",
+      "passed": true,
+      "detail": "{\"lock\":{\"running\":false,\"holder\":null,\"until\":null},\"pending_actions\":0,\"boss\":{\"platform\":\"boss\",\"cooling\":false,\"cooldown_until\":null,\"last_risk_at\":null,\"risk_note\":null,\"req_today\":0},\"legacy\":false}",
+      "method": "GET",
+      "url": "/api/agent/status",
+      "status": 200,
+      "expected": [
+        200
+      ],
+      "ms": 2.5
+    },
+    {
+      "id": "BB-130",
+      "group": "02-read",
+      "name": "响应结构 /api/agent/status",
+      "passed": true,
+      "detail": "keys ok",
+      "method": "",
+      "url": "",
+      "status": null,
+      "expected": null,
+      "ms": null
+    },
+    {
+      "id": "BB-131",
+      "group": "03-negative",
+      "name": "不存在资源 /api/resumes/999999",
+      "passed": true,
+      "detail": "{\"detail\":\"简历不存在\"}",
+      "method": "GET",
+      "url": "/api/resumes/999999",
+      "status": 404,
+      "expected": [
+        404
+      ],
+      "ms": 2.5
+    },
+    {
+      "id": "BB-132",
+      "group": "03-negative",
+      "name": "不存在资源 /api/resumes/999999/file",
+      "passed": true,
+      "detail": "{\"detail\":\"原始文件已不存在（可能已被删除）\"}",
+      "method": "GET",
+      "url": "/api/resumes/999999/file",
+      "status": 404,
+      "expected": [
+        404
+      ],
+      "ms": 0.5
+    },
+    {
+      "id": "BB-133",
+      "group": "03-negative",
+      "name": "不存在资源 /api/jobs/999999",
+      "passed": true,
+      "detail": "{\"detail\":\"岗位不存在\"}",
+      "method": "GET",
+      "url": "/api/jobs/999999",
+      "status": 404,
+      "expected": [
+        404
+      ],
+      "ms": 2.0
+    },
+    {
+      "id": "BB-134",
+      "group": "03-negative",
+      "name": "不存在资源 /api/resumes/999999/matches",
+      "passed": true,
+      "detail": "{\"detail\":\"简历不存在\"}",
+      "method": "GET",
+      "url": "/api/resumes/999999/matches",
+      "status": 404,
+      "expected": [
+        404
+      ],
+      "ms": 3.0
+    },
+    {
+      "id": "BB-135",
+      "group": "03-negative",
+      "name": "不存在资源 /api/chat/999999",
+      "passed": true,
+      "detail": "{\"detail\":\"会话不存在\"}",
+      "method": "GET",
+      "url": "/api/chat/999999",
+      "status": 404,
+      "expected": [
+        404
+      ],
+      "ms": 2.0
+    },
+    {
+      "id": "BB-136",
+      "group": "03-negative",
+      "name": "不存在资源 /api/applications/999999",
+      "passed": true,
+      "detail": "{\"detail\":\"跟踪记录 999999 不存在\"}",
+      "method": "GET",
+      "url": "/api/applications/999999",
+      "status": 404,
+      "expected": [
+        404
+      ],
+      "ms": 1.0
+    },
+    {
+      "id": "BB-137",
+      "group": "03-negative",
+      "name": "不存在资源 /api/tasks/999999",
+      "passed": true,
+      "detail": "{\"detail\":\"任务不存在\"}",
+      "method": "GET",
+      "url": "/api/tasks/999999",
+      "status": 404,
+      "expected": [
+        404
+      ],
+      "ms": 1.0
+    },
+    {
+      "id": "BB-138",
+      "group": "03-negative",
+      "name": "不存在资源 /api/radar/job/999999",
+      "passed": true,
+      "detail": "{\"detail\":\"岗位不存在或还没有画像\"}",
+      "method": "GET",
+      "url": "/api/radar/job/999999",
+      "status": 404,
+      "expected": [
+        404
+      ],
+      "ms": 13.9
+    },
+    {
+      "id": "BB-139",
+      "group": "03-negative",
+      "name": "不存在资源 /api/autopilot/agent/why/999999",
+      "passed": true,
+      "detail": "{\"ok\":true,\"data\":null,\"observation\":\"这个岗位 Autopilot 还没判断过\",\"error\":null}",
+      "method": "GET",
+      "url": "/api/autopilot/agent/why/999999",
+      "status": 200,
+      "expected": [
+        200
+      ],
+      "ms": 3.0
+    },
+    {
+      "id": "BB-140",
+      "group": "03-negative",
+      "name": "不存在资源 /api/memory/recall?q=test&top_k=0",
+      "passed": true,
+      "detail": "{\"query\":\"test\",\"count\":0,\"items\":[],\"block\":\"\"}",
+      "method": "GET",
+      "url": "/api/memory/recall?q=test&top_k=0",
+      "status": 200,
+      "expected": [
+        200,
+        400,
+        422
+      ],
+      "ms": 6.1
+    },
+    {
+      "id": "BB-141",
+      "group": "03-negative",
+      "name": "jobs limit=-1 拒绝",
+      "passed": true,
+      "detail": "{\"detail\":[{\"type\":\"greater_than_equal\",\"loc\":[\"query\",\"limit\"],\"msg\":\"Input should be greater than or equal to 1\",\"input\":\"-1\",\"ctx\":{\"ge\":1}}]}",
+      "method": "GET",
+      "url": "/api/jobs?limit=-1",
+      "status": 422,
+      "expected": [
+        422
+      ],
+      "ms": 2.0
+    },
+    {
+      "id": "BB-142",
+      "group": "03-negative",
+      "name": "jobs limit=0 拒绝",
+      "passed": true,
+      "detail": "{\"detail\":[{\"type\":\"greater_than_equal\",\"loc\":[\"query\",\"limit\"],\"msg\":\"Input should be greater than or equal to 1\",\"input\":\"0\",\"ctx\":{\"ge\":1}}]}",
+      "method": "GET",
+      "url": "/api/jobs?limit=0",
+      "status": 422,
+      "expected": [
+        422
+      ],
+      "ms": 0.0
+    },
+    {
+      "id": "BB-143",
+      "group": "03-negative",
+      "name": "jobs limit=1001 拒绝",
+      "passed": true,
+      "detail": "{\"detail\":[{\"type\":\"less_than_equal\",\"loc\":[\"query\",\"limit\"],\"msg\":\"Input should be less than or equal to 1000\",\"input\":\"1001\",\"ctx\":{\"le\":1000}}]}",
+      "method": "GET",
+      "url": "/api/jobs?limit=1001",
+      "status": 422,
+      "expected": [
+        422
+      ],
+      "ms": 1.5
+    },
+    {
+      "id": "BB-144",
+      "group": "03-negative",
+      "name": "jobs limit 非整数拒绝",
+      "passed": true,
+      "detail": "{\"detail\":[{\"type\":\"int_parsing\",\"loc\":[\"query\",\"limit\"],\"msg\":\"Input should be a valid integer, unable to parse string as an integer\",\"input\":\"abc\"}]}",
+      "method": "GET",
+      "url": "/api/jobs?limit=abc",
+      "status": 422,
+      "expected": [
+        422
+      ],
+      "ms": 1.0
+    },
+    {
+      "id": "BB-145",
+      "group": "03-negative",
+      "name": "followups days=0 拒绝",
+      "passed": true,
+      "detail": "{\"detail\":\"days 至少为 1\"}",
+      "method": "GET",
+      "url": "/api/applications/followups?days=0",
+      "status": 400,
+      "expected": [
+        400
+      ],
+      "ms": 1.0
+    },
+    {
+      "id": "BB-146",
+      "group": "03-negative",
+      "name": "applications 非法 status 拒绝",
+      "passed": true,
+      "detail": "{\"detail\":\"未知状态 bogus\"}",
+      "method": "GET",
+      "url": "/api/applications?status=bogus",
+      "status": 400,
+      "expected": [
+        400
+      ],
+      "ms": 1.0
+    },
+    {
+      "id": "BB-147",
+      "group": "03-negative",
+      "name": "recall 空 q 拒绝",
+      "passed": true,
+      "detail": "{\"detail\":\"缺少查询内容\"}",
+      "method": "GET",
+      "url": "/api/memory/recall?q=",
+      "status": 400,
+      "expected": [
+        400
+      ],
+      "ms": 1.0
+    },
+    {
+      "id": "BB-148",
+      "group": "03-negative",
+      "name": "recall 空白 q 拒绝",
+      "passed": true,
+      "detail": "{\"detail\":\"缺少查询内容\"}",
+      "method": "GET",
+      "url": "/api/memory/recall?q=%20%20",
+      "status": 400,
+      "expected": [
+        400
+      ],
+      "ms": 1.0
+    },
+    {
+      "id": "BB-149",
+      "group": "03-negative",
+      "name": "recall top_k=-1 可处理",
+      "passed": true,
+      "detail": "{\"query\":\"test\",\"count\":0,\"items\":[],\"block\":\"\"}",
+      "method": "GET",
+      "url": "/api/memory/recall?q=test&top_k=-1",
+      "status": 200,
+      "expected": [
+        200,
+        422
+      ],
+      "ms": 2.0
+    },
+    {
+      "id": "BB-150",
+      "group": "03-negative",
+      "name": "summarize 不存在会话 404",
+      "passed": true,
+      "detail": "{\"detail\":\"会话不存在\"}",
+      "method": "POST",
+      "url": "/api/memory/summarize/999999",
+      "status": 404,
+      "expected": [
+        404
+      ],
+      "ms": 2.0
+    },
+    {
+      "id": "BB-151",
+      "group": "03-negative",
+      "name": "chat 空白消息拒绝",
+      "passed": true,
+      "detail": "{\"detail\":\"消息为空\"}",
+      "method": "POST",
+      "url": "/api/chat",
+      "status": 400,
+      "expected": [
+        400,
+        422
+      ],
+      "ms": 1.5
+    },
+    {
+      "id": "BB-152",
+      "group": "03-negative",
+      "name": "chat message 非字符串 422",
+      "passed": true,
+      "detail": "{\"detail\":[{\"type\":\"string_type\",\"loc\":[\"body\",\"message\"],\"msg\":\"Input should be a valid string\",\"input\":123}]}",
+      "method": "POST",
+      "url": "/api/chat",
+      "status": 422,
+      "expected": [
+        422
+      ],
+      "ms": 1.3
+    },
+    {
+      "id": "BB-153",
+      "group": "03-negative",
+      "name": "chat conversation_id 类型错误 422",
+      "passed": true,
+      "detail": "{\"detail\":[{\"type\":\"int_parsing\",\"loc\":[\"body\",\"conversation_id\"],\"msg\":\"Input should be a valid integer, unable to parse string as an integer\",\"input\":\"abc\"}]}",
+      "method": "POST",
+      "url": "/api/chat",
+      "status": 422,
+      "expected": [
+        422
+      ],
+      "ms": 0.7
+    },
+    {
+      "id": "BB-154",
+      "group": "03-negative",
+      "name": "chat/stream 空白消息拒绝",
+      "passed": true,
+      "detail": "{\"detail\":\"消息为空\"}",
+      "method": "POST",
+      "url": "/api/chat/stream",
+      "status": 400,
+      "expected": [
+        400,
+        422
+      ],
+      "ms": 1.5
+    },
+    {
+      "id": "BB-155",
+      "group": "03-negative",
+      "name": "jobs ingest 空 JD 拒绝",
+      "passed": true,
+      "detail": "{\"detail\":\"JD 内容过短，至少要 30 个字符\"}",
+      "method": "POST",
+      "url": "/api/jobs/ingest",
+      "status": 400,
+      "expected": [
+        400,
+        422
+      ],
+      "ms": 1.0
+    },
+    {
+      "id": "BB-156",
+      "group": "03-negative",
+      "name": "jobs ingest 过短 JD 拒绝",
+      "passed": true,
+      "detail": "{\"detail\":\"JD 内容过短，至少要 30 个字符\"}",
+      "method": "POST",
+      "url": "/api/jobs/ingest",
+      "status": 400,
+      "expected": [
+        400,
+        422
+      ],
+      "ms": 1.0
+    },
+    {
+      "id": "BB-157",
+      "group": "03-negative",
+      "name": "jobs ingest raw_text 类型错误",
+      "passed": true,
+      "detail": "{\"detail\":[{\"type\":\"string_type\",\"loc\":[\"body\",\"raw_text\"],\"msg\":\"Input should be a valid string\",\"input\":123}]}",
+      "method": "POST",
+      "url": "/api/jobs/ingest",
+      "status": 422,
+      "expected": [
+        422
+      ],
+      "ms": 1.5
+    },
+    {
+      "id": "BB-158",
+      "group": "03-negative",
+      "name": "reply/suggest 空消息处理",
+      "passed": true,
+      "detail": "{\"detail\":\"缺少聊天记录，无法生成回复\"}",
+      "method": "POST",
+      "url": "/api/reply/suggest",
+      "status": 400,
+      "expected": [
+        200,
+        400,
+        422,
+        503
+      ],
+      "ms": 2.0
+    },
+    {
+      "id": "BB-159",
+      "group": "03-negative",
+      "name": "workbench next-step 不存在岗位 404",
+      "passed": true,
+      "detail": "{\"detail\":\"岗位不存在\"}",
+      "method": "POST",
+      "url": "/api/workbench/next-step",
+      "status": 404,
+      "expected": [
+        404
+      ],
+      "ms": 1.5
+    },
+    {
+      "id": "BB-160",
+      "group": "03-negative",
+      "name": "workbench next-step 缺必填参数 422",
+      "passed": true,
+      "detail": "{\"detail\":[{\"type\":\"missing\",\"loc\":[\"body\",\"job_id\"],\"msg\":\"Field required\",\"input\":{}}]}",
+      "method": "POST",
+      "url": "/api/workbench/next-step",
+      "status": 422,
+      "expected": [
+        422
+      ],
+      "ms": 1.0
+    },
+    {
+      "id": "BB-161",
+      "group": "03-negative",
+      "name": "gap expand 不存在岗位 404",
+      "passed": true,
+      "detail": "{\"detail\":\"岗位不存在或未解析\"}",
+      "method": "POST",
+      "url": "/api/gap/expand",
+      "status": 404,
+      "expected": [
+        404
+      ],
+      "ms": 2.0
+    },
+    {
+      "id": "BB-162",
+      "group": "03-negative",
+      "name": "gap assess 非法状态拒绝",
+      "passed": true,
+      "detail": "{\"detail\":\"未知的自评状态：{'invalid'}\"}",
+      "method": "PUT",
+      "url": "/api/gap/assess",
+      "status": 400,
+      "expected": [
+        400
+      ],
+      "ms": 1.0
+    },
+    {
+      "id": "BB-163",
+      "group": "03-negative",
+      "name": "profile 未知槽位拒绝",
+      "passed": true,
+      "detail": "{\"detail\":\"未知画像槽位 not_a_slot\"}",
+      "method": "PUT",
+      "url": "/api/profile/not_a_slot",
+      "status": 400,
+      "expected": [
+        400
+      ],
+      "ms": 1.5
+    },
+    {
+      "id": "BB-164",
+      "group": "03-negative",
+      "name": "profile observe 空文本拒绝",
+      "passed": true,
+      "detail": "{\"detail\":\"内容为空\"}",
+      "method": "POST",
+      "url": "/api/profile/observe",
+      "status": 400,
+      "expected": [
+        400,
+        422
+      ],
+      "ms": 1.4
+    },
+    {
+      "id": "BB-165",
+      "group": "03-negative",
+      "name": "discover source 空名称拒绝",
+      "passed": true,
+      "detail": "{\"detail\":\"来源名称不能为空\"}",
+      "method": "POST",
+      "url": "/api/discover/sources",
+      "status": 400,
+      "expected": [
+        400
+      ],
+      "ms": 1.6
+    },
+    {
+      "id": "BB-166",
+      "group": "03-negative",
+      "name": "discover source 非 http(s) 拒绝",
+      "passed": true,
+      "detail": "{\"detail\":\"URL 不合法：要 http(s) 开头的完整地址\"}",
+      "method": "POST",
+      "url": "/api/discover/sources",
+      "status": 400,
+      "expected": [
+        400
+      ],
+      "ms": 0.5
+    },
+    {
+      "id": "BB-167",
+      "group": "03-negative",
+      "name": "discover source 非法 URL 拒绝",
+      "passed": true,
+      "detail": "{\"detail\":\"URL 不合法：要 http(s) 开头的完整地址\"}",
+      "method": "POST",
+      "url": "/api/discover/sources",
+      "status": 400,
+      "expected": [
+        400
+      ],
+      "ms": 1.0
+    },
+    {
+      "id": "BB-168",
+      "group": "03-negative",
+      "name": "discover source 不存在 404",
+      "passed": true,
+      "detail": "{\"detail\":\"来源不存在\"}",
+      "method": "PUT",
+      "url": "/api/discover/sources/999999",
+      "status": 404,
+      "expected": [
+        404
+      ],
+      "ms": 2.0
+    },
+    {
+      "id": "BB-169",
+      "group": "03-negative",
+      "name": "discover source 空更新拒绝",
+      "passed": true,
+      "detail": "{\"detail\":\"没有要更新的字段\"}",
+      "method": "PUT",
+      "url": "/api/discover/sources/999999",
+      "status": 400,
+      "expected": [
+        400
+      ],
+      "ms": 1.0
+    },
+    {
+      "id": "BB-170",
+      "group": "03-negative",
+      "name": "tasks 禁止手动 parse_resume",
+      "passed": true,
+      "detail": "{\"detail\":\"不允许手动入队 parse_resume（可入队：['autopilot_cycle', 'discover_run', 'match_rebuild', 'tailor_batch']）\"}",
+      "method": "POST",
+      "url": "/api/tasks",
+      "status": 400,
+      "expected": [
+        400
+      ],
+      "ms": 1.0
+    },
+    {
+      "id": "BB-171",
+      "group": "03-negative",
+      "name": "tasks 未知类型拒绝",
+      "passed": true,
+      "detail": "{\"detail\":\"不允许手动入队 nope（可入队：['autopilot_cycle', 'discover_run', 'match_rebuild', 'tailor_batch']）\"}",
+      "method": "POST",
+      "url": "/api/tasks",
+      "status": 400,
+      "expected": [
+        400
+      ],
+      "ms": 0.0
+    },
+    {
+      "id": "BB-172",
+      "group": "03-negative",
+      "name": "tasks 取消不存在任务 404",
+      "passed": true,
+      "detail": "{\"detail\":\"任务不存在\"}",
+      "method": "POST",
+      "url": "/api/tasks/999999/cancel",
+      "status": 404,
+      "expected": [
+        404
+      ],
+      "ms": 2.0
+    },
+    {
+      "id": "BB-173",
+      "group": "03-negative",
+      "name": "applications 不存在岗位 404",
+      "passed": true,
+      "detail": "{\"detail\":\"岗位 999999 不存在或还没有画像\"}",
+      "method": "POST",
+      "url": "/api/applications",
+      "status": 404,
+      "expected": [
+        404
+      ],
+      "ms": 1.0
+    },
+    {
+      "id": "BB-174",
+      "group": "03-negative",
+      "name": "applications 非法状态拒绝",
+      "passed": true,
+      "detail": "{\"detail\":\"未知状态 bogus，可选：candidate、applied\"}",
+      "method": "POST",
+      "url": "/api/applications",
+      "status": 400,
+      "expected": [
+        400
+      ],
+      "ms": 1.0
+    },
+    {
+      "id": "BB-175",
+      "group": "03-negative",
+      "name": "chat-logs 空消息处理",
+      "passed": true,
+      "detail": "{\"saved\":0,\"total\":0}",
+      "method": "POST",
+      "url": "/api/chat-logs/sync",
+      "status": 200,
+      "expected": [
+        200,
+        422
+      ],
+      "ms": 1.0
+    },
+    {
+      "id": "BB-176",
+      "group": "03-negative",
+      "name": "radar pref 类型错误 422",
+      "passed": true,
+      "detail": "{\"detail\":[{\"type\":\"int_parsing\",\"loc\":[\"body\",\"graduation_year\"],\"msg\":\"Input should be a valid integer, unable to parse string as an integer\",\"input\":\"abc\"}]}",
+      "method": "PUT",
+      "url": "/api/radar/pref",
+      "status": 422,
+      "expected": [
+        422
+      ],
+      "ms": 1.0
+    },
+    {
+      "id": "BB-177",
+      "group": "03-negative",
+      "name": "autopilot mission 空文本拒绝",
+      "passed": true,
+      "detail": "{\"detail\":\"说一下要投什么，比如：帮我投十个广州 agent、十个深圳测开\"}",
+      "method": "POST",
+      "url": "/api/autopilot/missions",
+      "status": 400,
+      "expected": [
+        400,
+        422
+      ],
+      "ms": 1.6
+    },
+    {
+      "id": "BB-178",
+      "group": "03-negative",
+      "name": "autopilot 不存在 mission 404",
+      "passed": true,
+      "detail": "{\"detail\":\"任务不存在\"}",
+      "method": "POST",
+      "url": "/api/autopilot/missions/999999/pause",
+      "status": 404,
+      "expected": [
+        404
+      ],
+      "ms": 2.0
+    },
+    {
+      "id": "BB-179",
+      "group": "03-negative",
+      "name": "greet report 不存在 ID 语义",
+      "passed": true,
+      "detail": "{\"detail\":\"任务不存在\"}",
+      "method": "POST",
+      "url": "/api/autopilot/greets/999999/report",
+      "status": 404,
+      "expected": [
+        200,
+        404
+      ],
+      "ms": 2.0
+    },
+    {
+      "id": "BB-180",
+      "group": "03-negative",
+      "name": "hr report 不存在 ID 语义",
+      "passed": true,
+      "detail": "{\"ok\":true}",
+      "method": "POST",
+      "url": "/api/autopilot/hr-actions/999999/report",
+      "status": 200,
+      "expected": [
+        200,
+        404
+      ],
+      "ms": 2.1
+    },
+    {
+      "id": "BB-181",
+      "group": "03-negative",
+      "name": "agent result 不存在 ID 语义",
+      "passed": true,
+      "detail": "{\"ok\":false}",
+      "method": "POST",
+      "url": "/api/agent/actions/999999/result",
+      "status": 200,
+      "expected": [
+        200,
+        404
+      ],
+      "ms": 2.0
+    },
+    {
+      "id": "BB-182",
+      "group": "03-negative",
+      "name": "upload 缺文件处理",
+      "passed": true,
+      "detail": "{\"detail\":[{\"type\":\"missing\",\"loc\":[\"body\",\"file\"],\"msg\":\"Field required\",\"input\":null}]}",
+      "method": "POST",
+      "url": "/api/resumes/upload",
+      "status": 422,
+      "expected": [
+        400,
+        422
+      ],
+      "ms": 1.0
+    },
+    {
+      "id": "BB-183",
+      "group": "03-negative",
+      "name": "上传 .txt 被拒",
+      "passed": true,
+      "detail": "{\"detail\":\"支持 PDF / DOCX（.doc 请先另存为 .docx），收到的是 .txt\"}",
+      "method": "POST",
+      "url": "/api/resumes/upload",
+      "status": 400,
+      "expected": [
+        400
+      ],
+      "ms": 1.0
+    },
+    {
+      "id": "BB-184",
+      "group": "03-negative",
+      "name": "上传 .exe 被拒",
+      "passed": true,
+      "detail": "{\"detail\":\"支持 PDF / DOCX（.doc 请先另存为 .docx），收到的是 .exe\"}",
+      "method": "POST",
+      "url": "/api/resumes/upload",
+      "status": 400,
+      "expected": [
+        400
+      ],
+      "ms": 1.0
+    },
+    {
+      "id": "BB-185",
+      "group": "03-negative",
+      "name": "上传伪造 docx 异步收录（后续解析应失败）",
+      "passed": true,
+      "detail": "{\"resume_id\":49,\"status\":\"pending\",\"reused\":false}",
+      "method": "POST",
+      "url": "/api/resumes/upload",
+      "status": 200,
+      "expected": [
+        200
+      ],
+      "ms": 11.5
+    },
+    {
+      "id": "BB-186",
+      "group": "03-negative",
+      "name": "伪造 docx 解析失败并给用户可读原因",
+      "passed": true,
+      "detail": "status=failed error=文件不是有效的 DOCX 结构（可能只是改了扩展名），请用 Word/WPS 打开确认后另存为 .docx 再上传",
+      "method": "",
+      "url": "",
+      "status": null,
+      "expected": null,
+      "ms": null
+    },
+    {
+      "id": "BB-187",
+      "group": "04-security",
+      "name": "路径穿越不泄露 .env: /%2e%2e/%2e%2e/.env",
+      "passed": true,
+      "detail": "status=404 len=22",
+      "method": "",
+      "url": "",
+      "status": null,
+      "expected": null,
+      "ms": null
+    },
+    {
+      "id": "BB-188",
+      "group": "04-security",
+      "name": "路径穿越不泄露 .env: /..%2f..%2f.env",
+      "passed": true,
+      "detail": "status=404 len=22",
+      "method": "",
+      "url": "",
+      "status": null,
+      "expected": null,
+      "ms": null
+    },
+    {
+      "id": "BB-189",
+      "group": "04-security",
+      "name": "路径穿越不泄露 .env: /css/../../.env",
+      "passed": true,
+      "detail": "status=404 len=22",
+      "method": "",
+      "url": "",
+      "status": null,
+      "expected": null,
+      "ms": null
+    },
+    {
+      "id": "BB-190",
+      "group": "04-security",
+      "name": "SQLi 路径参数类型保护",
+      "passed": true,
+      "detail": "{\"detail\":[{\"type\":\"int_parsing\",\"loc\":[\"path\",\"job_id\"],\"msg\":\"Input should be a valid integer, unable to parse string as an integer\",\"input\":\"1 OR 1=1\"}]}",
+      "method": "GET",
+      "url": "/api/jobs/1%20OR%201=1",
+      "status": 422,
+      "expected": [
+        422
+      ],
+      "ms": 1.0
+    },
+    {
+      "id": "BB-191",
+      "group": "04-security",
+      "name": "memory recall SQLi 载荷不报 500",
+      "passed": true,
+      "detail": "{\"query\":\"'; DROP TABLE episode;--\",\"count\":0,\"items\":[],\"block\":\"\"}",
+      "method": "GET",
+      "url": "/api/memory/recall?q=%27%3B%20DROP%20TABLE%20episode%3B--",
+      "status": 200,
+      "expected": [
+        200,
+        400
+      ],
+      "ms": 5.1
+    },
+    {
+      "id": "BB-192",
+      "group": "04-security",
+      "name": "SQLi 载荷后 episode 表仍在",
+      "passed": true,
+      "detail": "status=200",
+      "method": "",
+      "url": "",
+      "status": null,
+      "expected": null,
+      "ms": null
+    },
+    {
+      "id": "BB-193",
+      "group": "04-security",
+      "name": "chat 处理 script 标签（不崩）",
+      "passed": true,
+      "detail": "{\"conversation_id\":1035,\"reply\":\"我是求职助手，只负责帮你找工作和改简历。目前你想看什么方向的岗位？\",\"jobs\":[],\"slots\":{},\"steps\":[\"理解你的需求…\",\"意图：（沿用之前）\"],\"timings\":[{\"label\":\"理解你的需求…\",\"elapsed_ms\":8,\"step_ms\":8},{\"label\":\"意图：（沿用之前）\",\"elapsed_ms\":7217,\"step_ms\":7208}],\"trace\":{\"route\":\"chat\",\"degraded\":[],\"intent_source\":null},\"direction_hits\":null,\"intent\":\"\"}",
+      "method": "POST",
+      "url": "/api/chat",
+      "status": 200,
+      "expected": [
+        200,
+        400,
+        503
+      ],
+      "ms": 7220.0
+    },
+    {
+      "id": "BB-194",
+      "group": "04-security",
+      "name": "chat XSS 响应为 JSON 且 Content-Type 正确",
+      "passed": true,
+      "detail": "application/json",
+      "method": "",
+      "url": "",
+      "status": null,
+      "expected": null,
+      "ms": null
+    },
+    {
+      "id": "BB-195",
+      "group": "05-performance",
+      "name": "性能 /health 5 次均 200",
+      "passed": true,
+      "detail": "p50=1.0ms max=2.1ms",
+      "method": "",
+      "url": "",
+      "status": null,
+      "expected": null,
+      "ms": null
+    },
+    {
+      "id": "BB-196",
+      "group": "05-performance",
+      "name": "性能 / 5 次均 200",
+      "passed": true,
+      "detail": "p50=3.0ms max=3.4ms",
+      "method": "",
+      "url": "",
+      "status": null,
+      "expected": null,
+      "ms": null
+    },
+    {
+      "id": "BB-197",
+      "group": "05-performance",
+      "name": "性能 /api/jobs?limit=20 5 次均 200",
+      "passed": true,
+      "detail": "p50=2.5ms max=3.4ms",
+      "method": "",
+      "url": "",
+      "status": null,
+      "expected": null,
+      "ms": null
+    },
+    {
+      "id": "BB-198",
+      "group": "05-performance",
+      "name": "性能 /api/jobs/871 5 次均 200",
+      "passed": true,
+      "detail": "p50=2.0ms max=2.7ms",
+      "method": "",
+      "url": "",
+      "status": null,
+      "expected": null,
+      "ms": null
+    },
+    {
+      "id": "BB-199",
+      "group": "05-performance",
+      "name": "性能 /api/radar?limit=80 5 次均 200",
+      "passed": true,
+      "detail": "p50=200.6ms max=293.6ms",
+      "method": "",
+      "url": "",
+      "status": null,
+      "expected": null,
+      "ms": null
+    },
+    {
+      "id": "BB-200",
+      "group": "05-performance",
+      "name": "性能 /api/resumes/42/matches?force=false 5 次均 200",
+      "passed": true,
+      "detail": "p50=31.8ms max=33.2ms",
+      "method": "",
+      "url": "",
+      "status": null,
+      "expected": null,
+      "ms": null
+    },
+    {
+      "id": "BB-201",
+      "group": "05-performance",
+      "name": "性能 /api/resumes/42/job-scores 5 次均 200",
+      "passed": true,
+      "detail": "p50=152.7ms max=156.8ms",
+      "method": "",
+      "url": "",
+      "status": null,
+      "expected": null,
+      "ms": null
+    },
+    {
+      "id": "BB-202",
+      "group": "05-performance",
+      "name": "性能 /api/applications/stats 5 次均 200",
+      "passed": true,
+      "detail": "p50=2.0ms max=3.0ms",
+      "method": "",
+      "url": "",
+      "status": null,
+      "expected": null,
+      "ms": null
+    },
+    {
+      "id": "BB-203",
+      "group": "05-performance",
+      "name": "性能 /api/memory/overview 5 次均 200",
+      "passed": true,
+      "detail": "p50=2.0ms max=2.6ms",
+      "method": "",
+      "url": "",
+      "status": null,
+      "expected": null,
+      "ms": null
+    },
+    {
+      "id": "BB-204",
+      "group": "05-performance",
+      "name": "性能 /api/autopilot/settings 5 次均 200",
+      "passed": true,
+      "detail": "p50=2.5ms max=3.6ms",
+      "method": "",
+      "url": "",
+      "status": null,
+      "expected": null,
+      "ms": null
+    },
+    {
+      "id": "BB-205",
+      "group": "05-performance",
+      "name": "性能 /api/autopilot/plan 5 次均 200",
+      "passed": true,
+      "detail": "p50=4.6ms max=6.0ms",
+      "method": "",
+      "url": "",
+      "status": null,
+      "expected": null,
+      "ms": null
+    },
+    {
+      "id": "BB-206",
+      "group": "05-performance",
+      "name": "性能 /api/tasks?limit=20 5 次均 200",
+      "passed": true,
+      "detail": "p50=2.0ms max=3.0ms",
+      "method": "",
+      "url": "",
+      "status": null,
+      "expected": null,
+      "ms": null
+    },
+    {
+      "id": "BB-207",
+      "group": "05-performance",
+      "name": "20 并发 40 只读请求全部 200",
+      "passed": true,
+      "detail": "ok=40/40 total=1.0s statuses=[200]",
+      "method": "",
+      "url": "",
+      "status": null,
+      "expected": null,
+      "ms": null
+    },
+    {
+      "id": "BB-208",
+      "group": "05-performance",
+      "name": "首屏静态资产体积可控（< 1.2MB）",
+      "passed": true,
+      "detail": "{'/': 40367, '/app.js': 190694, '/autopilot.js': 36296, '/style.css': 71796, '/css/base.css': 31528, '/css/views.css': 39062}",
+      "method": "",
+      "url": "",
+      "status": null,
+      "expected": null,
+      "ms": null
+    }
+  ],
+  "perf": [
+    {
+      "path": "/health",
+      "ok": true,
+      "statuses": [
+        200,
+        200,
+        200,
+        200,
+        200
+      ],
+      "p50_ms": 1.0,
+      "max_ms": 2.1,
+      "runs_ms": [
+        2.1,
+        1.0,
+        1.5,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "path": "/",
+      "ok": true,
+      "statuses": [
+        200,
+        200,
+        200,
+        200,
+        200
+      ],
+      "p50_ms": 3.0,
+      "max_ms": 3.4,
+      "runs_ms": [
+        3.0,
+        2.5,
+        3.4,
+        3.0,
+        2.0
+      ]
+    },
+    {
+      "path": "/api/jobs?limit=20",
+      "ok": true,
+      "statuses": [
+        200,
+        200,
+        200,
+        200,
+        200
+      ],
+      "p50_ms": 2.5,
+      "max_ms": 3.4,
+      "runs_ms": [
+        3.0,
+        2.5,
+        3.4,
+        2.5,
+        2.5
+      ]
+    },
+    {
+      "path": "/api/jobs/871",
+      "ok": true,
+      "statuses": [
+        200,
+        200,
+        200,
+        200,
+        200
+      ],
+      "p50_ms": 2.0,
+      "max_ms": 2.7,
+      "runs_ms": [
+        2.0,
+        1.0,
+        2.0,
+        1.0,
+        2.7
+      ]
+    },
+    {
+      "path": "/api/radar?limit=80",
+      "ok": true,
+      "statuses": [
+        200,
+        200,
+        200,
+        200,
+        200
+      ],
+      "p50_ms": 200.6,
+      "max_ms": 293.6,
+      "runs_ms": [
+        181.0,
+        200.6,
+        197.4,
+        211.3,
+        293.6
+      ]
+    },
+    {
+      "path": "/api/resumes/42/matches?force=false",
+      "ok": true,
+      "statuses": [
+        200,
+        200,
+        200,
+        200,
+        200
+      ],
+      "p50_ms": 31.8,
+      "max_ms": 33.2,
+      "runs_ms": [
+        31.8,
+        33.2,
+        31.4,
+        32.8,
+        31.1
+      ]
+    },
+    {
+      "path": "/api/resumes/42/job-scores",
+      "ok": true,
+      "statuses": [
+        200,
+        200,
+        200,
+        200,
+        200
+      ],
+      "p50_ms": 152.7,
+      "max_ms": 156.8,
+      "runs_ms": [
+        152.1,
+        153.7,
+        156.8,
+        152.7,
+        151.0
+      ]
+    },
+    {
+      "path": "/api/applications/stats",
+      "ok": true,
+      "statuses": [
+        200,
+        200,
+        200,
+        200,
+        200
+      ],
+      "p50_ms": 2.0,
+      "max_ms": 3.0,
+      "runs_ms": [
+        3.0,
+        2.5,
+        2.0,
+        2.0,
+        1.5
+      ]
+    },
+    {
+      "path": "/api/memory/overview",
+      "ok": true,
+      "statuses": [
+        200,
+        200,
+        200,
+        200,
+        200
+      ],
+      "p50_ms": 2.0,
+      "max_ms": 2.6,
+      "runs_ms": [
+        2.6,
+        2.0,
+        2.0,
+        1.0,
+        2.5
+      ]
+    },
+    {
+      "path": "/api/autopilot/settings",
+      "ok": true,
+      "statuses": [
+        200,
+        200,
+        200,
+        200,
+        200
+      ],
+      "p50_ms": 2.5,
+      "max_ms": 3.6,
+      "runs_ms": [
+        3.0,
+        2.0,
+        3.6,
+        2.5,
+        2.0
+      ]
+    },
+    {
+      "path": "/api/autopilot/plan",
+      "ok": true,
+      "statuses": [
+        200,
+        200,
+        200,
+        200,
+        200
+      ],
+      "p50_ms": 4.6,
+      "max_ms": 6.0,
+      "runs_ms": [
+        4.0,
+        4.6,
+        4.0,
+        6.0,
+        5.7
+      ]
+    },
+    {
+      "path": "/api/tasks?limit=20",
+      "ok": true,
+      "statuses": [
+        200,
+        200,
+        200,
+        200,
+        200
+      ],
+      "p50_ms": 2.0,
+      "max_ms": 3.0,
+      "runs_ms": [
+        3.0,
+        2.0,
+        2.5,
+        2.0,
+        2.0
+      ]
+    },
+    {
+      "concurrency_40": {
+        "ok": 40,
+        "total_s": 1.0
+      }
+    }
+  ]
+}

@@ -28,7 +28,9 @@ sys.path.insert(0, str(ROOT / "backend"))
 
 PASS = 0
 FAIL = 0
-DSN = "postgresql://postgres@127.0.0.1:5433/ragjob"
+from app.config import settings as _settings  # noqa: E402
+
+DSN = _settings.database_url
 
 
 def check(name: str, cond: bool, detail: str = "") -> None:

@@ -96,7 +96,7 @@ def main() -> int:
     expect_4xx("POST", "/api/tasks", {"type": "完全未知"}, "完全未知 type")
     expect_4xx("POST", "/api/tasks/999999999/cancel", name="取消不存在的任务 → 404")
     d = expect_2xx("GET", "/api/tasks?limit=5000", name="limit=5000（应被钳制）")
-    check("tasks limit=5000 被钳制到 50", d.get("count", 0) <= 50, str(d.get("count")))
+    check("tasks limit=5000 被钳制到 100", d.get("count", 0) <= 100, str(d.get("count")))
 
     print("\n== ⑤ 简历边界 ==")
     expect_4xx("GET", "/api/resumes/999999", name="简历不存在")

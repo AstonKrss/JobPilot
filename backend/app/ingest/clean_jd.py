@@ -112,6 +112,17 @@ _PUA = re.compile(r"[\ue000-\uf8ff]")
 # 判据从严：必须被分隔符切成 2~6 段，且**每一段**都是已知噪声才删。
 # 正文里的「Java / Python」也会被切成多段，但那些词不在表里，不会误伤。
 _COMBO_SEP = re.compile(r"\s*[/|·•、,，]\s*")
+# 同行按钮词：BOSS 详情头部把「感兴趣 立即沟通 完善在线简历 新增附件简历」压在同一行，
+# 整行不是纯噪声（还带标题/城市/学历），但按钮词必须剥掉，否则会残留并干扰抽取。
+_UI_BUTTON_WORDS = ("感兴趣", "立即沟通", "继续沟通", "完善在线简历", "新增附件简历", "微信扫码分享")
+_UI_TOKEN_RE = re.compile(r"(?:^|\s)(?:感兴趣|立即沟通|继续沟通|完善在线简历|新增附件简历|微信扫码分享)(?=\s|$)")
+
+
+def _strip_inline_buttons(line: str) -> str:
+    if sum(1 for w in _UI_BUTTON_WORDS if w in line) < 2:
+        return line
+    cleaned = _UI_TOKEN_RE.sub(" ", line)
+    return re.sub(r"\s+", " ", cleaned).strip()
 
 
 def _is_combo_noise(line: str) -> bool:
@@ -166,6 +177,7 @@ def clean_jd(text: str) -> str:
 
     lines = [ln.strip() for ln in raw.splitlines()]
     lines = [_PUA.sub("", ln).strip() for ln in lines]
+    lines = [_strip_inline_buttons(ln) for ln in lines]
     lines = [ln for ln in lines if ln]
 
     head: list[str] = []       # 职位描述之前：标题 / 城市 / 年限 / 学历

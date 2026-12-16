@@ -178,7 +178,7 @@ RECALL_MAX = 40            # 候选总数上限（字面 + 向量并集后）
 # 硬上限：字面命中可能极宽（问「开发」命中半库），防止候选多到打分阶段变慢。
 # 定 80 的依据：库容 191 时，「后端实习」字面命中 61 个，
 # 而真正方向对的是 21 个 —— 80 足够容下宽召回，又不至于整库进打分。
-RECALL_HARD_CAP = 80
+RECALL_HARD_CAP = 200
 BLOCKED_MIN_SIM = 0.55     # 「方向对但投不进」里，非字面命中的至少要这么像才算同方向
 
 
@@ -215,88 +215,83 @@ def _recall_candidates(
 ) -> tuple[list[dict], dict]:
     """按方向捞候选，**完全不看简历**。
 
-    这是把「方向」和「能不能投」拆开的第一个动作。原先是拿 rank() 的 REJECT
-    直接当召回过滤器，于是简历不匹配的岗位在排序发生之前就消失了 ——
-    而用户明确要看的就是那一批（"我想找产品经理的岗位"返回 0 个产品岗）。
-
-    两路并集：
-        字面：意图词 / 扩展词出现在标题里。"产品经理"这种专名向量排不准，
-              字面能救回来（库里的「B端产品经理」就靠这一路）
-        向量：对「标题 + 城市 + 技能」算 cos，取前 RECALL_LIMIT。
-              能救回同义说法（"产品经理" ↔ "产品顾问"）
-
-    刻意不在这里过滤城市：城市是"能不能去"，属于判定层。在召回层过滤的话，
-    用户问"产品经理"时会被画像里的广州 / 深圳悄悄挡掉佛山那 4 个 —— 实测就是这样。
-    更好的做法是让它进「方向对但投不进」那一栏，并告诉他卡在城市设置上。
+    召回层负责"方向相关"而不是"能不能投"：城市/学历/经验由判定层处理，
+    否则方向对但投不进的岗位会凭空消失。字面命中按片段权重 + 语义相似度排序，
+    再截断；宽泛的「实习」「开发」不再把精确方向岗位挤出候选集。
     """
     if not jobs:
         return [], {"total": 0, "lexical": 0, "vector": 0, "terms": []}
-
     terms = [t for t in [intent, *(queries or [])] if t and len(t) >= 2]
     frags = _fragments(*terms)
+    raw_terms = ["".join(ch for ch in str(t) if ch.isalnum()) for t in terms]
+    generic_frags = {"实习", "开发", "工程师", "岗位", "职位", "工作"}
+    # 方向提示词：避免「后端实习」只靠泛化片段"实习"把所有实习岗同权排在一起，
+    # 导致开发/后端类实习被 id 顺序挤出截断。
+    direction_rules = (
+        (("后端", "服务端"), ("后端", "服务端", "java", "python", "go", "golang", "devops",
+                              "开发", "研发", "测试开发", "全栈", "ai", "agent", "软件", "数据")),
+        (("前端", "web"), ("前端", "web", "react", "vue", "h5", "全栈", "开发", "javascript", "typescript")),
+        (("数据", "算法", "机器学习", "ai"), ("数据", "算法", "机器学习", "深度学习", "大模型", "llm",
+                                              "nlp", "cv", "python", "开发", "ai", "agent")),
+        (("测试", "测开", "qa"), ("测试", "测开", "qa", "自动化", "质量", "开发", "python", "java")),
+        (("产品",), ("产品", "pm", "产品经理", "产品运营")),
+    )
+    hint_bonus = 0.0
+    low_intent = " ".join(terms).lower()
+    for triggers, hints in direction_rules:
+        if any(tr.lower() in low_intent for tr in triggers):
+            hint_bonus = 10.0
+            break
+    hint_words = []
+    for triggers, hints in direction_rules:
+        if any(tr.lower() in low_intent for tr in triggers):
+            hint_words = [h.lower() for h in hints]
+            break
 
-    lexical_ids: list[int] = []
-    if frags:
-        for j in jobs:
-            title = str(j.get("title") or "")
-            if any(f in title for f in frags):
-                lexical_ids.append(int(j["job_id"]))
-
+    def _title_score(title: str) -> float:
+        t = "".join(ch for ch in str(title or "") if ch.isalnum())
+        if not t: return 0.0
+        score = 0.0
+        for term in raw_terms:
+            if term and term in t:
+                score += 80 + 20 * len(term)
+                break
+        for f in frags:
+            if f in t:
+                w = float(len(f) * len(f))
+                if f in generic_frags: w = max(1.0, w * 0.35)
+                score += w
+        low_t = str(title or "").lower()
+        if hint_words and any(h in low_t for h in hint_words):
+            score += hint_bonus
+        return score
     sims = _semantic_order(intent, queries or [], jobs)
+    title_scores = {int(j["job_id"]): _title_score(j.get("title") or "") for j in jobs}
+    lexical_ids = [int(j["job_id"]) for j in jobs if frags and any(f in str(j.get("title") or "") for f in frags)]
     by_sim = sorted(jobs, key=lambda j: -sims.get(int(j["job_id"]), 0.0))
     vector_ids = [int(j["job_id"]) for j in by_sim[:RECALL_LIMIT]]
-
     keep = list(dict.fromkeys([*lexical_ids, *vector_ids]))
     if len(keep) > RECALL_MAX:
-        # 截断规则（2026-12-15 重新设计）
-        #
-        # 先看清楚这个上限现在在限制什么：
-        #   原本 RECALL_MAX=40 是为了保护判定层的成本 —— 那时语义判定按
-        #   「技能 × 岗位」展开，候选岗位越多，送进模型的配对越多。
-        #   现在语义判定改成**按技能批量**（见 semantic_judge.align_skills），
-        #   候选岗位数对模型调用次数几乎没有影响。所以这个上限保留的意义
-        #   只剩"别把整库都塞进打分"，可以放得很宽。
-        #
-        # 而它造成的伤害是实打实的：
-        #   用户问「后端实习」，字面命中 61 个（「实习」这个 2 字词命中所有
-        #   实习岗），截到 40 时把「开发实习生」「测试开发实习生」
-        #   「AI 开发工程师实习生」挤出去了 —— 期望 21 个开发实习岗只召回 15 个。
-        #   用二元组（字面命中 / 非字面）排序救不了：靠「实习」命中的
-        #   和靠「后端」命中的同权。
-        #
-        # 现在的口径：**字面命中的全部保留**（那是用户明确说出的方向词，
-        # 一个都不该丢），只对纯向量补充的做限流。
         lexical_set = set(lexical_ids)
-        lexical_kept = [jid for jid in keep if jid in lexical_set]
+        lexical_kept = sorted(
+            [jid for jid in keep if jid in lexical_set],
+            key=lambda jid: (-(title_scores.get(jid, 0.0) + sims.get(jid, 0.0) * 30.0), -sims.get(jid, 0.0)),
+        )
         vector_only = [jid for jid in keep if jid not in lexical_set]
-        # 向量补充按相似度取前 RECALL_LIMIT 个
         vector_only.sort(key=lambda jid: -sims.get(jid, 0.0))
         keep = lexical_kept + vector_only[: max(RECALL_LIMIT, RECALL_MAX - len(lexical_kept))]
-        # 硬上限：字面命中本身也可能极宽（问「开发」时命中半库），
-        # 用 RECALL_HARD_CAP 兜底，防止候选多到打分阶段明显变慢
         if len(keep) > RECALL_HARD_CAP:
             keep = keep[:RECALL_HARD_CAP]
     keep_set = set(keep)
     selected = [j for j in by_sim if int(j["job_id"]) in keep_set]
     selected_ids = [int(j["job_id"]) for j in selected]
-    # 截断显式标记：如果候选被 RECALL_MAX 裁掉，或者字面/向量各自命中有落选，
-    # 评测报告必须看到这一事实，不能让裁判误以为"库里本来就没召回"
     union_count = len(dict.fromkeys([*lexical_ids, *vector_ids]))
     return selected, {
-        "total": len(jobs),
-        "lexical": len(lexical_ids),
-        "vector": len(vector_ids),
-        "lexical_ids": lexical_ids,
-        "vector_ids": vector_ids,
-        "selected_ids": selected_ids,
-        "truncated": union_count > len(selected),
-        "union_count": union_count,
-        "terms": terms[:5],
-        # 片段也带出去：判断"这个岗位在不在方向上"要用它，
-        # 用整串会把「产品实习生」判成"不在产品方向"
-        "fragments": frags[:20],
+        "total": len(jobs), "lexical": len(lexical_ids), "vector": len(vector_ids),
+        "lexical_ids": lexical_ids, "vector_ids": vector_ids, "selected_ids": selected_ids,
+        "truncated": union_count > len(selected), "union_count": union_count,
+        "terms": terms[:5], "fragments": frags[:20],
     }
-
 
 def _semantic_order(intent: str, queries: list[str], jobs: list[dict]) -> dict[int, float]:
     """意图 + 扩展词 对岗位文档的向量相似度，用于在规则分之外看"方向对不对"。"""

@@ -1,0 +1,306 @@
+PASS FN-001 00-setup | 读取初始画像 
+PASS FN-002 00-setup | 读取初始投递 
+PASS FN-003 00-setup | 读取初始 Autopilot 目标 
+PASS FN-004 00-setup | 读取初始设置 
+PASS FN-005 00-setup | 读取初始雷达 
+PASS FN-006 01-boundary | profile history_limit=-1 不 500 
+PASS FN-007 01-boundary | profile history_limit=0 不 500 
+PASS FN-008 01-boundary | profile history_limit=0 不泄露堆栈 
+PASS FN-009 01-boundary | gap priority limit=-1 不 500 
+PASS FN-010 01-boundary | gap priority limit=-1 不泄露堆栈 
+PASS FN-011 01-boundary | radar limit=-1 不 500 
+PASS FN-012 01-boundary | tasks limit=-1 不 500 
+PASS FN-013 01-boundary | tasks limit=-1 不泄露堆栈 
+PASS FN-014 01-boundary | calibration resume_id=-1 不 500 
+PASS FN-015 01-boundary | calibration resume_id=-1 不泄露堆栈 
+PASS FN-016 02-profile | 画像写入 accept_outsourcing=true 
+PASS FN-017 02-profile | 回读画像 
+PASS FN-018 02-profile | 写入后画像值已更新 
+PASS FN-019 02-profile | 画像更新生成历史记录 
+PASS FN-020 02-profile | 恢复 accept_outsourcing 
+PASS FN-021 02-profile | 画像写入 cities=[广州,深圳] 
+PASS FN-022 02-profile | 回读 cities 
+PASS FN-023 02-profile | cities 写入生效 
+PASS FN-024 02-profile | cities 错误类型（string）应拒绝 
+PASS FN-025 02-profile | 恢复 cities 原值 
+PASS FN-026 02-profile | 回读恢复后的 cities 
+PASS FN-027 02-profile | cities 恢复为数组 
+PASS FN-028 02-profile | 删除画像槽位 
+PASS FN-029 02-profile | 回读删除后的画像 
+PASS FN-030 02-profile | 删除后槽位不存在 
+PASS FN-031 02-profile | 恢复 accept_outsourcing 
+PASS FN-032 02-profile | observe 无信号文本不走模型 
+PASS FN-033 02-profile | 无信号文本触发 triggered=false 
+PASS FN-034 02-profile | L0 预筛跳过耗时 < 2s 
+PASS FN-035 03-application | 取岗位全表 
+PASS FN-036 03-application | 取投递表 
+PASS FN-037 03-application | 创建投递记录 
+PASS FN-038 03-application | 重复创建幂等 
+PASS FN-039 03-application | 同岗位重复创建返回同一 id 
+PASS FN-040 03-application | 读取投递详情 
+PASS FN-041 03-application | 投递详情含岗位与时间线 
+PASS FN-042 03-application | 按岗位查投递 
+PASS FN-043 03-application | by-job 返回 exists=true 
+PASS FN-044 03-application | 创建后 stats 
+PASS FN-045 03-application | 创建后 tracked +1 
+PASS FN-046 03-application | 更新投递状态为 candidate 
+PASS FN-047 03-application | 读取时间线 
+PASS FN-048 03-application | 状态更新并追加时间线 
+PASS FN-049 03-application | 删除测试投递 
+PASS FN-050 03-application | 删除后读取 404 
+PASS FN-051 03-application | 删除后 stats 
+PASS FN-052 03-application | 删除后 tracked 恢复 
+PASS FN-053 04-chatlog | 聊天记录首次同步 
+PASS FN-054 04-chatlog | 首次同步 saved=3 
+PASS FN-055 04-chatlog | HR/我 新增数分开计数 
+PASS FN-056 04-chatlog | last_hr 为最新 HR 消息 
+PASS FN-057 04-chatlog | 相同消息重复同步 
+PASS FN-058 04-chatlog | 重复同步 saved=0（去重） 
+PASS FN-059 04-chatlog | 按骨架岗位读取聊天 
+PASS FN-060 04-chatlog | 聊天记录 3 条且角色顺序正确 
+PASS FN-061 04-chatlog | 读取 dashboard 查 HR 请求 
+PASS FN-062 04-chatlog | HR 请求（要简历/约面试）自动进入确认队列 
+PASS FN-063 04-chatlog | 人工批准 HR 请求 
+PASS FN-064 04-chatlog | approve 后返回 ok 
+PASS FN-065 04-chatlog | 重复处理已决策 HR 请求返回 409 
+PASS FN-066 04-chatlog | 领取已批准 HR 请求 
+PASS FN-067 04-chatlog | claim 返回 items 列表 
+PASS FN-068 04-chatlog | 回报 HR 请求已发送 
+PASS FN-069 04-chatlog | chat-logs limit=0 拒绝 422 
+PASS FN-070 04-chatlog | chat-logs 缺 job_id 拒绝 422 
+PASS FN-071 05-resume | 下载已有简历 
+PASS FN-072 05-resume | 简历下载有文件内容 
+PASS FN-073 05-resume | 简历下载 Content-Disposition 带文件名 
+PASS FN-074 05-resume | 重复上传同一简历去重 
+PASS FN-075 05-resume | 同 hash 上传返回 reused=true 且同 id 
+PASS FN-076 05-resume | 切换默认简历为 48 
+PASS FN-077 05-resume | 回读简历列表 
+PASS FN-078 05-resume | 默认简历唯一且切到 48 
+PASS FN-079 05-resume | 恢复默认简历为 42 
+PASS FN-080 05-resume | 回读简历列表 
+PASS FN-081 05-resume | 默认简历恢复为 42 
+PASS FN-082 05-resume | 删除不存在简历 404 
+PASS FN-083 05-resume | 重解析不存在简历 404 
+PASS FN-084 06-match | 读取匹配（缓存/首次） 
+PASS FN-085 06-match | pass+confirm+reject = total_jobs 
+PASS FN-086 06-match | 默认列表不含 reject 
+PASS FN-087 06-match | 默认列表数量=pass+confirm 
+PASS FN-088 06-match | 匹配返回 cached 标志 
+PASS FN-089 06-match | 含否决匹配 
+PASS FN-090 06-match | include_rejected=true 含 reject 条目 
+PASS FN-091 06-match | 含否决列表总数=total_jobs 
+PASS FN-092 06-match | reject 条目身边带 checks 理由 
+PASS FN-093 06-match | 按单岗位过滤匹配 
+PASS FN-094 06-match | job_id 过滤只返回目标岗位 
+PASS FN-095 06-match | 指定城市匹配 
+PASS FN-096 06-match | 指定城市影响 counts 
+PASS FN-097 06-match | 放宽约束探索 
+PASS FN-098 06-match | 放宽返回 4 个维度 
+PASS FN-099 06-match | 放宽 base 与匹配 pass 一致 
+PASS FN-100 06-match | 每个放宽方案 pass_count >= base_pass 
+PASS FN-101 06-radar | 雷达列表 
+PASS FN-102 06-radar | grade_counts 四项之和=total_jobs 
+PASS FN-103 06-radar | limit=15 生效 
+PASS FN-104 06-radar | 单岗位雷达判定 
+PASS FN-105 06-radar | 单岗位判定与列表同口径（grade） 
+PASS FN-106 06-radar | 单岗位判定含公司分/理由 
+PASS FN-107 06-radar | 雷达显示已排除 
+PASS FN-108 06-radar | include_blocked=true 返回更多/含 blocked 
+PASS FN-109 06-radar | 搜索计划 
+PASS FN-110 06-radar | 搜索计划城市来自画像 
+PASS FN-111 06-radar | 搜索计划含关键词与公司目标 
+PASS FN-112 06-radar | 更新不存在公司 404 
+PASS FN-113 06-radar | 公司列表 
+PASS FN-114 06-radar | 公司空更新拒绝 400 
+PASS FN-115 07-workbench | 下一步分支 none 
+PASS FN-116 07-workbench | 分支 none -> 先跑一次匹配 
+PASS FN-117 07-workbench | 下一步分支 reject 
+PASS FN-118 07-workbench | 分支 reject -> 建议放弃 
+PASS FN-119 07-workbench | 下一步分支 confirm 
+PASS FN-120 07-workbench | 分支 confirm -> 先确认岗位信息 
+PASS FN-121 07-workbench | 下一步分支 pass-missed 
+PASS FN-122 07-workbench | 分支 pass-missed -> 补 Kafka、Redis 
+PASS FN-123 07-workbench | 下一步分支 pass-clear 
+PASS FN-124 07-workbench | 分支 pass-clear -> 可以投了 
+PASS FN-125 07-workbench | 下一步分支 applied-nochat 
+PASS FN-126 07-workbench | 分支 applied-nochat -> 主动打招呼 
+PASS FN-127 07-workbench | 下一步分支 applied-hr 
+PASS FN-128 07-workbench | 分支 applied-hr -> HR 最新消息还没回 
+PASS FN-129 07-workbench | 下一步分支 applied-me 
+PASS FN-130 07-workbench | 分支 applied-me -> 等对方回复 
+PASS FN-131 08-gap | 展开岗位技能（可使用缓存） 
+PASS FN-132 08-gap | 展开结果带免责声明 
+PASS FN-133 08-gap | 展开技能数受焦虑控制（<=8） 
+PASS FN-134 08-gap | 保存技能自评 can_explain 
+PASS FN-135 08-gap | 保存自评返回 saved=1 
+PASS FN-136 08-gap | 重复保存同 item（upsert） 
+PASS FN-137 08-gap | upsert 不新增行（saved=1） 
+PASS FN-138 08-gap | 自评状态已更新为 never 
+PASS FN-139 08-gap | 学习优先级聚合 
+PASS FN-140 08-gap | 优先级列表有排序与状态标签 
+PASS FN-141 09-discover | 新建发现来源 
+PASS FN-142 09-discover | 重复来源 409 
+PASS FN-143 09-discover | 停用来源并更新备注 
+PASS FN-144 09-discover | 回读来源列表 
+PASS FN-145 09-discover | 来源更新已反映到列表 
+PASS FN-146 10-tasks | 入队 match_rebuild（不存在简历，预期快速失败） 
+PASS FN-147 10-tasks | 轮询任务状态 
+PASS FN-148 10-tasks | 坏 payload 任务进入终态 failed 且记录 error 
+PASS FN-149 10-tasks | 任务尝试次数达到 max_attempts=2 
+PASS FN-150 10-tasks | 取消终态任务返回 ok=false 
+PASS FN-151 10-tasks | 取消终态任务不报错且 ok=false 
+PASS FN-152 11-autopilot | daily_greet=81 拒绝 400 
+PASS FN-153 11-autopilot | interval_min=10 拒绝 400 
+PASS FN-154 11-autopilot | 更新 min_fit=56 
+PASS FN-155 11-autopilot | goal min_fit 更新为 56 
+PASS FN-156 11-autopilot | 恢复 min_fit 
+PASS FN-157 11-autopilot | 回读 goal 
+PASS FN-158 11-autopilot | goal 恢复原值 
+PASS FN-159 11-autopilot | 今日临时设置 daily_greet=5 
+PASS FN-160 11-autopilot | 今日临时设置生效 effective=5 
+PASS FN-161 11-autopilot | 清除今日临时设置 
+PASS FN-162 11-autopilot | 清除后恢复长期上限 
+PASS FN-163 11-autopilot | settings scope 非法 400 
+PASS FN-164 11-autopilot | Autopilot 自检 
+PASS FN-165 11-autopilot | selftest 9 项全部 PASS 
+PASS FN-166 11-autopilot | 创建投递任务（规则解析） 
+PASS FN-167 11-autopilot | 任务解析出 1 个广州 agent 任务 
+PASS FN-168 11-autopilot | mission pause 
+PASS FN-169 11-autopilot | 回读任务状态 
+PASS FN-170 11-autopilot | mission 状态 -> paused 
+PASS FN-171 11-autopilot | mission resume 
+PASS FN-172 11-autopilot | 回读任务状态 
+PASS FN-173 11-autopilot | mission 状态 -> active 
+PASS FN-174 11-autopilot | mission cancel 
+PASS FN-175 11-autopilot | mission 状态 -> cancelled 
+PASS FN-176 11-autopilot | mission 非法 action 400 
+PASS FN-177 11-autopilot | mission 不存在 ID 应返回 404 
+PASS FN-178 11-autopilot | 今日暂停 Autopilot 
+PASS FN-179 11-autopilot | 暂停时领取任务 
+PASS FN-180 11-autopilot | 暂停时 claim 返回空并说明原因 
+PASS FN-181 11-autopilot | 恢复 Autopilot 启用 
+PASS FN-182 11-autopilot | review 空 ids 400 
+PASS FN-183 11-autopilot | review 非法 action 400 
+PASS FN-184 11-autopilot | review 话术过短 400 
+PASS FN-185 11-autopilot | greet report 不存在 404 
+PASS FN-186 11-autopilot | hr report 不存在仍 ok（记录语义） 
+PASS FN-187 11-autopilot | 上报实时进度 
+PASS FN-188 11-autopilot | 读取实时流 
+PASS FN-189 11-autopilot | 实时流包含刚上报事件 
+PASS FN-190 11-autopilot | live 返回 quota/extension/last_run 
+PASS FN-191 11-autopilot | live 增量游标 
+PASS FN-192 11-autopilot | after 大于最大 id 返回空事件 
+PASS FN-193 11-autopilot | Dashboard 
+PASS FN-194 11-autopilot | dashboard 含 goal/effective/stats/greets/runs/extension 
+PASS FN-195 11-autopilot | Agent 工具清单 
+PASS FN-196 11-autopilot | Agent 工具清单 11 个且含风险/需确认元数据 
+PASS FN-197 11-autopilot | 危险发送动作标记 needs_user=true（boss_reply_hr） 
+PASS FN-198 11-autopilot | Agent 状态 
+PASS FN-199 11-autopilot | Agent status 含 lock/pending_actions/boss 
+PASS FN-200 11-autopilot | 扩展轮询 
+PASS FN-201 11-autopilot | ext/poll 含 run/actions/legacy 布尔 
+PASS FN-202 11-autopilot | 非 boss 平台风险上报 
+PASS FN-203 11-autopilot | 风险上报返回 ok 
+PASS FN-204 12-tailor | 下载已有定制简历 
+PASS FN-205 12-tailor | 定制简历是有效 DOCX 
+PASS FN-206 12-tailor | DOCX 可读且正文非空 
+PASS FN-207 12-tailor | 定制简历自检 
+PASS FN-208 12-tailor | 自检返回结果结构 
+PASS FN-209 12-tailor | 不存在定制文件 404 
+PASS FN-210 12-tailor | 不存在定制自检 404 
+PASS FN-211 13-misc | 最近改写建议 
+PASS FN-212 13-misc | latest review 返回 exists/resume_id 
+PASS FN-213 13-misc | 改写建议历史 
+PASS FN-214 13-misc | review 历史返回 items 列表 
+PASS FN-215 13-misc | 搜索策略建议 
+PASS FN-216 13-misc | 搜索策略有搜索词且带来源解释 
+PASS FN-217 13-misc | 打分校准 
+PASS FN-218 13-misc | 校准接口诚实返回 buckets/note 
+PASS FN-219 13-misc | 跟进提醒 days=1 
+PASS FN-220 13-misc | followups 返回 days/count/items 
+
+=== SUMMARY ===
+{
+  "generated_at": "2026-12-17T00:34:27+0800",
+  "total": 220,
+  "passed": 220,
+  "failed": 0,
+  "pass_rate": 100.0,
+  "by_group": {
+    "00-setup": {
+      "total": 5,
+      "passed": 5,
+      "failed": 0
+    },
+    "01-boundary": {
+      "total": 10,
+      "passed": 10,
+      "failed": 0
+    },
+    "02-profile": {
+      "total": 19,
+      "passed": 19,
+      "failed": 0
+    },
+    "03-application": {
+      "total": 18,
+      "passed": 18,
+      "failed": 0
+    },
+    "04-chatlog": {
+      "total": 18,
+      "passed": 18,
+      "failed": 0
+    },
+    "05-resume": {
+      "total": 13,
+      "passed": 13,
+      "failed": 0
+    },
+    "06-match": {
+      "total": 17,
+      "passed": 17,
+      "failed": 0
+    },
+    "06-radar": {
+      "total": 14,
+      "passed": 14,
+      "failed": 0
+    },
+    "07-workbench": {
+      "total": 16,
+      "passed": 16,
+      "failed": 0
+    },
+    "08-gap": {
+      "total": 10,
+      "passed": 10,
+      "failed": 0
+    },
+    "09-discover": {
+      "total": 5,
+      "passed": 5,
+      "failed": 0
+    },
+    "10-tasks": {
+      "total": 6,
+      "passed": 6,
+      "failed": 0
+    },
+    "11-autopilot": {
+      "total": 52,
+      "passed": 52,
+      "failed": 0
+    },
+    "12-tailor": {
+      "total": 7,
+      "passed": 7,
+      "failed": 0
+    },
+    "13-misc": {
+      "total": 10,
+      "passed": 10,
+      "failed": 0
+    }
+  }
+}

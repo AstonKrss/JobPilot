@@ -386,7 +386,9 @@ async def list_relaxations(
             raise HTTPException(status_code=409, detail="这份简历还没有可用的画像，先等解析完成")
         jobs = match_repo.list_current_job_profiles(conn)
 
-    report = compute_relaxations(profile, jobs, prefs)
+    # 与 /matches 使用同一套语义技能判定，保证 base 与匹配页 counts 同口径
+    semantic = await _semantic_alignment(profile, jobs, prefs)
+    report = compute_relaxations(profile, jobs, prefs, semantic)
     report["advice"] = await narrate(report)
     report["resume_id"] = resume_id
     logger.info(

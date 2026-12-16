@@ -1,0 +1,42 @@
+warning: The `fitz` API is deprecated and will be removed in future. Use `import pymupdf` instead.
+[INFO] Start to convert data\fixtures\resumes\standard.pdf
+[INFO] [1;36m[1/4] Opening document...[0m
+[INFO] [1;36m[2/4] Analyzing document...[0m
+[INFO] [1;36m[3/4] Parsing pages...[0m
+[INFO] (1/1) Page 1
+[INFO] [1;36m[4/4] Creating pages...[0m
+[INFO] (1/1) Page 1
+[INFO] Terminated in 0.08s.
+[INFO] PDF 转 DOCX 完成：9 段（正文 9 / 表格 0）
+[INFO] 已修正转换后排版 8 处（表格 8 + 段落合并 0）
+转换结果: 成功
+原 PDF 字数: 826
+Word 字数:   826
+文字覆盖率:  100.0%  （低于 90% 说明转换丢内容）
+结构: 正文段落 9 个 / 表格单元 0 个
+      无表格 —— DocxEditor 可直接改正文段落
+
+前 12 个非空段落:
+   0. 林晓阳13800001111  linxiaoyang@example.com  广州
+   1. 教育经历
+华南理工大学  软件工程  本科
+2022-09 - 2026-06 GPA 3.7/4.0，专业排名前 10%
+   2. 工作经历
+广州云启科技有限公司  后端开发实习生
+广州  2024-07 - 2025-03 
+1. 参与订单服务重构，将单体拆分为三个微服
+   3. 项目经历
+   4. 分布式任务调度平台 后端负责人
+技术栈：Java / Spring Boot / MySQL / Redis / ZooKeeper
+面向中
+   5. 实时日志分析系统 全栈开发
+技术栈：Python / Kafka / ClickHouse / FastAPI / Vue
+亿级日志的采集、
+   6. 1. 使用 Kafka 解耦采集与消费，峰值写入 12 万条/秒不丢数据2. 基于 ClickHouse 物化视图预聚合，常见查询从 8 秒
+   7. 在线考试系统 后端开发
+技术栈：Go / Gin / PostgreSQL / Redis
+支持万人在线的考试系统，含防作弊与自动阅卷。
+1
+   8. 专业技能
+Java、Python、Go、Spring 
+Boot、MySQL、Redis、Kafka、ClickHouse、PostgreS

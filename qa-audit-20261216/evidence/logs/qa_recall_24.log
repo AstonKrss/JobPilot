@@ -1,0 +1,47 @@
+== 库里有 706 个岗位 ==
+
+== 召回：目标方向必须进候选 ==
+[PASS] 「产品经理」召回 32/32 个产品岗
+[PASS] 「产品经理」候选数在 5~80 之间（46）
+[PASS] 「产品经理」候选是全库的子集
+[FAIL] 「后端实习」召回 45/94 个开发实习岗 — 缺：['Java 开发实习生', 'Java实习生', '性能开发实习生', 'AI agent开发实习生', 'AI Agent 开发实习生']
+[PASS] 「后端实习」候选数在 5~80 之间（80）
+[PASS] 「后端实习」候选是全库的子集
+[PASS] 「数据分析」召回 10/10 个数据岗
+[PASS] 「数据分析」候选数在 5~80 之间（28）
+[PASS] 「数据分析」候选是全库的子集
+[FAIL] 「前端开发」召回 2/5 个前端岗 — 缺：['前端开发工程师（实习）', '前端开发工程师（实习）', '前端开发实习生（React / AI 应用方向）']
+[PASS] 「前端开发」候选数在 5~80 之间（80）
+[PASS] 「前端开发」候选是全库的子集
+
+== 召回层不按城市过滤 ==
+[PASS] 佛山的岗位留在候选里（不按城市预筛）
+
+== 判定层：方向对但卡住的岗位要能被摘出来 ==
+[PASS] 有『方向对但投不进』的岗位（不是空栏）
+[PASS] 这些岗位确实带着卡点原因
+[PASS] 能投的岗位与卡住的岗位不重叠
+[PASS] 召回里的产品岗 32 个，至少 3 个有归属（能投或卡住）
+[PASS] 卡点写的是人话（含城市或技能）
+
+== 方向全不匹配时的输出结构 ==
+[PASS] blocked 容量随方向命中动态调整
+[PASS] fit 卡片带 off_direction 标记
+[PASS] 回复结构指令存在（第一句直说/主体讲缺口/附注降级）
+[PASS] 卡点带缺什么技能（补什么的原料）
+[PASS] 产品岗 REJECT 的有 27 个（应 >= 3，blocked_max=5 要装得下）
+
+== 边界 ==
+[PASS] 空意图不崩
+[PASS] 空岗位库返回空
+[PASS] 阈值是正的
+
+24/26 通过
+couldn't stop thread 'pool-1-worker-0' within 5.0 seconds
+hint: you can try to call 'close()' explicitly or to use the pool as context manager
+couldn't stop thread 'pool-1-worker-1' within 5.0 seconds
+hint: you can try to call 'close()' explicitly or to use the pool as context manager
+couldn't stop thread 'pool-1-worker-2' within 5.0 seconds
+hint: you can try to call 'close()' explicitly or to use the pool as context manager
+couldn't stop thread 'pool-1-scheduler' within 5.0 seconds
+hint: you can try to call 'close()' explicitly or to use the pool as context manager

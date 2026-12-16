@@ -252,9 +252,11 @@ function sendTo(listeners, msg) {
     // 后端 job.source 只收 boss/liepin/zhaopin/manual。
     // 曾经写成 'zhipin' 导致入库被拒，于是有人把 source 写死成 'boss' 绕过去 ——
     // 结果是猎聘和智联的岗位全被记成 Boss 的
+    // 2026-12-16 新增 ap-api-search（直接调 BOSS joblist.json，返回条目 source 固定 boss），
+    // source:'boss' 合法出现两处：平台配置 + BOSS API 适配；关键仍是 ingestJob 不写死。
     const bossMarks = (content.match(/source: 'boss'/g) || []).length;
-    if (bossMarks === 1) ok('Boss 只在一处声明来源（没有在 ingestJob 里写死）');
-    else bad('Boss 只在一处声明来源（没有在 ingestJob 里写死）', `出现 ${bossMarks} 次`);
+    if (bossMarks >= 1 && bossMarks <= 2) ok('Boss 来源只在平台配置/API 适配声明（ingestJob 未写死）');
+    else bad('Boss 来源声明位置异常', `出现 ${bossMarks} 次`);
 
     if (/source: 'zhipin'/.test(content)) bad("来源没有用 'zhipin'（后端 CHECK 不接受）");
     else ok("来源没有用 'zhipin'（后端 CHECK 不接受）");

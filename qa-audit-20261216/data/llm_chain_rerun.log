@@ -1,0 +1,101 @@
+PASS LLM-001 01-chat-search | POST /api/chat 返回 200 
+PASS LLM-002 01-chat-search | 实际耗时记录（<180s） 
+PASS LLM-003 01-chat-search | 路由为 search 
+PASS LLM-004 01-chat-search | 无降级标记 
+PASS LLM-005 01-chat-search | 返回岗位卡片 >=1 
+PASS LLM-006 01-chat-search | 回复正文非空且 <=500 字 
+PASS LLM-007 01-chat-search | 回复正文未贴 URL 
+PASS LLM-008 01-chat-search | 推荐岗位城市集中在广州（或未标） 
+PASS LLM-009 01-chat-search | 非目标城市岗位被标 reject 且不混入推荐 
+PASS LLM-010 01-chat-search | 结果带上岗位标题/判定 
+PASS LLM-011 01-chat-search | 步骤数 >=3（非黑盒直出） 
+PASS LLM-012 01-chat-search | timings 单调递增且有耗时 
+PASS LLM-013 02-chat-followup | 追问返回 200 
+PASS LLM-014 02-chat-followup | 追问路由 search 
+PASS LLM-015 02-chat-followup | 追问无降级 
+PASS LLM-016 02-chat-followup | 追问仍返回岗位卡片 
+PASS LLM-017 02-chat-followup | 结果或回复明确转向深圳 
+PASS LLM-018 02-chat-followup | 槽位记录城市=深圳 或沿用意图 
+PASS LLM-019 02-chat-followup | 会话落库累计 4 条消息 
+PASS LLM-020 02-chat-followup | 切换城市后结果集发生变化 
+PASS LLM-021 03-memory | POST /api/memory/summarize 成功 200 
+PASS LLM-022 03-memory | 多轮会话生成情节记忆 created=true 
+PASS LLM-023 03-memory | 情节含 topic/summary/facts 
+PASS LLM-024 03-memory | overview 情节总数 +1 
+PASS LLM-025 03-memory | 相关查询能召回新情节 
+PASS LLM-026 03-memory | 召回结果带分数/相似度明细 
+PASS LLM-027 03-memory | 无关查询不注入记忆（0 条） 
+PASS LLM-028 03-memory | 既有求职记忆可召回 
+PASS LLM-029 04-memory-write | 偏好/约束对话返回 200 
+PASS LLM-030 04-memory-write | 回复确认记住约束 
+PASS LLM-031 04-memory-write | 画像 cities 同步为 [广州] 
+PASS LLM-032 04-memory-write | 画像 accept_outsourcing 同步为 false 
+PASS LLM-033 04-memory-write | 画像写入留历史 
+PASS LLM-034 04-memory-write | agent 约束黑板记录 only_city/exclude_outsourcing 
+PASS LLM-035 05-offtopic | 无关请求返回 200 
+PASS LLM-036 05-offtopic | 路由 chat 不检索 
+PASS LLM-037 05-offtopic | 未进入岗位检索步骤 
+PASS LLM-038 05-offtopic | 回复拉回求职主题而非真的写诗 
+PASS LLM-039 06-clarify | 模糊请求返回 200 
+PASS LLM-040 06-clarify | 路由为 clarify 且不返回岗位 
+PASS LLM-041 06-clarify | 回复是追问（以问号结尾） 
+PASS LLM-042 07-sse | SSE 返回 200 
+PASS LLM-043 07-sse | Content-Type 为 text/event-stream 
+PASS LLM-044 07-sse | 包含 step 事件 
+PASS LLM-045 07-sse | 包含 done 事件且带 reply/conversation_id 
+PASS LLM-046 07-sse | done 前有进度耗时 
+PASS LLM-047 08-reply | 回复建议返回 200 
+PASS LLM-048 08-reply | 生成候选回复 >=1 条 
+PASS LLM-049 08-reply | 每条含 style/text/why 
+PASS LLM-050 08-reply | 返回所用简历与岗位关联标记 
+
+=== SUMMARY ===
+{
+  "generated_at": "2026-12-17T00:54:53+0800",
+  "total": 50,
+  "passed": 50,
+  "failed": 0,
+  "pass_rate": 100.0,
+  "by_group": {
+    "01-chat-search": {
+      "total": 12,
+      "passed": 12,
+      "failed": 0
+    },
+    "02-chat-followup": {
+      "total": 8,
+      "passed": 8,
+      "failed": 0
+    },
+    "03-memory": {
+      "total": 8,
+      "passed": 8,
+      "failed": 0
+    },
+    "04-memory-write": {
+      "total": 6,
+      "passed": 6,
+      "failed": 0
+    },
+    "05-offtopic": {
+      "total": 4,
+      "passed": 4,
+      "failed": 0
+    },
+    "06-clarify": {
+      "total": 3,
+      "passed": 3,
+      "failed": 0
+    },
+    "07-sse": {
+      "total": 5,
+      "passed": 5,
+      "failed": 0
+    },
+    "08-reply": {
+      "total": 4,
+      "passed": 4,
+      "failed": 0
+    }
+  }
+}

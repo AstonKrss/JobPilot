@@ -395,7 +395,9 @@
     catch (e) { toast('失败：' + e.message, 'err'); }
   }
 
+  let _lastFocus = null;
   function openDrawer() {
+    _lastFocus = document.activeElement;
     loadToday();
     const g = state.goal || {};
     Object.entries(tagFields).forEach(([k, f]) => f.set(g[k] || []));
@@ -404,10 +406,17 @@
     $('s-outsrc').checked = !!g.accept_outsourcing;
     $('s-approval').checked = !!g.require_approval;
     rKw.set(g.max_keywords ?? 8); rPages.set(g.pages_per_keyword ?? 3);
-    $('apx-drawer').classList.add('on'); $('apx-scrim').classList.add('on');
+    const drawer = $('apx-drawer');
+    drawer.removeAttribute('inert'); drawer.setAttribute('aria-hidden', 'false');
+    drawer.classList.add('on'); $('apx-scrim').classList.add('on');
+    setTimeout(() => { const first = drawer.querySelector('button, input, select, textarea, a[href]'); first && first.focus(); }, 60);
   }
   function closeAll() {
-    $('apx-drawer').classList.remove('on'); $('apx-modal').classList.remove('on'); $('apx-scrim').classList.remove('on');
+    const drawer = $('apx-drawer'), modal = $('apx-modal');
+    drawer.classList.remove('on'); modal.classList.remove('on'); $('apx-scrim').classList.remove('on');
+    drawer.setAttribute('inert', ''); drawer.setAttribute('aria-hidden', 'true');
+    modal.setAttribute('inert', ''); modal.setAttribute('aria-hidden', 'true');
+    if (_lastFocus && document.contains(_lastFocus)) { try { _lastFocus.focus(); } catch {} }
   }
 
   async function saveGoal() {
@@ -442,7 +451,8 @@
             : '<div class="apx-empty">这一轮没有达标的岗位</div>')
           + (skips.length ? `<h3 style="color:var(--a-t1);font-size:14px;margin:18px 0 4px">模型判为不合适的</h3>` + skips.map((s) => `<div class="apx-prev skip"><b class="score">${Math.round(s.fit)}</b><div><div class="t">${esc(s.title)}</div><div class="apx-sub">${esc(s.reason || '')}${s.seniority_mismatch ? ' · 资历不符' : ''}</div></div></div>`).join('') : '')
           + `<div style="margin-top:16px;display:flex;gap:8px"><button class="apx-btn primary" id="apx-confirm-run">没问题，加入队列</button></div>`;
-        $('apx-modal').classList.add('on'); $('apx-scrim').classList.add('on');
+        const md = $('apx-modal'); md.removeAttribute('inert'); md.setAttribute('aria-hidden', 'false');
+        md.classList.add('on'); $('apx-scrim').classList.add('on');
         $('apx-confirm-run').onclick = async () => { closeAll(); try { await call('/api/autopilot/cycle?trigger=web', { method: 'POST' }); } catch {} runReal(); };
       } catch (e) { toast(e.status === 404 ? '后端还没重启，Autopilot 接口不可用' : '预览失败：' + e.message, 'err'); }
     });
@@ -481,6 +491,9 @@
     try { wireToday(); } catch (e) { console.warn(e); }
     // portal overlays：抽屉/弹窗/遮罩/提示挂到 body 下，不受视图容器的 transform / overflow 影响
     ['apx-scrim', 'apx-drawer', 'apx-modal', 'apx-toasts'].forEach((id) => { const n = $(id); if (n && n.parentElement !== document.body) document.body.appendChild(n); });
+    const _dr = $('apx-drawer'), _md = $('apx-modal');
+    if (_dr) { _dr.setAttribute('inert', ''); _dr.setAttribute('aria-hidden', 'true'); }
+    if (_md) { _md.setAttribute('inert', ''); _md.setAttribute('aria-hidden', 'true'); }
     setupTags();
     rDaily = bindRange('s-daily', 'v-daily', (v) => `${v} 个/天`);
     rFit = bindRange('s-minfit', 'v-minfit', (v) => `${v} 分`);

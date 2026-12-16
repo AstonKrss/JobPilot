@@ -978,7 +978,7 @@ async function tailorForJob(btn) {
   if (!resumeId) { toast('先选择一份简历', true); return; }
 
   body.classList.add('open');
-  body.innerHTML = '<div class="tailor-loading">正在按岗位改写，约 20–40 秒…</div>';
+  body.innerHTML = '<div class="tailor-loading">正在按岗位改写，约 20–150 秒（模型网关较慢时）…</div>';
   btn.disabled = true;
   try {
     const data = await api(`/api/resumes/${resumeId}/tailor/${jobId}`, { method: 'POST' });
@@ -1250,7 +1250,7 @@ async function toggleJobDetail(btn) {
 
 async function loadJobs() {
   try {
-    const data = await api('/api/jobs');
+    const data = await api('/api/jobs?limit=1000');
     state.jobs = data.items || [];
     state.jobSources = data.sources || {};
     renderPlatformBar();
@@ -2005,7 +2005,7 @@ async function runReviewTailor(btn, box, resumeId, jobId, hints) {
   btn.disabled = true;
   const label = btn.textContent;
   btn.textContent = '生成中…';
-  box.innerHTML = '<div class="tailor-loading">正在把改动写进 Word，约 20–40 秒…</div>';
+  box.innerHTML = '<div class="tailor-loading">正在把改动写进 Word，约 20–150 秒（模型网关较慢时）…</div>';
   try {
     const data = await api(`/api/resumes/${resumeId}/tailor/${jobId}`, {
       method: 'POST',
@@ -2072,7 +2072,7 @@ document.getElementById('btn-review').addEventListener('click', async (ev) => {
   if (!resumeId) { toast('先选择一份已解析的简历', true); return; }
 
   await withLoading(ev.currentTarget, '生成中…', async () => {
-    setStatus('review-status', '生成建议并逐条核查事实，约 20–40 秒…', 'busy');
+    setStatus('review-status', '生成建议并逐条核查事实，约 20–150 秒（模型网关较慢时）…', 'busy');
     try {
       const jobId = document.getElementById('review-job').value;
       const url = `/api/resumes/${resumeId}/review` + (jobId ? `?job_id=${jobId}` : '');
@@ -2364,7 +2364,7 @@ function renderWorkbench(jobId, job, matches, appRes, chatlogs, nextStep, simila
     <div class="panel">
       <div class="sec-title">定制简历</div>
       <p class="hint">按这个岗位改写你选的简历并生成 Word。PDF 来源会先转成 Word 保版式，只改文字。</p>
-      <button id="btn-wb-tailor" class="primary">生成定制版 Word（约 20–40 秒）</button>
+      <button id="btn-wb-tailor" class="primary">生成定制版 Word（约 20–150 秒（模型网关较慢时））</button>
       <div id="wb-tailor-result" style="margin-top:10px"></div>
     </div>
     <div class="panel">
@@ -2436,7 +2436,7 @@ function renderWorkbench(jobId, job, matches, appRes, chatlogs, nextStep, simila
     if (!rid) { toast('先在上面选一份简历', true); return; }
     const resultBox = body.querySelector('#wb-tailor-result');
     await withLoading(tailorBtn, '生成中…', async () => {
-      resultBox.innerHTML = '<div class="msg">正在按岗位改写并生成 Word，约 20–40 秒…</div>';
+      resultBox.innerHTML = '<div class="msg">正在按岗位改写并生成 Word，约 20–150 秒（模型网关较慢时）…</div>';
       try {
         const data = await api(`/api/resumes/${rid}/tailor/${jobId}`, { method: 'POST' });
         const originNote = data.origin === 'docx'
@@ -3458,8 +3458,10 @@ function renderRadarVerdict(data) {
         ? `<div class="verdict-gap">其中 ${gaps.no_company} 个岗位没抓到公司名，无法评价公司质量；点开原站详情页重新抓一次就能补上。</div>`
         : ''}
     </div>`;
-  document.getElementById('radar-count').textContent =
-    `${data.total_jobs} 个岗位里留下 ${data.returned} 个`;
+  const blockedInPage = (data.items || []).filter((i) => i.gate && i.gate.grade === 'blocked').length;
+  document.getElementById('radar-count').textContent = data.blocked_hidden === 0 && blockedInPage
+    ? `${data.total_jobs} 个岗位 · 当前显示 ${data.returned} 个（含 ${blockedInPage} 个已排除）`
+    : `${data.total_jobs} 个岗位里留下 ${data.returned} 个`;
 }
 
 function renderRadarList(data) {

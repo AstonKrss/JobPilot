@@ -361,8 +361,26 @@ def get_radar(
         # 而它们恰恰是最不该先看的
         order = {"reachable": 0, "stretch": 1, "unknown": 2, "blocked": 3}
         items.sort(key=lambda x: (order.get(x["gate"]["grade"], 4), -x["radar_score"]))
+        # limit 截断前给已排除岗位留出展示名额：否则达标岗一多（当前 281 个），
+        # include_blocked=true 仍然只返回达标岗，用户点「显示已排除」看不到任何原因。
         keep = items[:limit]
+        if include_blocked and len(items) > limit:
+            active = [x for x in items if x["gate"]["grade"] != "blocked"]
+            blocked = [x for x in items if x["gate"]["grade"] == "blocked"]
+            if blocked:
+                b_slot = min(len(blocked), max(1, limit // 2))
+                off_b = [x for x in blocked if x["gate"].get("offtopic")]
+                norm_b = [x for x in blocked if not x["gate"].get("offtopic")]
+                take_off = off_b[:max(1, b_slot // 4)] if off_b else []
+                take_norm = norm_b[:max(0, b_slot - len(take_off))]
+                if len(take_off) + len(take_norm) < b_slot:
+                    take_off += off_b[len(take_off):len(take_off) + (b_slot - len(take_off) - len(take_norm))]
+                blocked_keep = take_norm + take_off
+                active_keep = active[:max(0, limit - len(blocked_keep))]
+                pos = {id(x): i for i, x in enumerate(items)}
+                keep = sorted(active_keep + blocked_keep, key=lambda x: pos[id(x)])
         verdict = _verdict(items, grade_counter, offtopic_count)
+        blocked_in_page = sum(1 for x in keep if x["gate"]["grade"] == "blocked")
 
     return {
         "pref": pref,
@@ -373,6 +391,7 @@ def get_radar(
         "grade_counts": dict(grade_counter),
         "offtopic": offtopic_count,
         "blocked_hidden": 0 if include_blocked else grade_counter.get("blocked", 0),
+        "blocked_in_page": blocked_in_page,
         "verdict": verdict,
         # 数据缺口单独报出来：公司名抽不到的岗位无法评价公司质量，
         # 只抓了列表卡片的岗位无法判断技能。这两类混在结果里会让排序失真，

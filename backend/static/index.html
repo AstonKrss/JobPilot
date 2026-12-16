@@ -5,13 +5,13 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>小新求职 · 本地求职副驾</title>
 <link rel="icon" href="./logo96.png" type="image/png">
-<link rel="stylesheet" href="./css/base.css?v=20261215j">
-<link rel="stylesheet" href="./css/chat.css?v=20261215j">
-<link rel="stylesheet" href="./css/views.css?v=20261215r">
-<link rel="stylesheet" href="./css/home.css?v=20261215c">
-  <link rel="stylesheet" href="./css/autopilot.css?v=20261215u">
-  <link rel="stylesheet" href="./css/glass.css?v=20261215f">
-  <link rel="stylesheet" href="./css/workspace.css?v=12">
+<link rel="stylesheet" href="./css/base.css?v=20261217a">
+<link rel="stylesheet" href="./css/chat.css?v=20261217a">
+<link rel="stylesheet" href="./css/views.css?v=20261217a">
+<link rel="stylesheet" href="./css/home.css?v=20261217a">
+  <link rel="stylesheet" href="./css/autopilot.css?v=20261217a">
+  <link rel="stylesheet" href="./css/glass.css?v=20261217a">
+  <link rel="stylesheet" href="./css/workspace.css?v=20261217a">
 </head>
 <body>
 
@@ -324,7 +324,7 @@
           <textarea id="jd-text" rows="6" placeholder="粘贴岗位描述全文：岗位名称、城市、工作性质、职责与任职要求…"></textarea>
           <div class="pg-drop-foot"><p class="status" id="ingest-status"></p><button class="pg-btn ghost" id="pg-jd-cancel">取消</button><button id="btn-ingest" class="pg-btn primary">解析并入库</button></div>
         </div>
-        <div class="panel" id="jobs-onboard" hidden><button id="btn-onboard-ok">知道了</button></div>
+        <div class="panel pg-onboard" id="jobs-onboard" hidden><div><b>不装扩展也能用</b><span>把招聘网站上的 JD 复制到「＋ 粘贴 JD」即可入库、匹配、改写；扩展只是省去手动粘贴，并自动抓取与同步消息。</span></div><button id="btn-onboard-ok">知道了</button></div>
         <div class="pg-bar">
           <div class="pg-search"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="pg-job-q" placeholder="搜索标题、公司、城市、技能"></div>
           <div class="platform-bar" id="platform-bar"></div>
@@ -641,7 +641,7 @@
     <section class="view" id="view-review">
       <header class="page-head">
         <h1>建议</h1>
-        <p>定向改写会复用匹配引擎算出的缺口。生成需要 20–40 秒，改写示例逐条通过事实核查，未通过的会明确标注。生成 Word 时只改文字，不重排你的版式。</p>
+        <p>定向改写会复用匹配引擎算出的缺口。生成需要约 20–150 秒（模型网关较慢时），改写示例逐条通过事实核查，未通过的会明确标注。生成 Word 时只改文字，不重排你的版式。</p>
       </header>
 
       <div class="panel">
@@ -693,9 +693,9 @@
 </div>
 
 <div class="toast" id="toast"></div>
-<script src="./app.js?v=20261215r"></script>
-  <script src="./autopilot.js?v=20261215j"></script>
-  <script type="module" src="./autopilot3d.js?v=20261215b"></script>
-  <script src="./studio.js?v=20261215w8"></script>
+<script src="./app.js?v=20261217a"></script>
+  <script src="./autopilot.js?v=20261217a"></script>
+  <script type="module" src="./autopilot3d.js?v=20261217a"></script>
+  <script src="./studio.js?v=20261217b"></script>
 </body>
 </html>
