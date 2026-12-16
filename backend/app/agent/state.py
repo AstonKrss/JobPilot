@@ -191,7 +191,8 @@ def looks_outsourcing(job: dict, raw_text: str = "") -> bool:
 
 
 # 对话里的约束识别（规则；识别不了就不当约束，交回对话）
-_CITIES = ("广州", "深圳", "佛山", "北京", "上海", "杭州", "东莞", "珠海", "成都", "武汉", "南京", "苏州")
+from ..discover.platform_urls import BOSS_CITY as _BOSS_CITY
+_CITIES = tuple(_BOSS_CITY)
 
 
 def parse_constraint(text: str) -> dict | None:

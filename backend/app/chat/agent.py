@@ -621,7 +621,7 @@ async def handle_message(
         slots.pop("intent", None)
         intent_source = "blocked"
         if not clarify:
-            clarify = "想找什么方向的岗位？给我一个关键词就行（后端 / 产品 / 数据分析），我按这个方向去筛。"
+            clarify = "想找什么方向的岗位？给我一个关键词就行，我按这个方向去筛。"
 
     if intent:
         slots["intent"] = intent
@@ -637,7 +637,7 @@ async def handle_message(
     # （实测教训：PlanAgent 正确输出了 discover，回复却还是反问方向）
     if not intent and not clarify and not chat_reply and not slots.get("intent") and action != "discover":
         clarify = (
-            "想找什么方向的岗位？给我一个关键词就行（后端 / 产品 / 数据分析），"
+            "想找什么方向的岗位？给我一个关键词就行，"
             "我按这个方向去筛。"
         )
     intent = intent or slots.get("intent")

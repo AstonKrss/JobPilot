@@ -52,7 +52,7 @@
             <button>今天不设上限</button><button>今天多打 10 个</button><button>今天先别打招呼</button><button>恢复默认</button>
           </div>
           <form id="ws-form" class="ws-box">
-            <textarea id="ws-input" rows="1" placeholder="告诉 Autopilot 要做什么，例如：广州深圳找 agent 实习，打 30 个招呼"></textarea>
+            <textarea id="ws-input" rows="1" placeholder="告诉 Autopilot 目标城市、方向和数量"></textarea>
             <button class="ws-send" id="ws-send">${IC.send}</button>
           </form>
         </footer>
@@ -96,8 +96,8 @@
     document.querySelector('.app').prepend(left);
     $('#ws-feed').appendChild(apx);
     document.body.classList.add('ws-on');
-    wire(); loadLeft(); loadConv(); tick(); refreshHr();
-    setInterval(tick, 3000); setInterval(loadLeft, 20000); setInterval(refreshHr, 15000);
+    wire(); loadLeft(); loadConv(); tick(); refreshHr(); loadSuggestion();
+    setInterval(tick, 3000); setInterval(loadLeft, 20000); setInterval(refreshHr, 15000); setInterval(loadSuggestion, 30000);
     // 只在 Autopilot 视图时全屏
     document.querySelectorAll('.view').forEach((v) => new MutationObserver(markNav).observe(v, { attributes: true, attributeFilter: ['class'] }));
     markNav();
@@ -233,6 +233,21 @@
     } catch (e) { /* */ }
   }
 
+  async function loadSuggestion() {
+    try {
+      const s = await api('/api/autopilot/suggestions');
+      const inp = document.querySelector('#ws-input');
+      if (inp && s.placeholder) inp.placeholder = s.placeholder;
+      const chips = document.querySelector('.ws-chips');
+      if (chips && s.text && !chips.querySelector('[data-suggested]')) {
+        const b = document.createElement('button');
+        b.dataset.suggested = '1';
+        b.textContent = (s.chips && s.chips[0] && s.chips[0].label) || s.text;
+        b.onclick = () => send(s.text);
+        chips.prepend(b);
+      }
+    } catch (e) { /* 画像/历史不足时保留通用占位 */ }
+  }
   async function refreshHr() {
     try {
       const d = await api('/api/autopilot/dashboard?limit=1');

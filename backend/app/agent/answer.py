@@ -187,7 +187,7 @@ def _answer_status() -> dict:
     elif missions:
         lines.append("- Autopilot 会按任务剩下的数量继续搜岗位、打招呼")
     else:
-        lines.append("- 还没有投递任务。告诉我「帮我投十个广州 agent」这类话就会开始")
+        lines.append("- 还没有投递任务。告诉我目标城市、方向、数量（例如：城市 + 方向 + 数量）就会开始")
     return {"reply": "\n".join(lines), "route": "answer_status"}
 
 

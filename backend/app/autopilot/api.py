@@ -151,6 +151,13 @@ def current_resume() -> dict:
     return {"resume_id": row[0], "file_name": row[1], "url": f"/api/resumes/{row[0]}/file"} if row else {"resume_id": None}
 
 
+@router.get("/suggestions")
+def suggestions() -> dict:
+    from . import suggest
+    with get_pool().connection() as conn:
+        return suggest.build(conn)
+
+
 @router.post("/greets/{greet_id}/report")
 def report(greet_id: int, req: ReportReq) -> dict:
     with get_pool().connection() as conn:
@@ -197,7 +204,7 @@ class MissionReq(BaseModel):
 
 @router.post("/missions")
 async def create_mission(req: MissionReq) -> dict:
-    """一句话下任务：「帮我投十个广州agent、十个深圳测开」。
+    """一句话下任务：目标城市 + 方向 + 数量（不预设城市/方向）。
 
     解析成 城市 × 方向 × 数量，存起来，然后立刻：
       1) 用库里现有岗位跑一轮判断（够的话直接入队打招呼）
@@ -208,17 +215,21 @@ async def create_mission(req: MissionReq) -> dict:
 
     text = (req.text or "").strip()
     if not text:
-        raise HTTPException(status_code=400, detail="说一下要投什么，比如：帮我投十个广州 agent、十个深圳测开")
+        raise HTTPException(status_code=400, detail="说一下要投什么：目标城市 + 岗位方向 + 数量")
     with get_pool().connection() as conn:
         mission_mod.ensure_schema(conn)
         goal = store.get_goal(conn)
         rid = goal.get("resume_id") or repo.get_default_resume_id(conn)
         profile = match_repo.get_current_profile(conn, rid) if rid else None
-        default_city = (cycle.plan_cities(conn, goal) or ["广州"])[0]
+        cities = cycle.plan_cities(conn, goal)
+        default_city = cities[0] if cities else ""
+        cap = int(goal.get("daily_greet") or 0)
+        remaining = max(1, cap - store.sent_today(conn)) if cap else 0
+        default_count = max(1, min(remaining or cap or 5, 50))
     student = cycle._is_student(profile or {})
-    items = await mission_mod.parse(text, student=student, default_city=default_city)
+    items = await mission_mod.parse(text, student=student, default_city=default_city, default_count=default_count)
     if not items:
-        raise HTTPException(status_code=422, detail="没听懂要投哪个城市、什么方向。例：帮我投十个广州 agent、十个深圳测开")
+        raise HTTPException(status_code=422, detail="没听懂要投哪个城市、什么方向；请说明目标城市、方向和数量")
     with get_pool().connection() as conn:
         ids = mission_mod.create(conn, text, items)
         if req.start:

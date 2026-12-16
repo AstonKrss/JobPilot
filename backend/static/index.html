@@ -130,14 +130,10 @@
         <section class="apx-card apx-cmd" id="apx-cmd">
           <form id="apx-cmd-form" class="apx-cmd-row">
             <svg viewBox="0 0 24 24"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/></svg>
-            <input id="apx-cmd-input" autocomplete="off" placeholder="告诉 agent 要投什么，例如：帮我投十个广州 agent、十个深圳测开">
+            <input id="apx-cmd-input" autocomplete="off" placeholder="告诉 agent 目标城市、岗位方向和数量">
             <button class="apx-btn primary" type="submit" id="apx-cmd-go">交给 agent</button>
           </form>
-          <div class="apx-cmd-hints">
-            <button type="button" data-say="帮我投十个广州 agent、十个深圳测开">十个广州 agent + 十个深圳测开</button>
-            <button type="button" data-say="佛山 Java 后端投 5 个">佛山 Java 5 个</button>
-            <button type="button" data-say="深圳 AI 应用开发 实习 投 8 个">深圳 AI 应用 8 个</button>
-          </div>
+          <div class="apx-cmd-hints"><span class="apx-sub">按你的简历画像、历史任务和今日剩余额度自动给出建议；也可以直接说：城市 + 方向 + 数量。</span></div>
           <div class="apx-missions" id="apx-missions"></div>
         </section>
 
@@ -586,9 +582,8 @@
               <h2>想找什么样的工作？</h2>
               <p>说方向、城市和偏好，我会挑简历、检索岗位、算匹配，再告诉你怎么改、去哪投。</p>
               <div class="chat-samples" id="chat-samples">
-                <button data-sample="我想找 AI Agent 方向的后端开发，目标城市深圳">找 AI Agent 方向的后端岗</button>
                 <button data-sample="看一下我现在的简历适合投什么岗位">看看我的简历适合投什么</button>
-                <button data-sample="佛山有哪些 Java 后端岗位">佛山有哪些 Java 岗位</button>
+                <button data-sample="根据我的简历推荐岗位方向">根据我的简历推荐方向</button>
                 <button data-sample="我投这个方向还差什么">我投这个方向还差什么</button>
               </div>
             </div>

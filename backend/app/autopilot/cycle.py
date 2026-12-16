@@ -32,59 +32,29 @@ logger = logging.getLogger(__name__)
 # 每轮最多交给模型判断的岗位数：控制单轮成本（约 LLM_MAX/5 次调用）
 LLM_MAX = 25
 
-# 简历技能 → BOSS 搜索词。与 radar.SKILL_TO_QUERY 同义，但这里要的是"能直接搜出岗位的词"
-_DIRECTION = {
-    "java": "Java", "spring": "Java", "spring boot": "Java", "springboot": "Java",
-    "python": "Python", "django": "Python", "flask": "Python", "fastapi": "Python",
-    "go": "Golang", "golang": "Golang",
-    "c++": "C++", "vue": "前端", "react": "前端", "javascript": "前端", "typescript": "前端",
-    "llm": "AI应用开发", "agent": "AI应用开发", "rag": "AI应用开发", "langchain": "AI应用开发",
-    "大模型": "AI应用开发", "prompt": "AI应用开发",
-    "测试": "测试开发", "自动化测试": "测试开发",
-}
-
-
 def plan_keywords(profile: dict, goal: dict) -> list[str]:
-    """搜索词。用户写了就用用户的；没写按简历推：方向词 × 岗位叫法，最多 goal.max_keywords 个。
-
-    为什么要多：BOSS 每个词只给几十条结果，而同一类岗位的叫法很分散
-    （"Java实习""后端实习生""软件开发实习""开发工程师 实习""大模型应用 实习"……），
-    只搜 3-4 个词，一轮最多抓到一两百条，过完硬约束剩十几个。
-    """
-    limit = max(1, min(int(goal.get("max_keywords") or 8), 16))
-    user_kw = [str(k).strip() for k in (goal.get("keywords") or []) if str(k).strip()]
-    if user_kw:
-        return user_kw[:limit]
-    dirs: list[str] = []
-    for s in profile.get("skills") or []:
-        name = (s if isinstance(s, str) else (s.get("name") or "")).strip().lower()
-        d = _DIRECTION.get(name)
-        if d and d not in dirs:
-            dirs.append(d)
-    blob = str(profile.get("projects") or "").lower()
-    if any(w in blob for w in ("agent", "llm", "大模型", "rag")) and "AI应用开发" not in dirs:
-        dirs.insert(0, "AI应用开发")
-    if not dirs:
-        dirs = ["后端开发"]
-    student = goal.get("accept_internship", True) and _is_student(profile)
-    suffix = " 实习" if student else ""
-    out: list[str] = [f"{d}{suffix}" for d in dirs[:4]]
-    # 同方向的其他常见叫法
-    extra = ["后端开发", "软件开发", "大模型应用", "Agent开发", "全栈开发", "测试开发", "开发工程师"]
-    if "Java" in dirs:
-        extra.insert(0, "Java后端")
-    if "Python" in dirs:
-        extra.insert(1, "Python开发")
-    for e in extra:
-        if len(out) >= limit:
-            break
-        kw = f"{e}{suffix}"
-        if kw not in out:
-            out.append(kw)
-    if student and len(out) < limit:
-        out.append("2028届 实习" if (profile.get("basic") or {}).get("graduation_year") == 2028 else "软件 实习生")
+    """搜索词：用户填了用用户的；否则按简历技能/项目推导方向，再取该方向同义搜索词。"""
+    limit=max(1,min(int(goal.get("max_keywords") or 8),16))
+    user_kw=[str(k).strip() for k in (goal.get("keywords") or []) if str(k).strip()]
+    if user_kw: return user_kw[:limit]
+    dirs=mission_mod.profile_directions(profile or {},limit=4)
+    if not dirs: return []
+    student=goal.get("accept_internship",True) and _is_student(profile or {})
+    def adapt(term):
+        t=str(term or "").strip()
+        if not t: return ""
+        if student: return t if "实习" in t else f"{t} 实习"
+        return t.replace(" 实习","").replace("实习","").strip()
+    out=[]
+    for d in dirs:
+        for raw_t in [d.get("name")]+list(d.get("search_terms") or []):
+            kw=adapt(raw_t)
+            if kw and kw not in out: out.append(kw)
+            if len(out)>=limit: return out
+    if student and len(out)<limit:
+        year=((profile or {}).get("basic") or {}).get("graduation_year")
+        if year and f"{year}届 实习" not in out: out.append(f"{year}届 实习")
     return out[:limit]
-
 
 def _is_student(profile: dict) -> bool:
     basic = profile.get("basic") or {}
@@ -122,7 +92,7 @@ def build_search_tasks(keywords: list[str], cities: list[str]) -> list[dict]:
     from ..discover.platform_urls import boss_search_url
 
     tasks = []
-    for city in cities or ["广州"]:
+    for city in cities:
         for kw in keywords:
             url = boss_search_url(city, kw)
             if url:

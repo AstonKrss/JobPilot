@@ -72,7 +72,6 @@ DIRECTIONS = {
               ["AI Agent 实习", "大模型应用开发 实习", "AI应用开发 实习", "智能体 实习"]),
     "测开": ("测试开发", ["测试开发", "测开", "测试", "qa", "自动化测试", "质量"],
            ["测试开发 实习", "软件测试 实习", "自动化测试 实习", "测开 实习"]),
-    "测试": ("软件测试", ["测试", "qa", "质量"], ["软件测试 实习", "测试工程师 实习"]),
     "java": ("Java 后端", ["java", "后端", "服务端"], ["Java 实习", "Java后端 实习", "后端开发 实习"]),
     "后端": ("后端开发", ["后端", "java", "python", "go", "服务端"], ["后端开发 实习", "Java 实习", "Python 实习"]),
     "python": ("Python", ["python", "后端"], ["Python 实习", "Python开发 实习"]),
@@ -83,6 +82,28 @@ DIRECTIONS = {
     "智能体": ("智能体开发", ["智能体", "agent", "大模型", "ai应用", "llm"], ["智能体开发 实习", "AI Agent 实习"]),
     "测试": ("软件测试", ["测试", "qa", "质量", "测开"], ["软件测试 实习", "测试工程师 实习", "测试开发 实习"]),
 }
+
+def profile_directions(profile: dict, limit: int = 4) -> list[dict]:
+    """从简历技能/项目文本推导方向候选，不预设某个方向。"""
+    skills=[]
+    for s in (profile or {}).get("skills") or []:
+        name=s if isinstance(s,str) else (s.get("name") if isinstance(s,dict) else "")
+        if str(name or "").strip(): skills.append(str(name).strip())
+    blob=(json.dumps(profile or {},ensure_ascii=False)+" "+" ".join(skills)).lower()
+    scored={}
+    for key,(name,terms,searches) in DIRECTIONS.items():
+        score=0; lowkey=key.lower()
+        for sk in skills:
+            sl=sk.lower()
+            if sl==lowkey or sl==name.lower(): score+=15
+            elif any(t and (t in sl or sl in t) for t in terms): score+=8
+            elif any(t and t in sl for t in searches): score+=3
+        score+=sum(2 for t in terms if t and t in blob)
+        if score: scored[key]=(score,"AI应用开发" if key=="agent" else name,searches)
+    ordered=sorted(scored.items(),key=lambda kv:(-kv[1][0],kv[0]))
+    out=[{"key":k,"name":n,"search_terms":list(se)} for k,(_,n,se) in ordered[:limit]]
+    return out or [{"key":sk.lower(),"name":sk,"search_terms":[sk]} for sk in skills[:limit]]
+
 
 _CN_NUM = {"一": 1, "二": 2, "两": 2, "三": 3, "四": 4, "五": 5, "六": 6, "七": 7, "八": 8, "九": 9, "十": 10}
 
@@ -111,7 +132,7 @@ def _cities() -> list[str]:
 _NUM = r"(\d+|[一二两三四五六七八九十]{1,3})\s*个"
 
 
-def parse_rule(text: str) -> list[dict]:
+def parse_rule(text: str, default_count: int = 10) -> list[dict]:
     """规则解析（模型不可用时的兜底）。以城市为锚切段，数量可以在城市前或后：
     「帮我投十个广州agent十个深圳测开」「深圳测开投十五个，广州agent二十个」「广州agent和深圳测开各十个」
     """
@@ -137,8 +158,8 @@ def parse_rule(text: str) -> list[dict]:
             seg = after[:mn.start()] if mn else after
         if each:
             mn = each
-        count = _cn_to_int(mn.group(1)) if mn else 10
-        count = max(1, min(count or 10, 50))
+        count = _cn_to_int(mn.group(1)) if mn else default_count
+        count = max(1, min(count or default_count, 50))
         city = mc.group(0)
         low = seg.lower()
         key = next((k for k in DIRECTIONS if k in low), None)
@@ -159,28 +180,27 @@ PARSE_PROMPT = """把求职者的一句话拆成投递任务。只输出 JSON：
   "match_terms":["岗位标题里出现任一个就算这个方向的词，小写，5-8个"],
   "search_terms":["去BOSS直聘搜索用的词，3-4个，学生加'实习'"]}]}
 规则：
-- 每个「城市 × 方向」一条；没说数量默认 10；没说城市就用 {default_city}
-- match_terms 要覆盖同义叫法（例：测开 → 测试开发、测开、软件测试、自动化测试、qa；agent → agent、智能体、大模型、ai应用、llm）
-- 不要编造用户没提的方向
+- 每个「城市 × 方向」一条；没说数量用 {default_count}；没说城市就用 {default_city}
+- match_terms 覆盖方向词同义叫法与用户原词（5-8 个）；不要编造用户没提的方向
 求职者是{stage}，参考方向表：{ref}"""
 
 
-async def parse(text: str, *, student: bool, default_city: str) -> list[dict]:
+async def parse(text: str, *, student: bool, default_city: str, default_count: int = 10) -> list[dict]:
     """先用规则；规则能拆出完整的「城市×方向」就不调模型（实测服务商偶尔 6 tok/s，一句话要等一分钟）。
     规则拆不出来再问模型，最多等 15 秒。"""
     import asyncio
 
-    ruled = parse_rule(text)
+    ruled = parse_rule(text, default_count)
     if ruled and all(r["direction"] for r in ruled) and _rule_confident(text, ruled):
         return ruled
-    expanded = expand_multi(text, ruled)
+    expanded = expand_multi(text, ruled, default_count)
     if expanded and all(len(e["match_terms"]) > 1 for e in expanded):
         return expanded  # 多方向 × 多城市，规则已经能拆清楚，不用等模型
     ref = json.dumps({k: v[1][:5] for k, v in DIRECTIONS.items()}, ensure_ascii=False)
     try:
         res = await asyncio.wait_for(chat_json(
             PARSE_PROMPT.replace("{default_city}", default_city).replace("{stage}", "在校生" if student else "社招")
-            .replace("{ref}", ref),
+            .replace("{default_count}", str(default_count)).replace("{ref}", ref),
             text, what="任务解析", max_tokens=1200,
         ), timeout=15)
         items = parse_json_object(res.text, what="任务解析").get("missions") or []
@@ -194,16 +214,16 @@ async def parse(text: str, *, student: bool, default_city: str) -> list[dict]:
         if city not in cities:
             continue
         try:
-            count = max(1, min(int(it.get("count") or 10), 50))
+            count = max(1, min(int(it.get("count") or default_count), 50))
         except (TypeError, ValueError):
-            count = 10
+            count = default_count
         terms = [str(t).lower().strip() for t in (it.get("match_terms") or []) if str(t).strip()][:10]
         search = [str(t).strip() for t in (it.get("search_terms") or []) if str(t).strip()][:5]
         if not terms or not search:
             continue
         clean.append({"city": city, "direction": str(it.get("direction") or terms[0])[:20],
                       "count": count, "match_terms": terms, "search_terms": search})
-    return clean or expand_multi(text, ruled or parse_rule(text))
+    return clean or expand_multi(text, ruled or parse_rule(text, default_count), default_count)
 
 
 def _rule_confident(text: str, ruled: list[dict]) -> bool:
@@ -213,7 +233,7 @@ def _rule_confident(text: str, ruled: list[dict]) -> bool:
     return known == len(ruled) and not multi_dir
 
 
-def expand_multi(text: str, items: list[dict]) -> list[dict]:
+def expand_multi(text: str, items: list[dict], default_count: int = 10) -> list[dict]:
     """一句话多方向 + 多城市（「agent/全栈/智能体/测试 的实习，三个城市共 30 个」）：
     每个城市一条任务，方向词合并。总数平均分到各城市。"""
     low = (text or "").lower()
@@ -234,7 +254,7 @@ def expand_multi(text: str, items: list[dict]) -> list[dict]:
         return items
     m_total = re.search(r"(?:共|总共|一共|打招呼)\s*(\d+|[一二两三四五六七八九十]{1,3})\s*个", text)
     if m_total:
-        total = _cn_to_int(m_total.group(1)) or 10
+        total = _cn_to_int(m_total.group(1)) or default_count
         per = max(1, total // len(cities))
         counts = {c: per for c in cities}
     else:
@@ -242,10 +262,10 @@ def expand_multi(text: str, items: list[dict]) -> list[dict]:
         for c in cities:
             m = re.search(re.escape(c) + r"\s*(\d+|[一二两三四五六七八九十]{1,3})\s*个", text) or \
                 re.search(r"(\d+|[一二两三四五六七八九十]{1,3})\s*个\s*" + re.escape(c), text)
-            per_city[c] = (_cn_to_int(m.group(1)) if m else None) or next((i["count"] for i in items if i["city"] == c), 10)
+            per_city[c] = (_cn_to_int(m.group(1)) if m else None) or next((i["count"] for i in items if i["city"] == c), default_count)
         counts = per_city
     name = "/".join(dict.fromkeys(names))[:20]
-    return [{"city": c, "direction": name, "count": counts.get(c, 10),
+    return [{"city": c, "direction": name, "count": counts.get(c, default_count),
              "match_terms": list(dict.fromkeys(terms))[:16], "search_terms": list(dict.fromkeys(searches))[:6]}
             for c in cities]
 
