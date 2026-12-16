@@ -429,7 +429,9 @@ async def llm_chat_check(json_mode: bool = True) -> dict:
     if json_mode:
         payload["response_format"] = {"type": "json_object"}
     if s.llm_disable_thinking:
-        payload["thinking"] = {"type": "disabled"}; payload["temperature"] = 0
+        if "deepseek" in str(s.llm_model).lower():
+            payload["thinking"] = {"type": "disabled"}
+        payload["temperature"] = 0
     out = []
     for name, px in (("direct", None), ("proxy", s.llm_proxy or None)):
         t0 = _t.monotonic()

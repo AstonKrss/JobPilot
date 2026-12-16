@@ -152,13 +152,17 @@ async def chat_json(
             {"role": "system", "content": system},
             {"role": "user", "content": user},
         ],
-        "max_tokens": max_tokens,
+        # 兼容推理模型（如 Gemini Flash / o-series）：它们会在 completion 中包含 reasoning_tokens，
+        # 如果 max_tokens 设置过小（例如 600-900），reasoning 就会占满额度导致正文输出被截断。
+        # 给足输出空间（至少 4000）保证正文完整生成
+        "max_tokens": max(max_tokens, 4000),
         "response_format": {"type": "json_object"},
     }
     if settings.llm_disable_thinking:
-        # 关闭思考。注意：思考模式下 temperature 会被忽略，
-        # 所以只在关闭思考时才设置 temperature，避免写了却不生效造成误解
-        payload["thinking"] = {"type": "disabled"}
+        # 关闭思考。注意：DeepSeek 系列支持 thinking={"type": "disabled"}，
+        # Gemini/OpenAI 兼容网关只接受 temperature。若非 deepseek 模型不加专有 thinking 字段
+        if "deepseek" in eff_model.lower():
+            payload["thinking"] = {"type": "disabled"}
         payload["temperature"] = 0
 
     started = time.monotonic()
