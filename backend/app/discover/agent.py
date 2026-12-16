@@ -123,6 +123,14 @@ async def run_round(trigger: str = "manual", notify=None) -> dict:
 async def _run_round_inner(trigger: str, notify) -> dict:
     started = time.monotonic()
     await _step(notify, "开始主动搜索官网岗位…")
+    # 内置来源随版本更新：每轮开始幂等补齐（用户删过的不回填）
+    try:
+        from .seed_sources import ensure_seed_sources
+
+        with get_pool().connection() as conn:
+            ensure_seed_sources(conn)
+    except Exception:  # noqa: BLE001
+        logger.warning("补齐内置来源失败（忽略）", exc_info=True)
 
     with get_pool().connection() as conn:
         sources = _load_sources(conn)

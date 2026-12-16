@@ -128,9 +128,21 @@ def match_one(
     #   但实测有些摘要岗带了一两条技能词，于是绕过了那道闸。
     #   技能结论依赖 JD 正文，正文没抓到就不该给出"通过"。
     digest_only = base.detail_level == "digest"
+    # 没有任何技能信息时不给分（2026-12-15 第三轮）
+    #   必备 36（中性）+ 加分 0 + 年限 12/20 —— 所有没写技能的岗位都是 48 或 56 分，
+    #   一个数字出现几十次，用户看到会以为分数是假的。这类分数只反映"没被卡住"，
+    #   不是匹配度，所以不展示，统一归到「待确认 · 信息不足」。
+    if no_skill_signal:
+        base.score = None
+    # 资历差距大（2026-12-15 第三轮，用户定：降为待确认，不否决）
+    #   标题带高级/资深/专家等，或年限要求比简历多 ≥3 年。
+    #   和 autopilot.decide.rule_seniority_block 同口径：这类岗位不会自动打招呼，
+    #   但留在待确认里，用户自己想投仍然看得到。
+    seniority_gap = _seniority_gap(resume_profile, job)
     base.decision = (
         Decision.NEED_CONFIRM
-        if no_skill_signal or too_thin or digest_only or any(c.uncertain for c in checks)
+        if no_skill_signal or too_thin or digest_only or seniority_gap
+        or any(c.uncertain for c in checks)
         else Decision.PASS
     )
 
@@ -154,6 +166,8 @@ def match_one(
         reasons.append(
             f"语义判定补上：JD「{skill}」← 简历「{info.get('evidence', '')}」"
         )
+    if seniority_gap:
+        reasons.append(f"资历待确认：{seniority_gap}（不会自动打招呼，想投请自己判断）")
     if base.detail_level == "digest":
         reasons.append(
             "该岗位仅有列表页摘要，未抓到 JD 正文与技能要求，技能相关的结论不可信；"
@@ -167,6 +181,24 @@ def match_one(
 
     base.reasons = reasons
     return base
+
+
+_SENIOR_WORDS = ("高级", "资深", "专家", "架构师", "负责人", "技术经理", "Senior", "senior", "Staff", "Principal")
+
+
+def _seniority_gap(resume_profile: dict, job: dict) -> str | None:
+    """返回资历差距说明；没有差距返回 None。"""
+    try:
+        years = float((resume_profile.get("basic") or {}).get("work_years") or 0)
+    except (TypeError, ValueError):
+        years = 0.0
+    title = str(job.get("title") or "")
+    if years < 3 and any(w in title for w in _SENIOR_WORDS) and "实习" not in title:
+        return f"标题是资深岗（{title}），你约 {years:g} 年经验"
+    exp_min = job.get("exp_min")
+    if exp_min is not None and exp_min - years >= 3:
+        return f"要求 {exp_min} 年起，你约 {years:g} 年，差 {exp_min - years:.1f} 年"
+    return None
 
 
 def rank(

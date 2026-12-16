@@ -24,7 +24,7 @@ from ..match.semantic_judge import align_skills
 logger = logging.getLogger(__name__)
 
 # 返回结构一变就 bump，旧缓存自动失效（当前：L0-L3 分层，score 改为按完整度分档）
-CACHE_VERSION = "v3"
+CACHE_VERSION = "v4"
 router = APIRouter(prefix="/api", tags=["match"])
 
 

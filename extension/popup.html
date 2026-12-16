@@ -50,6 +50,14 @@
   </div>
   <div class="status" id="status">检查中…</div>
 
+  <div class="divider" id="ap-box" style="border-top:0;margin-top:4px;padding-top:0">
+    <label>Autopilot · 自动找岗 + 打招呼</label>
+    <div class="row"><input type="checkbox" id="ap-on"><label for="ap-on" style="margin:0">开启（按后端设置的间隔自动跑，默认 2 小时）</label></div>
+    <button id="ap-run">现在跑一轮</button>
+    <p class="hint" id="ap-last"></p>
+    <p class="hint">会在后台标签页里：按简历搜索 BOSS → 补全详情 → 判断值不值得投 → 对合适的岗位点「立即沟通」发话术 → 同步 HR 回复。<b>需要保持 BOSS 登录</b>。结果在网页端「Autopilot」页看。</p>
+  </div>
+
   <label for="base">后端地址</label>
   <input id="base" placeholder="http://127.0.0.1:8000">
   <button id="save">保存并重新检查</button>

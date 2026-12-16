@@ -66,6 +66,8 @@ class Settings(BaseSettings):
 
     # 单次调用超时。上下文 1M 的模型在长简历上单次可能跑几十秒，给足余量
     llm_timeout_s: float = 120.0
+    # 访问模型接口用的代理，例如 http://127.0.0.1:7890。空 = 直连 / 用环境变量
+    llm_proxy: str = ""
 
     upload_dir: Path = PROJECT_ROOT / "data" / "uploads"
 

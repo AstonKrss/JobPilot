@@ -1,0 +1,224 @@
+/* 全站玻璃主题层（最后加载，只覆盖外观，不改布局与逻辑）
+ *
+ * 和 Autopilot 页同一套语言：极光渐变底 + 磨砂玻璃面板 + 主色紫渐变。
+ * 做法是重定义设计 token（--surface-*、--border 等）+ 给公共组件加玻璃材质，
+ * 所以 8 个页面的 HTML/JS 一行不用改。想回退：删掉 index.html 里这一行 <link> 即可。
+ */
+:root {
+  --surface-0: rgba(255,255,255,.66);
+  --surface-1: rgba(255,255,255,.48);
+  --surface-2: #f3f3f9;
+  --surface-3: rgba(240,240,250,.75);
+  --border: rgba(23,23,28,.07);
+  --border-strong: rgba(23,23,28,.12);
+  --accent: #5b5bd6;
+  --accent-2: #8b7cf6;
+  --accent-weak: rgba(91,91,214,.10);
+  --r-sm: 8px;
+  --r-md: 12px;
+  --r-lg: 18px;
+  --glass-blur: saturate(180%) blur(22px);
+  --glass-shadow: 0 1px 1px rgba(23,23,28,.03), 0 12px 32px -14px rgba(40,40,90,.20);
+  --glass-hi: inset 0 1px 0 rgba(255,255,255,.85);
+  --ease-ios: cubic-bezier(.2,.8,.2,1);
+}
+
+/* ---------- 背景：固定在视口，滚动时不动 ---------- */
+body {
+  background:
+    radial-gradient(1100px 620px at 90% -8%, rgba(139,124,246,.20), transparent 62%),
+    radial-gradient(800px 560px at -8% 18%, rgba(91,91,214,.13), transparent 60%),
+    radial-gradient(700px 480px at 55% 115%, rgba(56,189,248,.11), transparent 60%),
+    #f3f3f9;
+  background-attachment: fixed;
+}
+body::before {
+  content: ""; position: fixed; inset: 0; pointer-events: none; z-index: 0; opacity: .35;
+  background-image: radial-gradient(rgba(23,23,28,.07) 1px, transparent 1px);
+  background-size: 22px 22px;
+  mask-image: linear-gradient(to bottom, #000, transparent 70%);
+}
+.app { position: relative; z-index: 1; }
+main { background: transparent !important; }
+#view-autopilot::before, #view-autopilot::after { display: none; } /* 背景已经全局化，不重复叠一层 */
+
+/* ---------- 侧栏：悬浮玻璃 ---------- */
+.sidebar {
+  margin: 12px 0 12px 12px;
+  border-radius: 22px;
+  border: 1px solid rgba(255,255,255,.75) !important;
+  background: rgba(255,255,255,.55) !important;
+  -webkit-backdrop-filter: var(--glass-blur); backdrop-filter: var(--glass-blur);
+  box-shadow: var(--glass-shadow), var(--glass-hi);
+  height: calc(100vh - 24px);
+}
+.sidebar .tab {
+  border-radius: 12px;
+  justify-content: flex-start !important;
+  text-align: left;
+  width: 100%;
+  transition: background .2s var(--ease-ios), color .2s, transform .2s var(--ease-ios);
+}
+.sidebar .tab:hover { background: rgba(255,255,255,.7); }
+.sidebar .tab:active { transform: scale(.97); }
+.sidebar .tab.active {
+  background: #fff !important;
+  color: var(--text-1) !important;
+  box-shadow: 0 1px 2px rgba(23,23,28,.06), 0 6px 16px -8px rgba(91,91,214,.45);
+}
+.sidebar .tab.active .tab-ico { color: var(--accent); }
+.brand-logo { border-radius: 12px; box-shadow: 0 6px 16px -6px rgba(91,91,214,.5); }
+
+/* ---------- 页面标题 ---------- */
+.page-head h1 { letter-spacing: -.02em; font-weight: 700; }
+
+/* ---------- 面板与卡片：统一玻璃材质 ---------- */
+.panel, .intro-card, .empty-aside, .match-card, .path-card, .verdict-panel,
+.summary-item, .home-metric, .advice-cell, .wb-next, .upload-zone, .composer-box,
+.profile-drawer, .item, .list > li, .chat-job, .contact-box, .merge-summary {
+  background: rgba(255,255,255,.62) !important;
+  -webkit-backdrop-filter: var(--glass-blur); backdrop-filter: var(--glass-blur);
+  border: 1px solid rgba(255,255,255,.8) !important;
+  border-radius: var(--r-lg);
+  box-shadow: var(--glass-shadow), var(--glass-hi);
+}
+.panel { transition: box-shadow .25s var(--ease-ios), transform .25s var(--ease-ios); }
+.match-card, .path-card, .item, .summary-item, .home-metric {
+  transition: transform .22s var(--ease-ios), box-shadow .22s;
+}
+.match-card:hover, .path-card:hover, .item:hover, .summary-item:hover, .home-metric:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 20px 40px -20px rgba(40,40,90,.35), var(--glass-hi);
+}
+.upload-zone { border-style: dashed !important; border-color: rgba(91,91,214,.35) !important; }
+.upload-zone:hover, .upload-zone.drag { background: rgba(91,91,214,.06) !important; }
+.home-metric b, .home-metric .v, .summary-item b { font-variant-numeric: tabular-nums; letter-spacing: -.02em; }
+
+/* 卡片内的二级分区不再叠玻璃（避免"玻璃套玻璃"发灰） */
+.panel .panel, .panel .item, .match-card .reason-list { background: rgba(255,255,255,.5) !important; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
+
+/* ---------- 按钮 ---------- */
+button.primary, .btn.primary, .send-btn, button[type=submit] {
+  background: linear-gradient(135deg, var(--accent), var(--accent-2)) !important;
+  border-color: transparent !important; color: #fff !important;
+  border-radius: 12px;
+  box-shadow: 0 8px 20px -8px rgba(91,91,214,.65), inset 0 1px 0 rgba(255,255,255,.3);
+  transition: transform .18s var(--ease-ios), filter .18s, box-shadow .18s;
+}
+button.primary:hover, .btn.primary:hover, .send-btn:hover { filter: brightness(1.06); transform: translateY(-1px); }
+button.primary:active, .btn.primary:active, .send-btn:active { transform: scale(.97); }
+.btn:not(.primary), .link-btn, button.ghost {
+  border-radius: 11px;
+  transition: background .18s, transform .18s var(--ease-ios);
+}
+.btn:not(.primary) { background: rgba(255,255,255,.75); border-color: rgba(23,23,28,.08); }
+.btn:not(.primary):hover { background: #fff; }
+
+/* ---------- 输入 ---------- */
+input[type=text], input[type=number], input[type=search], input:not([type]), select, textarea {
+  border-radius: 11px !important;
+  background: rgba(255,255,255,.78) !important;
+  border-color: rgba(23,23,28,.09) !important;
+  transition: box-shadow .2s, border-color .2s;
+}
+input:focus, select:focus, textarea:focus {
+  outline: none !important;
+  border-color: #c9c9f0 !important;
+  box-shadow: 0 0 0 4px rgba(91,91,214,.12) !important;
+}
+input[type=checkbox], input[type=radio], input[type=range] { accent-color: var(--accent); }
+
+/* ---------- 标签 / 徽章 / 平台筛选 ---------- */
+.badge, .stat-chip, .plat-chip, .ats-tag, .check, .status {
+  border-radius: 999px;
+}
+.plat-chip, .stat-chip { transition: all .18s var(--ease-ios); }
+.plat-chip.active, .plat-chip.on, .stat-chip.active {
+  background: var(--text-1) !important; color: #fff !important; border-color: var(--text-1) !important;
+}
+
+/* ---------- 表格 ---------- */
+.data-table, .cmp-table {
+  background: rgba(255,255,255,.55);
+  border-radius: var(--r-md);
+  overflow: hidden;
+}
+.data-table th, .cmp-table th { background: rgba(255,255,255,.6) !important; }
+.data-table tr:hover td, .cmp-table tr:hover td { background: rgba(91,91,214,.05); }
+
+/* ---------- 浮层 ---------- */
+.toast {
+  background: rgba(255,255,255,.9) !important; color: var(--text-1) !important;
+  -webkit-backdrop-filter: var(--glass-blur); backdrop-filter: var(--glass-blur);
+  border: 1px solid rgba(255,255,255,.85) !important; border-radius: 14px !important;
+  box-shadow: 0 16px 40px -12px rgba(40,40,90,.35) !important;
+}
+.profile-drawer, dialog, .modal, .drawer {
+  -webkit-backdrop-filter: var(--glass-blur); backdrop-filter: var(--glass-blur);
+}
+
+/* ---------- 对话页：气泡更像 iMessage ---------- */
+.msg-body { border-radius: 18px; }
+.msg.user .msg-body, .msg-user .msg-body {
+  background: linear-gradient(135deg, var(--accent), var(--accent-2)) !important; color: #fff !important;
+  border-bottom-right-radius: 6px;
+}
+.msg.assistant .msg-body, .msg-assistant .msg-body {
+  background: rgba(255,255,255,.75) !important;
+  -webkit-backdrop-filter: var(--glass-blur); backdrop-filter: var(--glass-blur);
+  border: 1px solid rgba(255,255,255,.85); border-bottom-left-radius: 6px;
+}
+.composer-box { border-radius: 22px !important; }
+
+/* ---------- 骨架屏 ---------- */
+.skeleton {
+  background: linear-gradient(90deg, rgba(255,255,255,.45) 0%, rgba(255,255,255,.9) 50%, rgba(255,255,255,.45) 100%) !important;
+  background-size: 200% 100% !important;
+  border-radius: var(--r-md);
+}
+
+/* ---------- 视图切换：轻微的上浮淡入 ---------- */
+@media (prefers-reduced-motion: no-preference) {
+  /* 只做透明度：带 transform 的动画（哪怕结束值是 none，fill-mode both 也会留下 matrix）
+     会让视图变成 fixed 子元素的包含块 —— 实测 Autopilot 的设置抽屉因此跑到 3700px 高的页面底下，根本看不到 */
+  .view.active { animation: glass-view-in .3s var(--ease-ios); }
+  @keyframes glass-view-in { from { opacity: 0; } }
+}
+
+/* 浏览器不支持 backdrop-filter 时保证可读 */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .panel, .sidebar, .match-card, .item { background: rgba(255,255,255,.94) !important; }
+}
+
+/* ---------- 逐页修正（2026-12-15 截图检查） ---------- */
+
+/* 简历：上传区本身就是卡片，外层面板不再画一层玻璃框，去掉双框和下方空白 */
+.upload-panel { background: transparent !important; border: 0 !important; box-shadow: none !important; padding: 0 !important; -webkit-backdrop-filter: none; backdrop-filter: none; }
+.upload-panel .upload-zone { margin: 0; }
+/* 列表行：卡片之间留缝，"删除"保持危险色但更克制 */
+.list { display: flex; flex-direction: column; gap: 8px; }
+.list > .item { margin: 0 !important; }
+button.danger, .small.danger { color: var(--danger, #c22f2f) !important; background: rgba(194,47,47,.06) !important; border-color: rgba(194,47,47,.15) !important; }
+
+/* 匹配：条件行是面板里的分区，用细分隔线而不是再套一张玻璃卡 */
+.form-block { background: transparent !important; border: 0 !important; box-shadow: none !important; padding: 10px 0 !important; border-radius: 0 !important; }
+.form-block + .form-block { border-top: 1px solid var(--border) !important; }
+.form-controls { align-items: flex-end; }
+.form-controls > .field { flex: 1 1 240px; min-width: 0; }
+.form-controls > .field input, .form-controls > .field select { width: 100%; }
+/* 偏好复选：胶囊 */
+.form-controls > label.check, .check { padding: 6px 12px; border: 1px solid var(--border); background: rgba(255,255,255,.7); }
+
+/* 工作台 / 建议：按钮和输入框底对齐（原来居中，按钮会"浮"在输入框上方） */
+.row.wrap { align-items: flex-end !important; }
+.row.wrap > button, .row.wrap > .btn { height: 38px; }
+/* 工作台：统计区和详情区之间留出和其他面板一致的间距 */
+#wb-stats-box, #wb-body { display: block; margin-bottom: 12px; }
+#wb-stats-box > .panel, #wb-body > .panel { margin-bottom: 12px; }
+
+/* 输入框统一尺寸：有些输入框（如匹配页「期望城市」）原样式没覆盖到，落回浏览器默认的 21px 高、2px 内凹边 */
+main input[type=text], main input:not([type]), main input[type=number], main input[type=search], main select {
+  height: 38px; padding: 0 12px; font: 13.5px var(--font); color: var(--text-1);
+  border: 1px solid rgba(23,23,28,.09) !important; box-sizing: border-box;
+}
+main select { padding-right: 30px; }

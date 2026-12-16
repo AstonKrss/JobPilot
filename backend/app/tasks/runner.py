@@ -67,6 +67,7 @@ async def worker_loop() -> None:
             logger.warning("恢复了 %d 个上个进程遗留的 running 任务", requeued)
 
     last_scheduled_check = 0.0
+    last_autopilot_check = 0.0
     while True:
         try:
             # 定时发现：间隔到点且没有 pending/running 的 discover 任务时自动入队
@@ -75,6 +76,9 @@ async def worker_loop() -> None:
             if interval_h and interval_h > 0 and now - last_scheduled_check > 60:
                 last_scheduled_check = now
                 _maybe_schedule_discover(interval_h)
+            if now - last_autopilot_check > 60:
+                last_autopilot_check = now
+                _maybe_schedule_autopilot()
 
             with get_pool().connection() as conn:
                 task = queue.claim(conn)
@@ -126,6 +130,48 @@ def _maybe_schedule_discover(interval_h: float) -> None:
             logger.info("定时发现触发：距上次 %.2f 小时（阈值 %.1f）", age_h, interval_h)
     except Exception:  # noqa: BLE001 - 调度失败只影响"这轮没排上"，worker 本体不能死
         logger.exception("定时发现检查失败（忽略）")
+
+
+def _maybe_schedule_autopilot() -> None:
+    """按 autopilot_goal.interval_min 定时跑一轮决策（不依赖扩展在线）。
+
+    扩展负责把新岗位抓进来、把队列里的招呼发出去；后端这一轮负责"判断与选择"。
+    两边各自定时，任何一边不在线都不影响另一边已经能做的部分。
+    """
+    from ..db.pool import get_pool
+    from ..autopilot import store
+
+    try:
+        with get_pool().connection() as conn:
+            goal = store.get_goal(conn)
+            if not goal.get("enabled"):
+                return
+            busy = conn.execute(
+                "SELECT 1 FROM task_queue WHERE type IN ('autopilot_cycle','agent_run') "
+                "AND status IN ('pending','running') LIMIT 1"
+            ).fetchone()
+            if busy:
+                return
+            # 扩展正在跑一轮时，它自己会调 /cycle；后端再单独跑一次会叠在一起（2026-12-16 实测）
+            ext = store.ext_status(conn) or {}
+            if ext.get("running"):
+                return
+            # 只在白天跑（用户定：9:00-22:00 每 2 小时）
+            from datetime import datetime as _dt, timedelta as _td, timezone as _tz
+            _h = _dt.now(_tz(_td(hours=8))).hour
+            if not (9 <= _h < 22):
+                return
+            last = store.last_run_started(conn)
+        from datetime import datetime, timezone
+
+        interval = max(30, int(goal.get("interval_min") or 120))
+        if last is None or (datetime.now(timezone.utc) - last).total_seconds() >= interval * 60:
+            with get_pool().connection() as conn:
+                from ..autopilot.api import AGENT_LEGACY
+                queue.enqueue(conn, "autopilot_cycle" if AGENT_LEGACY else "agent_run", {"trigger": "schedule"})
+            logger.info("Autopilot 定时触发（间隔 %d 分钟）", interval)
+    except Exception:  # noqa: BLE001 - 调度失败不能让 worker 死
+        logger.exception("Autopilot 定时检查失败（忽略）")
 
 
 def start() -> asyncio.Task:

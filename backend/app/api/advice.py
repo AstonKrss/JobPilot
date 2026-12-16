@@ -176,9 +176,20 @@ def _core_skill(items: list[dict], resume_skills: list[str]) -> str:
     titles = " ".join(
         (i.get("title") or "") for i in items if i.get("decision") in ("pass", "confirm")
     ).lower()
+    import re as _re
+
     best_name, best_hits = "", 0
     for name in resume_skills:
-        hits = titles.count(name.lower()) if name else 0
+        # 按词边界计数（2026-12-15 第三轮）：原来 titles.count("c") 把每个标题里的
+        # 字母 c（java、docker、c++ 里的 c）都算进去，结果推荐「C 开发工程师」。
+        # 拉丁词要求前后不是字母/数字/+#，中文词仍按子串，但至少 2 个字。
+        key = (name or "").strip().lower()
+        if not key or (not _re.search(r"[一-鿿]", key) and len(key) < 2 and key not in {"c", "r"}):
+            continue
+        if _re.search(r"[一-鿿]", key):
+            hits = titles.count(key) if len(key) >= 2 else 0
+        else:
+            hits = len(_re.findall(r"(?<![a-z0-9+#])" + _re.escape(key) + r"(?![a-z0-9+#])", titles))
         if hits > best_hits:
             best_name, best_hits = name, hits
     return best_name or (resume_skills[0] if resume_skills else "")

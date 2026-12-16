@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
   "name": "小新求职",
-  "version": "0.15.0",
-  "description": "蜡笔小新陪找工作：打开岗位页自动收录并当场判断你能不能投；盯 HR 回复、按关键词批量找岗。数据只留在本机。",
+  "version": "0.26.0",
+  "description": "蜡笔小新陪找工作：自动按你的简历在 BOSS 找合适岗位、判断值不值得投、自动打招呼，并盯住 HR 回复。数据只留在本机。",
   "icons": {
     "16": "icon16.png",
     "32": "icon32.png",
@@ -66,6 +66,15 @@
       ],
       "run_at": "document_idle",
       "all_frames": true
+    },
+    {
+      "matches": [
+        "https://*.zhipin.com/*"
+      ],
+      "js": [
+        "autopilot.js"
+      ],
+      "run_at": "document_idle"
     }
   ],
   "action": {

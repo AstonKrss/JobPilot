@@ -115,7 +115,7 @@ async function withLoading(btn, label, fn) {
 
 // 视图白名单。新增标签页时必须同步加进来，否则 activateView 会静默返回，
 // 点 tab 没反应、hash 也恢复不了 —— 加「工作台」时就漏了，查了两轮才定位
-const VIEWS = ['home', 'resumes', 'jobs', 'radar', 'match', 'workbench', 'review', 'chat'];
+const VIEWS = ['autopilot', 'home', 'resumes', 'jobs', 'radar', 'match', 'workbench', 'review', 'chat'];
 
 /**
  * 给列表项注入错峰序号，配合 CSS 的 animation-delay 做入场动画。

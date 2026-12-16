@@ -11,7 +11,11 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
+import re
+
 from .skills import resume_token_set, skill_hit
+
+_SENIOR_RE = re.compile(r"高级|资深|专家|架构师|负责人|技术经理|leader|lead\\b|senior|staff|principal", re.I)
 
 # 权重（合计 100）。数值是初始经验值，须在 30–50 条评测集上校准后固定，
 # 改动时同步更新 docs/design-decisions.md
@@ -138,7 +142,15 @@ def score_experience(resume_years: float | None, job: dict) -> tuple[ScorePart, 
         )
 
     gap = exp_min - years
-    if gap <= 1:
+    # 资深岗（2026-12-15 第三轮）：标题带「高级/资深/专家/架构师/负责人」时，
+    #   JD 常写「1 年以上」这种很低的下限，但实际招的是能独当一面的人。
+    #   0.4 年经验的实习生按 gap≤1 拿满分、排进推荐 —— 实测出现过。
+    #   这类岗位把下限至少当 3 年算。
+    title = str(job.get("title") or "")
+    if _SENIOR_RE.search(title) and exp_min < 3:
+        exp_min = 3
+        gap = exp_min - years
+    if gap <= 0:
         return (
             ScorePart(
                 "经验年限",
@@ -147,6 +159,14 @@ def score_experience(resume_years: float | None, job: dict) -> tuple[ScorePart, 
                 f"年限符合（要求 {exp_min} 年起，你约 {years} 年）",
             ),
             None,
+        )
+    # 差 1 年以内：原来直接满分，0.4 年投「1 年以上」与 3 年投它同分，排序失真。
+    #   改为 75%，仍明显好于「差 2-3 年」的 50%。
+    if gap <= 1:
+        note = f"年限略差 {gap:.1f} 年（要求 {exp_min} 年起，你约 {years} 年）"
+        return (
+            ScorePart("经验年限", round(EXPERIENCE_POINTS * 0.75, 1), EXPERIENCE_POINTS, note),
+            note,
         )
     if gap <= 3:
         note = f"年限差 {gap:.1f} 年（要求 {exp_min} 年起，你约 {years} 年）"

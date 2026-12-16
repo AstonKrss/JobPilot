@@ -144,7 +144,25 @@ async def _tailor_batch_handler(task: dict, progress: ProgressFn) -> dict:
 
 
 # type → handler。加新任务类型在这里登记；API 手动入队只放行 USER_ENQUEUEABLE 里的类型
+async def _autopilot_cycle_handler(task: dict, progress: ProgressFn) -> dict:
+    """Autopilot 一轮：规则匹配 → LLM 判断 → 生成话术 → 写打招呼队列。"""
+    from ..autopilot import cycle
+
+    result = await cycle.run_cycle(trigger=(task.get("payload") or {}).get("trigger", "queue"), notify=progress)
+    result.pop("enrich", None)
+    return result
+
+
+async def _agent_run_handler(task: dict, progress: ProgressFn) -> dict:
+    """阶段 2：后端编排的一整轮（搜索 → 判断 → 补全 → 打招呼 → HR）。"""
+    from ..agent import runtime
+
+    return await runtime.execute(trigger=(task.get("payload") or {}).get("trigger", "queue"))
+
+
 TASK_HANDLERS: dict[str, Callable[[dict, ProgressFn], Awaitable[dict]]] = {
+    "agent_run": _agent_run_handler,
+    "autopilot_cycle": _autopilot_cycle_handler,
     "parse_resume": _parse_resume_handler,
     "discover_run": _discover_run_handler,
     "match_rebuild": _match_rebuild_handler,
@@ -152,4 +170,4 @@ TASK_HANDLERS: dict[str, Callable[[dict, ProgressFn], Awaitable[dict]]] = {
 }
 
 # 手动入队白名单：parse_resume 由上传/重解析流程自动入队，不开放手动塞
-USER_ENQUEUEABLE = {"discover_run", "match_rebuild", "tailor_batch"}
+USER_ENQUEUEABLE = {"discover_run", "match_rebuild", "tailor_batch", "autopilot_cycle"}

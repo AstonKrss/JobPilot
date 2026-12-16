@@ -137,6 +137,11 @@ app.include_router(discover.router)
 app.include_router(tasks_api.router)
 app.include_router(gap.router)
 
+from .autopilot import api as autopilot_api  # noqa: E402
+
+app.include_router(autopilot_api.router)
+app.include_router(autopilot_api.agent_router)
+
 # 静态界面必须挂载在所有路由之后：mount("/") 会匹配一切路径，
 # 先挂就会把 /api/* 也吞掉
 @app.get("/health")

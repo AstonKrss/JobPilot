@@ -5,10 +5,13 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>小新求职 · 本地求职副驾</title>
 <link rel="icon" href="./logo96.png" type="image/png">
-<link rel="stylesheet" href="./css/base.css?v=20261215f">
-<link rel="stylesheet" href="./css/chat.css?v=20261215f">
+<link rel="stylesheet" href="./css/base.css?v=20261215j">
+<link rel="stylesheet" href="./css/chat.css?v=20261215j">
 <link rel="stylesheet" href="./css/views.css?v=20261215r">
 <link rel="stylesheet" href="./css/home.css?v=20261215c">
+  <link rel="stylesheet" href="./css/autopilot.css?v=20261215u">
+  <link rel="stylesheet" href="./css/glass.css?v=20261215f">
+  <link rel="stylesheet" href="./css/workspace.css?v=12">
 </head>
 <body>
 
@@ -23,6 +26,12 @@
       </span>
     </div>
     <nav class="tabs">
+      <button class="tab" data-view="autopilot">
+        <svg class="tab-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M12 3v3"/><path d="M5.6 5.6l2.1 2.1"/><path d="M3 12h3"/><circle cx="12" cy="13" r="6"/><path d="M12 13l3-2"/>
+        </svg>
+        <span>Autopilot</span>
+      </button>
       <button class="tab active" data-view="home">
         <svg class="tab-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <path d="M3.5 11.5 12 4l8.5 7.5"/><path d="M5.5 10v9.5h13V10"/>
@@ -93,6 +102,147 @@
     <!-- 概览：把散落在各页的关键数据集中起来。
          之前用户要判断"我现在该做什么"，得在 7 个页面之间来回翻。
          这里给一份"当前状态 + 下一步建议"。 -->
+    <section class="view" id="view-autopilot">
+      <div class="apx">
+        <!-- 顶部：状态 + 一句话结论 -->
+        <header class="apx-hero">
+          <div class="apx-hero-text">
+            <div class="apx-eyebrow"><span class="apx-live" id="apx-live"><i></i><span id="apx-state">连接中…</span></span><span id="apx-updated"></span></div>
+            <h1 id="apx-headline">正在读取 Autopilot…</h1>
+            <p id="apx-plan" class="apx-plan"></p>
+            <div class="apx-hero-actions">
+              <button class="apx-btn primary" id="apx-preview"><svg viewBox="0 0 24 24"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>预览这一轮</button>
+              <button class="apx-btn" id="apx-run"><svg viewBox="0 0 24 24"><path d="M6 4l14 8-14 8z"/></svg>立即跑一轮</button>
+              <button class="apx-btn ghost" id="apx-toggle"></button>
+              <button class="apx-btn icon ghost" id="apx-open-settings" title="目标设置"><svg viewBox="0 0 24 24"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg></button>
+            </div>
+          </div>
+          <div class="apx-stage" id="apx-stage" title="拖动旋转 · 每个光点是一个岗位">
+            <div class="apx-stage-chip c1">匹配中心 · <b id="chip-core">你的简历</b></div>
+            <div class="apx-stage-chip c2">已打招呼 <b id="chip-sent">0</b></div>
+            <div class="apx-stage-chip c3">HR 回复 <b id="chip-reply">0</b></div>
+          </div>
+          <span id="apx-orb" hidden></span>
+        </header>
+        <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="apx-grad" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5b5bd6"/><stop offset="1" stop-color="#8b7cf6"/></linearGradient></defs></svg>
+
+        <!-- 指标 -->
+        <section class="apx-card apx-cmd" id="apx-cmd">
+          <form id="apx-cmd-form" class="apx-cmd-row">
+            <svg viewBox="0 0 24 24"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/></svg>
+            <input id="apx-cmd-input" autocomplete="off" placeholder="告诉 agent 要投什么，例如：帮我投十个广州 agent、十个深圳测开">
+            <button class="apx-btn primary" type="submit" id="apx-cmd-go">交给 agent</button>
+          </form>
+          <div class="apx-cmd-hints">
+            <button type="button" data-say="帮我投十个广州 agent、十个深圳测开">十个广州 agent + 十个深圳测开</button>
+            <button type="button" data-say="佛山 Java 后端投 5 个">佛山 Java 5 个</button>
+            <button type="button" data-say="深圳 AI 应用开发 实习 投 8 个">深圳 AI 应用 8 个</button>
+          </div>
+          <div class="apx-missions" id="apx-missions"></div>
+        </section>
+
+        <section class="apx-card apx-review apx-hr" id="apx-hr" hidden>
+          <div class="apx-card-head">
+            <div><h2>HR 请求 · 等你同意 <em id="apx-hr-n">0</em></h2><span class="apx-sub">HR 要简历、电话、微信或约面试时停在这里。同意后扩展才会回复 / 发简历。</span></div>
+          </div>
+          <div class="apx-review-list" id="apx-hr-list"></div>
+        </section>
+
+        <section class="apx-card apx-review" id="apx-review" hidden>
+          <div class="apx-card-head">
+            <div><h2>待你确认 <em id="apx-review-n">0</em></h2><span class="apx-sub">同意后扩展才会去 BOSS 打招呼。话术可以直接改。</span></div>
+            <div class="apx-tools">
+              <a class="apx-link" id="apx-resume-link" target="_blank" rel="noopener"></a>
+              <button class="apx-btn ghost" id="apx-skip-all">全部跳过</button>
+              <button class="apx-btn primary" id="apx-approve-all">全部同意</button>
+            </div>
+          </div>
+          <div class="apx-review-list" id="apx-review-list"></div>
+        </section>
+
+        <section class="apx-metrics" id="apx-metrics">
+          <div class="apx-metric"><div class="apx-metric-top"><span>今日打招呼</span><span class="apx-cap" id="apx-cap"></span></div><b data-k="sent_today">0</b><div class="apx-bar"><i id="apx-quota-bar"></i></div></div>
+          <div class="apx-metric"><div class="apx-metric-top"><span>HR 回复</span></div><b data-k="replied">0</b><small id="apx-reply-rate"></small></div>
+          <div class="apx-metric"><div class="apx-metric-top"><span>累计打招呼</span></div><b data-k="sent_total">0</b><small>所有轮次</small></div>
+          <div class="apx-metric"><div class="apx-metric-top"><span>排队待发</span></div><b data-k="pending">0</b><small>扩展下一轮会发出</small></div>
+        </section>
+
+        <div class="apx-grid">
+          <!-- 左：岗位流 -->
+          <section class="apx-card apx-feed">
+            <div class="apx-card-head">
+              <h2>找到的岗位</h2>
+              <div class="apx-tools">
+                <div class="apx-search"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="apx-q" placeholder="搜岗位 / 公司"></div>
+                <div class="apx-seg" id="apx-sort"><button data-s="time" class="on">最新</button><button data-s="fit">匹配度</button></div>
+              </div>
+            </div>
+            <div class="apx-chips" id="apx-filters">
+              <button data-f="all" class="on">全部 <em id="f-all">0</em></button>
+              <button data-f="replied">HR 回复 <em id="f-replied">0</em></button>
+              <button data-f="sent">已打招呼 <em id="f-sent">0</em></button>
+              <button data-f="review">待确认 <em id="f-review">0</em></button>
+              <button data-f="pending">排队中 <em id="f-pending">0</em></button>
+              <button data-f="failed">失败 <em id="f-failed">0</em></button>
+            </div>
+            <div class="apx-list" id="apx-list"></div>
+          </section>
+
+          <!-- 右：HR 回复 + 最近一轮漏斗 -->
+          <aside class="apx-side">
+            <section class="apx-card">
+              <div class="apx-card-head"><h2>HR 回复</h2><a class="apx-link" href="https://www.zhipin.com/web/geek/chat" target="_blank" rel="noopener">打开 BOSS 聊天 ↗</a></div>
+              <div id="apx-replies" class="apx-replies"></div>
+            </section>
+            <section class="apx-card">
+              <div class="apx-card-head"><h2>最近一轮怎么筛的</h2><span class="apx-sub" id="apx-run-time"></span></div>
+              <div id="apx-funnel" class="apx-funnel"></div>
+              <div id="apx-runs" class="apx-runs"></div>
+            </section>
+          </aside>
+        </div>
+      </div>
+
+      <!-- 设置抽屉 -->
+      <div class="apx-scrim" id="apx-scrim"></div>
+      <aside class="apx-drawer" id="apx-drawer" aria-hidden="true">
+        <div class="apx-drawer-head"><h2>目标设置</h2><button class="apx-btn icon ghost" id="apx-close-settings">✕</button></div>
+        <p class="apx-sub">不填就按简历和求职偏好自动推。改完立即生效，下一轮按新目标跑。</p>
+        <section class="apx-today" id="apx-today">
+          <div class="apx-today-head"><b>今天</b><span id="apx-today-sum">加载中…</span></div>
+          <div class="apx-today-row">
+            <input type="number" id="t-daily" min="0" max="100" placeholder="今天上限">
+            <button class="apx-btn" id="t-set">只改今天</button>
+            <button class="apx-btn ghost" id="t-unlimited">今天不设上限</button>
+            <button class="apx-btn ghost" id="t-pause">今天暂停</button>
+            <button class="apx-btn ghost" id="t-clear">恢复长期设置</button>
+          </div>
+          <p class="apx-hint">也可以直接在对话里说：「今天不设上限」「今天多打 20 个」「以后每天 40 个」「今天先别打招呼」。临时设置明天自动失效。</p>
+        </section>
+        <label class="apx-field"><span>搜索词</span><div class="apx-tags" data-field="keywords"><input placeholder="回车添加，如：Java 实习"></div></label>
+        <label class="apx-field"><span>城市</span><div class="apx-tags" data-field="cities"><input placeholder="回车添加，如：广州"></div></label>
+        <label class="apx-field"><span>标题排除词</span><div class="apx-tags" data-field="exclude_title_words"><input placeholder="如：销售、客服"></div></label>
+        <label class="apx-field"><span>每天最多打招呼 <b id="v-daily"></b></span><input type="range" id="s-daily" min="0" max="60"></label>
+        <label class="apx-field"><span>最低匹配分 <b id="v-minfit"></b></span><input type="range" id="s-minfit" min="0" max="95" step="5"></label>
+        <label class="apx-field"><span>每轮间隔 <b id="v-interval"></b></span><input type="range" id="s-interval" min="30" max="480" step="30"></label>
+        <label class="apx-field"><span>每轮搜几个词 <b id="v-kw"></b></span><input type="range" id="s-kw" min="2" max="16"></label>
+        <label class="apx-field"><span>每个词翻几页 <b id="v-pages"></b></span><input type="range" id="s-pages" min="1" max="5"></label>
+        <label class="apx-field"><span>话术风格</span><textarea id="s-style" rows="3"></textarea></label>
+        <label class="apx-switch"><input type="checkbox" id="s-approval"><i></i>打招呼前也要我确认（默认关）</label>
+        <label class="apx-switch"><input type="checkbox" id="s-outsrc"><i></i>接受外包岗位</label>
+        <div class="apx-drawer-foot"><button class="apx-btn primary" id="apx-save">保存</button></div>
+      </aside>
+
+      <!-- 预览弹窗 -->
+      <div class="apx-modal" id="apx-modal" aria-hidden="true">
+        <div class="apx-modal-box">
+          <div class="apx-drawer-head"><h2 id="apx-modal-title">预览</h2><button class="apx-btn icon ghost" id="apx-modal-close">✕</button></div>
+          <div id="apx-modal-body"></div>
+        </div>
+      </div>
+      <div class="apx-toasts" id="apx-toasts"></div>
+    </section>
+
     <section class="view active" id="view-home">
       <header class="page-head">
         <h1>概览</h1>
@@ -146,97 +296,44 @@
 
     <!-- 简历 -->
     <section class="view" id="view-resumes">
-      <header class="page-head">
-        <h1>简历</h1>
-        <p>上传 PDF 或 Word 后自动解析成结构化画像。Word / 文本层 PDF 约 1 秒；扫描件走本地 OCR 需要 1–2 分钟。想按岗位定制简历，优先传 Word（能在原文件上改）。</p>
-      </header>
-
-      <div class="panel upload-panel">
-        <div class="upload-zone" id="upload-zone">
-          <svg class="upload-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-               stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
-            <path d="M7 9l5-5 5 5"/><path d="M12 4v12"/>
-          </svg>
-          <div class="upload-text">
-            <b>拖入简历，或点击选择文件</b>
-            <span>PDF / DOCX · 文本层约 1 秒，扫描件走本地 OCR 需 1–2 分钟</span>
-          </div>
+      <div class="pg">
+        <header class="pg-head">
+          <div><h1>简历</h1><p class="pg-sub"><span id="resume-count"></span>　主简历用于 Autopilot 打招呼、匹配和定制简历</p></div>
+          <div class="pg-acts"><button id="btn-merge" class="pg-btn ghost">合并画像</button></div>
+        </header>
+        <div class="pg-upload" id="upload-zone">
+          <svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M7 9l5-5 5 5"/><path d="M12 4v12"/></svg>
+          <div class="pg-upload-t"><b>拖入简历，或点击选择</b><span>PDF / DOCX · 文本层约 1 秒，扫描件 OCR 1–2 分钟 · 想按岗位定制，优先传 Word</span></div>
           <input type="file" id="resume-file" accept=".pdf,.docx">
-          <button id="btn-upload" class="primary">上传并解析</button>
+          <button id="btn-upload" class="pg-btn primary">上传并解析</button>
         </div>
         <p class="status" id="upload-status"></p>
-      </div>
-
-      <div class="panel">
-        <div class="panel-head">
-          <h2>已上传</h2>
-          <span class="count" id="resume-count"></span>
-        </div>
-        <div class="list" id="resume-list"></div>
-      </div>
-
-      <!-- 合并画像：同一个人常有多份简历（投后端 / 投底层 / 投 Agent 各一份），
-           每份只覆盖一部分技能和项目。匹配要用全集，所以在简历页提供一个
-           显式的合并动作 —— 不做成自动，因为「实习版」和「社招版」不该混 -->
-      <div class="panel">
-        <div class="panel-head">
-          <h2>合并画像</h2>
-          <button id="btn-merge" class="primary small">合并已解析的简历</button>
-        </div>
-        <p class="hint">
-          同一个人的多份简历合并成一份：技能 / 项目 / 经历取<b>并集去重</b>，
-          工作年限取<b>最大值</b>，学历取<b>最高</b>，其余以<b>最新一份</b>为准。
-          原简历的画像不会被修改。
-        </p>
         <div id="merge-result"></div>
+        <div class="list pg-list pg-cards" id="resume-list"></div>
       </div>
     </section>
 
     <!-- 岗位 -->
     <section class="view" id="view-jobs">
-      <header class="page-head">
-        <h1>岗位</h1>
-        <p>粘贴 JD 全文即可，<b>不需要安装任何扩展</b>。后端会抽取硬约束字段与必备/加分技能，并把站内推荐链接之类的页面噪声清掉。</p>
-      </header>
-
-      <div class="panel" id="jobs-onboard" hidden>
-        <div class="panel-head">
-          <h2>两种录入方式，选一种就行</h2>
+      <div class="pg">
+        <header class="pg-head">
+          <div><h1>岗位库</h1><p class="pg-sub"><span id="job-count"></span>　Autopilot 和扩展抓到的岗位都在这里，也可以手动粘贴 JD</p></div>
+          <div class="pg-acts"><button class="pg-btn primary" id="pg-add-jd">＋ 粘贴 JD</button></div>
+        </header>
+        <div class="pg-drop" id="pg-jd-box" hidden>
+          <textarea id="jd-text" rows="6" placeholder="粘贴岗位描述全文：岗位名称、城市、工作性质、职责与任职要求…"></textarea>
+          <div class="pg-drop-foot"><p class="status" id="ingest-status"></p><button class="pg-btn ghost" id="pg-jd-cancel">取消</button><button id="btn-ingest" class="pg-btn primary">解析并入库</button></div>
         </div>
-        <p class="hint"><b>不装扩展</b>：在招聘网站打开岗位详情页，Ctrl+A 全选 → Ctrl+C 复制 → 粘到下面。全程功能完整，只是每条岗位多两步操作。</p>
-        <p class="hint"><b>装了扩展</b>：岗位页点一下自动抓取；还能把 HR 聊天记录自动同步到工作台，不用手动开面板。扩展只读页面，不会替你发送任何消息。</p>
-        <div class="row" style="margin-top:12px">
-          <button class="small" id="btn-onboard-ok">知道了，不再提示</button>
+        <div class="panel" id="jobs-onboard" hidden><button id="btn-onboard-ok">知道了</button></div>
+        <div class="pg-bar">
+          <div class="pg-search"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="pg-job-q" placeholder="搜索标题、公司、城市、技能"></div>
+          <div class="platform-bar" id="platform-bar"></div>
+          <div class="pg-sorts">
+            <select id="job-sort-resume" title="按哪份简历打分"><option value="">不打分</option></select>
+            <select id="job-sort-mode"><option value="score">分数降序</option><option value="decision">通过优先</option></select>
+          </div>
         </div>
-      </div>
-
-      <div class="panel">
-        <textarea id="jd-text" rows="7" placeholder="粘贴岗位描述全文：岗位名称、城市、工作性质、职责与任职要求…"></textarea>
-        <div class="row">
-          <button id="btn-ingest" class="primary">解析并入库</button>
-        </div>
-        <p class="status" id="ingest-status"></p>
-      </div>
-
-      <div class="panel">
-        <div class="panel-head">
-          <h2>岗位库</h2>
-          <span class="count" id="job-count"></span>
-          <label class="sort-control">按哪份简历
-            <select id="job-sort-resume">
-              <option value="">不排序</option>
-            </select>
-          </label>
-          <label class="sort-control">排序方式
-            <select id="job-sort-mode">
-              <option value="score">分数降序</option>
-              <option value="decision">通过优先</option>
-            </select>
-          </label>
-        </div>
-        <div class="platform-bar" id="platform-bar"></div>
-        <div class="list" id="job-list"></div>
+        <div class="list pg-list" id="job-list"></div>
       </div>
     </section>
 
@@ -597,5 +694,8 @@
 
 <div class="toast" id="toast"></div>
 <script src="./app.js?v=20261215r"></script>
+  <script src="./autopilot.js?v=20261215j"></script>
+  <script type="module" src="./autopilot3d.js?v=20261215b"></script>
+  <script src="./studio.js?v=20261215w8"></script>
 </body>
 </html>

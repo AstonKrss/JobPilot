@@ -321,3 +321,37 @@ if (chatUrl && chatBtn) {
     });
   });
 }
+
+// ---------- Autopilot ----------
+(function setupAutopilot() {
+  const on = document.getElementById('ap-on');
+  const run = document.getElementById('ap-run');
+  const last = document.getElementById('ap-last');
+  if (!on || !run) return;
+  const render = (st) => {
+    if (!st) return;
+    on.checked = st.on;
+    const l = st.last;
+    if (!l) { last.textContent = '还没跑过'; return; }
+    const when = new Date(l.at).toLocaleString();
+    if (l.running) { last.textContent = `运行中：${l.stage || ''}（${when}）`; return; }
+    const r = l.result || {};
+    last.textContent = `上次 ${when}：新岗位 ${r.added || 0}，补全 ${r.enriched || 0}，打招呼 ${r.greeted || 0}` +
+      ((l.log || []).length ? `。${(l.log || []).slice(-2).join('；')}` : '');
+  };
+  chrome.runtime.sendMessage({ type: 'ap-last' }, render);
+  on.addEventListener('change', () => chrome.runtime.sendMessage({ type: 'ap-toggle', enabled: on.checked }));
+  // 「现在跑一轮」交给后端（编排在后端 agent/runtime.py，扩展只领动作执行）
+  //   原来这里发的是 'ap-run-now' → 扩展里的 runAutopilot('manual') 旧流水线，
+  //   和后端 runtime 会叠跑（2026-12-16 阶段 2 接线后删了旧定时器，这里跟着改）。
+  run.addEventListener('click', () => {
+    run.disabled = true;
+    last.textContent = '已通知后端跑一轮…';
+    chrome.runtime.sendMessage({ type: 'api', path: '/api/autopilot/run-now', method: 'POST', body: {} }, (resp) => {
+      run.disabled = false;
+      const d = (resp && resp.data) || {};
+      if (d.ok === false) last.textContent = d.note || '没能开始';
+      else last.textContent = d.note || '已开始一轮（后端编排），结果在网页端 Autopilot 页看';
+    });
+  });
+})();

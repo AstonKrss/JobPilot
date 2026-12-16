@@ -405,6 +405,84 @@ async def handle_message(
     #   「先帮我查深圳有没有适合我的岗位…然后如果库里没有就主动发现…」
     #   → route=clarify，回复「想找什么方向的岗位？」，六件事一件没做。
     # 这里先判断，命中就走多步执行器；没命中走原来的路径（行为不变）。
+    # ---- 一句话拆多件事（2026-12-16 长对话第 5 轮修）----
+    #
+    #   用户说：「那外包的就别投了，还有今天打招呼帮我多打 10 个」
+    #   旧代码三段 if 各自 return，命中第一段（约束）就返回了 —— 第二件事
+    #   「今天多打 10 个」被丢掉，而且约束的 scope 按**整句**判，被半句里的
+    #   「今天」污染成"只对今天生效"。
+    #
+    #   现在：先按半句切开（understand.split_halves），每个半句独立识别，
+    #   然后**逐条执行**，最后把每条的结果拼成一句回复。
+    #   有一条识别出来就返回（不再走普通对话）；一条都没有就继续往下走。
+    try:
+        from ..agent import understand
+        from ..agent import state as _bb
+        from ..autopilot import settings as ap_settings
+
+        _items = understand.classify(user_text)
+    except Exception:  # noqa: BLE001 - 识别失败不影响主流程
+        logger.exception("多意图识别失败，回退常规处理")
+        _items = []
+
+    if _items:
+        _replies: list[str] = []
+        _routes: list[str] = []
+        _missions: list = []
+        with get_pool().connection() as conn:
+            for _it in _items:
+                if _it["kind"] == "constraint":
+                    try:
+                        _m = _bb.apply_constraint(conn, _it["constraint"], _it["half"])
+                        _replies.append(_m)
+                        _routes.append("constraint")
+                    except Exception:  # noqa: BLE001
+                        logger.exception("写入约束失败")
+                elif _it["kind"] == "setting":
+                    try:
+                        _res = ap_settings.apply_intent(conn, _it["setting"], note=_it["half"][:200])
+                        _replies.append(_res["message"])
+                        _routes.append("settings")
+                    except Exception:  # noqa: BLE001
+                        logger.exception("写入设置失败")
+                elif _it["kind"] == "mission":
+                    try:
+                        from ..autopilot import api as ap_api
+
+                        _res = await ap_api.create_mission(ap_api.MissionReq(text=_it["half"]))
+                        _parts = "、".join(
+                            f"{m['city']}{m['direction']} {m['count']} 个" for m in _res["missions"]
+                        )
+                        _fr = _res.get("first_round") or {}
+                        _ext = _res.get("extension") or {}
+                        _replies.append(
+                            f"投递任务已交给 Autopilot：{_parts}。"
+                            f"库里先挑出 {_fr.get('queued', 0)} 个合适的去打招呼，"
+                            + ("不够的让浏览器扩展去 BOSS 继续搜。" if _ext.get("online")
+                               else "扩展上线后会去 BOSS 继续搜。")
+                        )
+                        _routes.append("mission")
+                        _missions.extend(_res["missions"])
+                    except Exception:  # noqa: BLE001
+                        logger.exception("创建投递任务失败")
+            if not conversation_id:
+                conversation_id = conversation_repo.create(conn, user_text[:30] or None, {})
+            conversation_repo.add_message(conn, conversation_id, "user", user_text)
+            conversation_repo.add_message(conn, conversation_id, "assistant", "\n".join(_replies))
+            conn.commit()
+        await step("已处理 " + str(len(_replies)) + " 件事")
+        _route = _routes[0] if len(_routes) == 1 else "multi_intent"
+        return {
+            "reply": "\n".join(_replies),
+            "conversation_id": conversation_id,
+            "jobs": [],
+            "steps": steps,
+            "timings": timings,
+            "route": _route,
+            "intents": _routes,
+            "missions": _missions,
+        }
+
     from .planner import detect_multi_goal
 
     if detect_multi_goal(user_text):
@@ -450,6 +528,40 @@ async def handle_message(
                     conn.commit()
             except Exception as exc:  # noqa: BLE001
                 logger.warning("情节召回失败（忽略）：%s", exc)
+
+    # ---- 事实类问答：查真实数据回答，不凭感觉编（2026-12-16 阶段 3）----
+    #
+    #   长对话实测 3 轮答错，根子都是「答案在库里但没去查」：
+    #     第 6 轮「推荐里有没有资深岗」→ 凭感觉说"没有"
+    #     第 7 轮「总结设置/进度」→ 说"今天多打 10 个"（没改过），没提今天已发 10 个
+    #     第 4 轮「第二个还差什么」→ 反问用户想按哪个改
+    #   这里在 PlanAgent 之前先尝试用真实数据回答；认不出的问题返回 None
+    #   走下面对话流程。不调模型（查表就能答的事，调模型只会让它自由发挥）。
+    try:
+        from ..agent import answer as _answer
+
+        _ans = _answer.try_answer(user_text, conversation_id=conversation_id, slots=slots)
+    except Exception:  # noqa: BLE001
+        logger.exception("事实问答异常，回退常规对话")
+        _ans = None
+    if _ans:
+        try:
+            with get_pool().connection() as conn:
+                conversation_repo.add_message(conn, conversation_id, "user", user_text)
+                conversation_repo.add_message(conn, conversation_id, "assistant", _ans["reply"])
+                conn.commit()
+        except Exception:  # noqa: BLE001 - 落库失败不影响回复
+            logger.exception("事实问答落库失败（忽略）")
+        await step("已查询真实数据")
+        return {
+            "reply": _ans["reply"],
+            "conversation_id": conversation_id,
+            "jobs": [],
+            "steps": steps,
+            "timings": timings,
+            "route": _ans.get("route") or "answer",
+            "trace": {"route": _ans.get("route") or "answer", "degraded": []},
+        }
 
     # ---- PlanAgent：拆意图（一次模型调用） ----
     await step("理解你的需求…")
@@ -689,6 +801,43 @@ async def handle_message(
             if not sims and candidate_jobs:
                 trace_payload["degraded"].append("vector_unavailable")
 
+            # 薪资条件（2026-12-16 长对话第 2 轮修）
+            #   用户说「日薪最好 150 以上」，原来这条只写在回复里"结果里没标"，
+            #   没有真的过滤 —— 条件被静默忽略。
+            #   现在：从本轮原话识别出日薪下限，按 salary_raw 过滤掉明显低于预期
+            #   的岗位；薪资未标注的保留（不惩罚信息缺失），并在 step 里如实报数。
+            _salary_min = None
+            try:
+                from ..agent.understand import parse_salary_min
+                _salary_min = parse_salary_min(user_text)
+            except Exception:  # noqa: BLE001
+                _salary_min = None
+            _salary_dropped = 0
+            _salary_unknown = 0
+            if _salary_min:
+                from .tools_recall import _parse_salary_monthly
+
+                _floor = _salary_min * 22   # 与 tools_recall 同一换算口径（22 个工作日/月）
+                _kept_jobs = []
+                for _j in candidate_jobs:
+                    _raw = _j.get("salary_raw")
+                    _m = _parse_salary_monthly(_raw)
+                    if _m is None:
+                        _salary_unknown += 1
+                        _kept_jobs.append(_j)
+                    elif _m < _floor:
+                        _salary_dropped += 1
+                    else:
+                        _kept_jobs.append(_j)
+                if _salary_dropped or _salary_unknown:
+                    await step(
+                        f"按日薪 ≥{_salary_min} 过滤：去掉 {_salary_dropped} 个"
+                        + (f"，{_salary_unknown} 个薪资未标注未参与" if _salary_unknown else "")
+                    )
+                candidate_jobs = _kept_jobs
+                results = rank(profile, candidate_jobs, prefs, semantic)
+                sims = _semantic_order(intent or "", queries, candidate_jobs)
+
             passed = [r for r in results if r.decision is not Decision.REJECT]
             await step(f"{len(passed)} 个方向内的岗位能投")
 
@@ -703,17 +852,27 @@ async def handle_message(
                 title = str((cand_by_id.get(r.job_id) or {}).get("title") or "")
                 return any(f in title for f in frags) or sims.get(r.job_id, 0) >= BLOCKED_MIN_SIM
 
-            # 排序：**方向内优先**，方向内再按决策组 + 分数。
+            # 排序：**方向内优先**，方向内再按命中强度 → 决策组 → 分数。
             # 之前的排序只有「决策组 + 分数」，方向权重只有 3 分，跨不过分数差——
             # 实测「找后端实习」时，2 个安全员（分数虚高）和 2 个 Java 全职岗
             # 把 5 个真实习岗全部挤出 top6，返回里一个实习都没有。
             # 用户问的是方向，方向外的岗位分数再高也不是答案；它们可以出现在
             # 列表尾部，但不能占前面的名额。
+            #
+            # 2026-12-16：方向命中是二值（是/否），导致只靠「实习」2 个字命中的
+            # Devops 和命中 27 分的 Agent 岗同档 —— 实测 Devops 85 分排进前三。
+            # 改成先按**命中强度**（片段长度和）排：真正对口的在前，只沾边的是同档垫底。
             group_order = {Decision.PASS: 0, Decision.NEED_CONFIRM: 1, Decision.REJECT: 2}
+
+            def _affinity(r) -> int:
+                title = str((cand_by_id.get(r.job_id) or {}).get("title") or "")
+                return sum(len(f) for f in frags if f in title)
 
             def _order(r):
                 sim = sims.get(r.job_id, 0.0)
-                return (0 if _in_direction(r) else 1,
+                in_dir = _in_direction(r)
+                return (0 if in_dir else 1,
+                        -_affinity(r) if in_dir else 0,
                         group_order[r.decision], -((r.score or 0) + sim * 10))
 
             passed.sort(key=_order)
@@ -728,16 +887,6 @@ async def handle_message(
             # 这里直接用同一套判据 —— blocked 栏和 fit 栏必须认同一个"方向"，
             # 否则会出现"同一个岗位在两栏都不属于方向"的自相矛盾
             # cand_by_id 已在上面 fit 排序处定义（那里必须先于 _in_direction）
-
-            # 排序：片段命中长度之和优先，相似度其次。
-            #
-            # 只用相似度的话，"产品经理"这一栏会被「项目经理」占满 ——
-            # 它命中"经理"这一个片段，相似度还更高，但方向明显不对。
-            # 只数命中个数也不够：B端产品经理（命中 6 个片段）和项目经理（命中 1 个）
-            # 差得不够开。按**长度加权**才能区分"整句都对上"和"只对上一个词"。
-            def _affinity(r) -> int:
-                title = str((cand_by_id.get(r.job_id) or {}).get("title") or "")
-                return sum(len(f) for f in frags if f in title)
 
             # 容量动态：方向内一个能投的都没有时（direction_hits==0），这一栏
             # 就是回复的主角，3 个装不下（库里产品岗有 4 个，实测 86/84/52 挤掉 83）。

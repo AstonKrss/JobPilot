@@ -36,6 +36,116 @@ SEED_SOURCES = [
         "url": "https://app.mokahr.com/apply/kongzhongyunhui/2265",
         "note": "Moka ATS；首抓时自动探测",
     },
+    {
+        "name": "声网 Agora",
+        "url": "https://app.mokahr.com/apply/agora/6334",
+        "note": "Moka ATS；2026-12-15 Autopilot 加入（外企/小众科技，大湾区或远程），入口 HTTP 200 已验证",
+    },
+    {
+        "name": "第四范式",
+        "url": "https://app.mokahr.com/apply/4paradigm/5072",
+        "note": "Moka ATS；2026-12-15 Autopilot 加入（外企/小众科技，大湾区或远程），入口 HTTP 200 已验证",
+    },
+    {
+        "name": "大疆 DJI",
+        "url": "https://app.mokahr.com/apply/dji/170070",
+        "note": "Moka ATS；2026-12-15 Autopilot 加入（外企/小众科技，大湾区或远程），入口 HTTP 200 已验证",
+    },
+    {
+        "name": "SHEIN",
+        "url": "https://app.mokahr.com/apply/shein/2933",
+        "note": "Moka ATS；2026-12-15 Autopilot 加入（外企/小众科技，大湾区或远程），入口 HTTP 200 已验证",
+    },
+    {
+        "name": "Anker 安克创新",
+        "url": "https://app.mokahr.com/apply/anker",
+        "note": "Moka ATS；2026-12-15 Autopilot 加入（外企/小众科技，大湾区或远程），入口 HTTP 200 已验证",
+    },
+    {
+        "name": "TP-LINK",
+        "url": "https://app.mokahr.com/apply/tplink",
+        "note": "Moka ATS；2026-12-15 Autopilot 加入（外企/小众科技，大湾区或远程），入口 HTTP 200 已验证",
+    },
+    {
+        "name": "欢聚 JOYY",
+        "url": "https://app.mokahr.com/apply/joyy",
+        "note": "Moka ATS；2026-12-15 Autopilot 加入（外企/小众科技，大湾区或远程），入口 HTTP 200 已验证",
+    },
+    {
+        "name": "YY",
+        "url": "https://app.mokahr.com/apply/yy/3777",
+        "note": "Moka ATS；2026-12-15 Autopilot 加入（外企/小众科技，大湾区或远程），入口 HTTP 200 已验证",
+    },
+    {
+        "name": "深信服",
+        "url": "https://app.mokahr.com/apply/sangfor/5367",
+        "note": "Moka ATS；2026-12-15 Autopilot 加入（外企/小众科技，大湾区或远程），入口 HTTP 200 已验证",
+    },
+    {
+        "name": "OPPO",
+        "url": "https://app.mokahr.com/apply/oppo",
+        "note": "Moka ATS；2026-12-15 Autopilot 加入（外企/小众科技，大湾区或远程），入口 HTTP 200 已验证",
+    },
+    {
+        "name": "小鹏汽车",
+        "url": "https://app.mokahr.com/apply/xpeng",
+        "note": "Moka ATS；2026-12-15 Autopilot 加入（外企/小众科技，大湾区或远程），入口 HTTP 200 已验证",
+    },
+    {
+        "name": "小马智行 Pony.ai",
+        "url": "https://app.mokahr.com/apply/pony",
+        "note": "Moka ATS；2026-12-15 Autopilot 加入（外企/小众科技，大湾区或远程），入口 HTTP 200 已验证",
+    },
+    {
+        "name": "文远知行 WeRide",
+        "url": "https://app.mokahr.com/apply/weride",
+        "note": "Moka ATS；2026-12-15 Autopilot 加入（外企/小众科技，大湾区或远程），入口 HTTP 200 已验证",
+    },
+    {
+        "name": "MiniMax",
+        "url": "https://app.mokahr.com/apply/minimax",
+        "note": "Moka ATS；2026-12-15 Autopilot 加入（外企/小众科技，大湾区或远程），入口 HTTP 200 已验证",
+    },
+    {
+        "name": "SHOPLINE",
+        "url": "https://app.mokahr.com/apply/shopline",
+        "note": "Moka ATS；2026-12-15 Autopilot 加入（外企/小众科技，大湾区或远程），入口 HTTP 200 已验证",
+    },
+    {
+        "name": "店匠 Shoplazza",
+        "url": "https://app.mokahr.com/apply/shoplazza",
+        "note": "Moka ATS；2026-12-15 Autopilot 加入（外企/小众科技，大湾区或远程），入口 HTTP 200 已验证",
+    },
+    {
+        "name": "XTransfer",
+        "url": "https://app.mokahr.com/apply/xtransfer",
+        "note": "Moka ATS；2026-12-15 Autopilot 加入（外企/小众科技，大湾区或远程），入口 HTTP 200 已验证",
+    },
+    {
+        "name": "Airwallex 空中云汇",
+        "url": "https://app.mokahr.com/apply/airwallex",
+        "note": "Moka ATS；2026-12-15 Autopilot 加入（外企/小众科技，大湾区或远程），入口 HTTP 200 已验证",
+    },
+    {
+        "name": "Klook 客路",
+        "url": "https://app.mokahr.com/apply/klook/128530",
+        "note": "Moka ATS；2026-12-15 Autopilot 加入（外企/小众科技，大湾区或远程），入口 HTTP 200 已验证",
+    },
+    {
+        "name": "Tradeshift",
+        "url": "https://app.mokahr.com/apply/tradeshift",
+        "note": "Moka ATS；2026-12-15 Autopilot 加入（外企/小众科技，大湾区或远程），入口 HTTP 200 已验证",
+    },
+    {
+        "name": "莉莉丝 Lilith",
+        "url": "https://app.mokahr.com/apply/lilith/7802",
+        "note": "Moka ATS；2026-12-15 Autopilot 加入（外企/小众科技，大湾区或远程），入口 HTTP 200 已验证",
+    },
+    {
+        "name": "出门问问",
+        "url": "https://app.mokahr.com/apply/mobvoi",
+        "note": "Moka ATS；2026-12-15 Autopilot 加入（外企/小众科技，大湾区或远程），入口 HTTP 200 已验证",
+    },
 ]
 
 

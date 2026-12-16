@@ -153,11 +153,26 @@ def skill_hit(resume_tokens: set[str], skill: str) -> bool:
             # 中文词：子串匹配（双向），解决「自动化测试」vs「自动化测试经验」
             # 中文的下限是 2 字而不是 3 —— 「测试」「前端」「算法」都是 2 字，
             # 这是中文技能词最常见长度。拉丁保持 3 是为了不放 Go 命中 Django。
-            if len(jd_token) >= 2 and jd_token in resume_token:
-                return True
-            if len(resume_token) >= 2 and resume_token in jd_token:
+            if _cn_contains(jd_token, resume_token) or _cn_contains(resume_token, jd_token):
                 return True
     return False
+
+
+# 中文子串放行的最低覆盖率（2026-12-15 第三轮）
+#   原来只要 ≥2 字就双向放行：简历「测试」命中 JD「性能测试与压测平台搭建」，
+#   JD「开发」命中简历「后端开发」—— 前者把一个短词当成了整条要求，后者是泛化词。
+#   现在要求：短串不是泛化词，且（≥4 字 或 覆盖长串 ≥ 50%）。
+#   「自动化测试」⊂「自动化测试经验」 5/7 ✓；「测试」⊂「性能测试经验」 2/6 ✗；
+#   「接口测试」⊂「接口自动化测试」不是子串，本来就不命中（交给语义判定）。
+_CN_MIN_RATIO = 0.5
+
+
+def _cn_contains(short: str, long_: str) -> bool:
+    if len(short) < 2 or short == long_ or short not in long_:
+        return False
+    if short in _GENERIC_TOKENS:
+        return False
+    return len(short) >= 4 or len(short) / len(long_) >= _CN_MIN_RATIO
 
 
 def split_hits(resume_tokens: set[str], skills: list[str]) -> tuple[list[str], list[str]]:

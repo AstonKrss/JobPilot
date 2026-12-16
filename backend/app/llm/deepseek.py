@@ -95,7 +95,11 @@ async def _post_chat(
     root = (base_url or settings.llm_base_url).rstrip("/")
     url = f"{root}/chat/completions"
     # 每次建 client：调用频率低（单份简历数次），不值得为此管理长连接生命周期
-    async with httpx.AsyncClient(timeout=settings.llm_timeout_s) as client:
+    # 代理：浏览器走系统代理（如 Clash 7890）能通，但 httpx 不读 Windows 系统代理，
+    # 直连会 ConnectError（2026-12-15 实测：改简历重试 6 次全失败，建任务卡死）。
+    # 配了 LLM_PROXY 就显式走代理；没配就沿用 HTTPS_PROXY 等环境变量（trust_env）。
+    proxy = getattr(settings, "llm_proxy", "") or None
+    async with httpx.AsyncClient(timeout=settings.llm_timeout_s, proxy=proxy, trust_env=True) as client:
         resp = await client.post(url, json=payload, headers=_build_headers(session_id, api_key))
         if resp.status_code != 200:
             raise classify_http_status(resp.status_code, resp.text)

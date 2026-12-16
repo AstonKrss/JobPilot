@@ -486,7 +486,24 @@
 
   function clickNextPage() {
     const el = findNextPage();
-    if (!el) return { ok: false, reason: '没有找到「下一页」按钮，可能已到最后一页' };
+    if (!el) {
+      // BOSS 新版 /web/geek/jobs 是无限滚动，没有「下一页」按钮（2026-12-15 实测）：
+      // 滚到列表底部触发加载下一批，后台用 page-signature 的 count 变化判断有没有新卡片
+      const { nodes } = collectCards();
+      if (document.visibilityState === 'hidden') {
+        return { ok: false, reason: '页面在后台被隐藏，BOSS 不会加载更多岗位（需要可见窗口）' };
+      }
+      if (nodes.length) {
+        const before = nodes.length;
+        const last = nodes[nodes.length - 1];
+        try { last.scrollIntoView({ block: 'end' }); } catch { /* ignore */ }
+        const box = document.querySelector('.job-list-container, .rec-job-list, [class*=job-list]');
+        if (box) box.scrollTop = box.scrollHeight;
+        window.scrollTo(0, document.body.scrollHeight);
+        return { ok: true, scrolled: true, before };
+      }
+      return { ok: false, reason: '没有找到「下一页」按钮，可能已到最后一页' };
+    }
     try {
       el.scrollIntoView({ block: 'center' });
     } catch {
@@ -1713,6 +1730,40 @@
       } catch (err) {
         sendResponse({ ok: false, error: String(err && err.message ? err.message : err) });
       }
+      return true;
+    }
+    if (message.type === 'ap-api-search') {
+      // 后台搜索（2026-12-16）：直接调 BOSS 列表页自己用的 joblist.json。
+      // 请求从用户已登录的页面同源发出，带真实登录态；不依赖滚动，所以页面隐藏也能翻页。
+      const { query, city, page } = message;
+      const u = 'https://www.zhipin.com/wapi/zpgeek/search/joblist.json?scene=1&query='
+        + encodeURIComponent(query || '') + '&city=' + encodeURIComponent(city || '')
+        + '&page=' + (page || 1) + '&pageSize=15&_=' + Date.now();
+      const x = new XMLHttpRequest();
+      x.open('GET', u); x.withCredentials = true; x.timeout = 15000;
+      x.onload = () => {
+        let j = null; try { j = JSON.parse(x.responseText); } catch { /* ignore */ }
+        if (!j || j.code !== 0) { sendResponse({ ok: false, code: j && j.code, reason: (j && j.message) || ('HTTP ' + x.status) }); return; }
+        const L = (j.zpData && j.zpData.jobList) || [];
+        const items = L.map((a) => {
+          const parts = [
+            a.jobName, a.salaryDesc, a.jobExperience, a.jobDegree, a.daysPerWeekDesc, a.leastMonthDesc,
+            a.brandName, [a.cityName, a.areaDistrict, a.businessDistrict].filter(Boolean).join('·'),
+            (a.skills || []).join(' '), (a.jobLabels || []).join(' '),
+            a.brandIndustry, a.brandScaleName, a.brandStageName,
+          ].filter(Boolean);
+          return {
+            source: 'boss',
+            raw_text: parts.join(' '),
+            url: 'https://www.zhipin.com/job_detail/' + a.encryptJobId + '.html',
+            source_job_id: a.encryptJobId,
+          };
+        });
+        sendResponse({ ok: true, items, hasMore: !!(j.zpData && j.zpData.hasMore) });
+      };
+      x.onerror = () => sendResponse({ ok: false, reason: 'network' });
+      x.ontimeout = () => sendResponse({ ok: false, reason: 'timeout' });
+      x.send();
       return true;
     }
     if (message.type === 'page-signature') {
