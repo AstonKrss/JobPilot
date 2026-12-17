@@ -2182,7 +2182,7 @@ async function loadPrepCard(jobId, resumeId) {
       ? `<a class="btn" href="${esc(t.file_url)}" target="_blank" rel="noopener">下载定制简历</a> <span class="hint">已生成，下载后由你本人确认是否上传平台</span>`
       : (t.create_url ? `<button class="primary" data-wb-tailor="1">生成定制简历</button> <span class="hint">只生成 Word，不自动上传平台；可能需 20–150 秒</span>` : '<span class="hint">没有可用简历</span>');
     const warn = (d.warnings || []).length ? `<div class="hint" style="color:var(--warn)">注意：${esc(d.warnings.join('；'))}</div>` : '';
-    const structBtn = t.create_url ? ' <button class="ghost" data-wb-structured="1">生成结构化版（HTML/PDF/Word）</button>' : '';
+    const structBtn = t.create_url ? ' <button class="ghost" data-wb-structured="1">生成结构化版（HTML/PDF/Word）</button> <button class="ghost" data-model-export="1">导出 JSON 母版</button> <button class="ghost" data-model-import-btn="1">导入 JSON 母版</button><input type="file" data-model-import accept=".json,application/json" hidden> <button class="ghost" data-pdf-patch="1">PDF 短文本补丁</button>' : '';
     const whyHtml = why && why.observation ? `<div class="hint" style="margin:4px 0">为什么推荐/没投：${esc(why.observation)}</div>` : '';
     div.innerHTML = `<h3>投递前确认卡</h3><p>${esc(d.summary || '')}</p>${whyHtml}${warn}
       <div class="row wrap" style="gap:8px;align-items:center">${actions}${structBtn}</div>
@@ -2193,6 +2193,41 @@ async function loadPrepCard(jobId, resumeId) {
       btn.disabled = true; btn.textContent = '生成中…（20–150 秒）';
       try { await api(t.create_url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ hints: [] }) }); await loadWorkbench(jobId); }
       catch (e) { alert('生成失败：' + e.message); btn.disabled = false; btn.textContent = '生成定制简历'; }
+    };
+    const me = div.querySelector('[data-model-export]');
+    if (me) me.onclick = async () => {
+      try {
+        const r = await api(`/api/resumes/${d.resume_id}/structured-model`);
+        const blob = new Blob([JSON.stringify(r, null, 2)], { type: 'application/json' });
+        const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `resume${d.resume_id}-structured-model.json`; a.click();
+        setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+      } catch (e) { alert('导出失败：' + e.message); }
+    };
+    const mib = div.querySelector('[data-model-import-btn]'), mif = div.querySelector('[data-model-import]');
+    if (mib && mif) {
+      mib.onclick = () => mif.click();
+      mif.onchange = async () => {
+        const f = mif.files && mif.files[0]; if (!f) return;
+        try {
+          const txt = await f.text(); const data = JSON.parse(txt);
+          await api(`/api/resumes/${d.resume_id}/structured-model`, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ model: data.model || data }) });
+          alert('已导入 JSON 母版；以后生成结构化版会使用它，可随时导出/重置换回画像。');
+        } catch (e) { alert('导入失败：' + e.message); }
+        mif.value = '';
+      };
+    }
+    const pp = div.querySelector('[data-pdf-patch]');
+    if (pp) pp.onclick = async () => {
+      const oldText = prompt('输入 PDF 原文中要替换的短文本（必须能在文本层精确找到）');
+      if (!oldText) return;
+      const newText = prompt('替换为（建议不长于原文；超宽会被拒绝，不会重排）');
+      if (!newText) return;
+      const box = div.querySelector('#wb-structured-result'); box.textContent = 'PDF 补丁处理中…';
+      try {
+        const r = await api(`/api/resumes/${d.resume_id}/pdf-patch/${jobId}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ replacements: [{ old: oldText, new: newText }] }) });
+        const link = r.pdf_url ? ` <a href="${esc(r.pdf_url)}" target="_blank" rel="noopener">下载补丁 PDF</a>` : '';
+        box.innerHTML = `<b>PDF 补丁结果</b>：应用 ${(r.applied || []).length} 处，跳过 ${(r.skipped || []).length} 处${link}<br><span class="hint">${esc((r.skipped || []).map(x => x.reason).join('；') || r.note || '')}</span>`;
+      } catch (e) { box.textContent = 'PDF 补丁失败：' + e.message; }
     };
     const sb = div.querySelector('[data-wb-structured]');
     if (sb) sb.onclick = async () => {

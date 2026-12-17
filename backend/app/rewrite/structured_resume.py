@@ -39,9 +39,94 @@ def _clean(v) -> str:
     return str(v or "").strip()
 
 
+
+
+_OVERRIDE_SCHEMA = """
+CREATE TABLE IF NOT EXISTS resume_model_override (
+    resume_id BIGINT PRIMARY KEY REFERENCES resume(id) ON DELETE CASCADE,
+    model JSONB NOT NULL,
+    source TEXT NOT NULL DEFAULT 'custom',
+    updated_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+"""
+
+
+def _ensure_override(conn) -> None:
+    try:
+        conn.execute("SET lock_timeout = '3s'"); conn.execute(_OVERRIDE_SCHEMA)
+        conn.execute("SET lock_timeout = 0"); conn.commit()
+    except Exception:
+        conn.rollback(); logger.warning("resume_model_override 建表跳过", exc_info=True)
+
+
+def validate_model(model: dict) -> dict:
+    if not isinstance(model, dict): raise ValueError("model 必须是 JSON 对象")
+    def s(v, n=500): return str(v or "").strip()[:n]
+    def sl(v, n=60, m=2000):
+        if not isinstance(v, list): return []
+        return [s(x, m) for x in v[:n] if s(x, m)]
+    contact = model.get("contact") if isinstance(model.get("contact"), dict) else {}
+    education = []
+    for e in (model.get("education") or [])[:10] if isinstance(model.get("education"), list) else []:
+        if isinstance(e, dict):
+            education.append({"school": s(e.get("school"), 200), "major": s(e.get("major"), 200),
+                              "degree": s(e.get("degree"), 100), "end": s(e.get("end"), 100)})
+    experiences = []
+    for e in (model.get("experiences") or [])[:30] if isinstance(model.get("experiences"), list) else []:
+        if isinstance(e, dict):
+            experiences.append({"company": s(e.get("company"), 200), "title": s(e.get("title"), 200),
+                                "start": s(e.get("start"), 50), "end": s(e.get("end"), 50),
+                                "city": s(e.get("city"), 100), "highlights": sl(e.get("highlights"), 50)})
+    projects = []
+    for p0 in (model.get("projects") or [])[:30] if isinstance(model.get("projects"), list) else []:
+        if isinstance(p0, dict):
+            projects.append({"name": s(p0.get("name"), 200), "role": s(p0.get("role"), 200),
+                             "tech": sl(p0.get("tech"), 50, 100), "highlights": sl(p0.get("highlights"), 50)})
+    skills = sl(model.get("skills"), 120, 120)
+    if not education and not experiences and not projects:
+        raise ValueError("结构化模型至少需要教育、经历或项目之一")
+    meta = model.get("meta") if isinstance(model.get("meta"), dict) else {}
+    meta = {k: meta[k] for k in ("resume_id", "source", "generated_at") if k in meta}
+    meta["source"] = "custom"
+    return {"contact": {"name": s(contact.get("name"), 100), "phone": s(contact.get("phone"), 100),
+                        "email": s(contact.get("email"), 200)},
+            "education": education, "experiences": experiences, "projects": projects,
+            "skills": skills, "meta": meta}
+
+
+def save_model(resume_id: int, model: dict) -> dict:
+    clean = validate_model(model)
+    import json as _json
+    with get_pool().connection() as conn:
+        if not conn.execute("SELECT 1 FROM resume WHERE id=%s", (resume_id,)).fetchone():
+            raise ValueError("简历不存在")
+        _ensure_override(conn)
+        conn.execute(
+            """INSERT INTO resume_model_override (resume_id, model, source, updated_at)
+               VALUES (%s, %s, 'custom', now())
+               ON CONFLICT (resume_id) DO UPDATE SET model=EXCLUDED.model, source='custom', updated_at=now()""",
+            (resume_id, _json.dumps(clean, ensure_ascii=False)),
+        ); conn.commit()
+    return clean
+
+
+def reset_model(resume_id: int) -> None:
+    with get_pool().connection() as conn:
+        _ensure_override(conn)
+        conn.execute("DELETE FROM resume_model_override WHERE resume_id=%s", (resume_id,)); conn.commit()
+
+
+def get_model(resume_id: int) -> dict:
+    model, _, _ = load_model(resume_id)
+    return {"resume_id": resume_id, "custom": (model.get("meta") or {}).get("source") == "custom",
+            "model": model}
+
+
 def load_model(resume_id: int) -> tuple[dict, dict, dict]:
     """返回 (model, profile, job_placeholder={})。"""
     with get_pool().connection() as conn:
+        _ensure_override(conn)
+        override = conn.execute("SELECT model FROM resume_model_override WHERE resume_id=%s", (resume_id,)).fetchone()
         detail = repo.get_resume_detail(conn, resume_id)
         contact = detail.get("contact") if detail else None
         if not contact:
@@ -54,6 +139,9 @@ def load_model(resume_id: int) -> tuple[dict, dict, dict]:
     profile = detail.get("profile") or {}
     if not profile:
         raise ValueError("这份简历还没有画像，先等解析完成")
+    if override and isinstance(override[0], dict):
+        model = override[0]; model.setdefault("meta", {})["source"] = "custom"
+        return model, profile, {}
     contact = contact or detail.get("contact") or {}
     basic = profile.get("basic") or {}
     skills = []

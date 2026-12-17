@@ -123,3 +123,79 @@ async def structured_file(resume_id: int, job_id: int, kind: str) -> FileRespons
              "pdf": "application/pdf",
              "docx": "application/vnd.openxmlformats-officedocument.wordprocessingml.document"}[kind]
     return FileResponse(path, media_type=media, filename=f"resume{resume_id}-job{job_id}-structured.{kind}")
+
+
+@router.get("/{resume_id}/structured-model")
+def get_structured_model(resume_id: int) -> dict:
+    from ..rewrite.structured_resume import get_model
+    try:
+        return get_model(resume_id)
+    except ValueError as exc:
+        raise HTTPException(status_code=404, detail=str(exc)) from exc
+
+
+@router.put("/{resume_id}/structured-model")
+async def put_structured_model(resume_id: int, payload: dict) -> dict:
+    from ..rewrite.structured_resume import save_model
+    model = payload.get("model") if isinstance(payload, dict) and isinstance(payload.get("model"), dict) else payload
+    try:
+        saved = save_model(resume_id, model)
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
+    return {"ok": True, "resume_id": resume_id, "custom": True, "model": saved}
+
+
+@router.delete("/{resume_id}/structured-model")
+def reset_structured_model(resume_id: int) -> dict:
+    from ..rewrite.structured_resume import reset_model
+    reset_model(resume_id)
+    return {"ok": True, "resume_id": resume_id, "custom": False}
+
+
+@router.get("/{resume_id}/structured-model/docling-status")
+def docling_status(resume_id: int) -> dict:
+    from ..ingest import docling_extract
+    return docling_extract.status()
+
+
+@router.post("/{resume_id}/structured-model/extract-docling")
+async def extract_docling_model(resume_id: int) -> dict:
+    from ..ingest import docling_extract
+    from ..rewrite.structured_resume import save_model
+    with get_pool().connection() as conn:
+        path = repo.get_resume_file_path(conn, resume_id)
+    if not path or Path(path).suffix.lower() != ".pdf":
+        raise HTTPException(status_code=400, detail="Docling 抽取仅用于 PDF 原件")
+    try:
+        data = await docling_extract.extract_model_from_pdf(path)
+        saved = save_model(resume_id, data)
+    except RuntimeError as exc:
+        raise HTTPException(status_code=503, detail=str(exc)) from exc
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
+    return {"ok": True, "resume_id": resume_id, "custom": True, "engine": "docling", "model": saved}
+
+
+class PdfPatchReq(BaseModel):
+    replacements: list[dict] = Field(default_factory=list)
+
+
+@router.post("/{resume_id}/pdf-patch/{job_id}")
+async def pdf_patch(resume_id: int, job_id: int, payload: PdfPatchReq) -> dict:
+    from ..rewrite.pdf_patch import patch_resume_pdf
+    try:
+        return patch_resume_pdf(resume_id, job_id, payload.replacements)
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+    except Exception as exc:  # noqa: BLE001
+        logger.exception("PDF 短文本补丁失败")
+        raise HTTPException(status_code=500, detail=f"PDF 短文本补丁失败：{exc}") from exc
+
+
+@router.get("/{resume_id}/pdf-patch/{job_id}/file")
+async def pdf_patch_file(resume_id: int, job_id: int) -> FileResponse:
+    from ..rewrite.pdf_patch import PATCH_DIR
+    path = PATCH_DIR / f"resume{resume_id}-job{job_id}-patched.pdf"
+    if not path.exists():
+        raise HTTPException(status_code=404, detail="还没有生成 PDF 补丁文件")
+    return FileResponse(path, media_type="application/pdf", filename=f"resume{resume_id}-job{job_id}-patched.pdf")
