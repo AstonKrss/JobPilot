@@ -35,6 +35,7 @@ SUITES = [
     ("check_layout", ["scripts/check_layout.py"], 180),
     ("check_contract", ["scripts/check_contract.py"], 120),
     ("check_autopilot", ["scripts/check_autopilot.py"], 180),
+    ("check_cleanliness", ["scripts/check_cleanliness.py"], 120),
     ("check_dialogue", ["scripts/check_dialogue.py"], 180),
     ("check_runtime", ["scripts/check_runtime.py"], 180),
     ("check_plan_rewire", ["scripts/check_plan_rewire.py"], 180),
