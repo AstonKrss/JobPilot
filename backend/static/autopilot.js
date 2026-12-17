@@ -211,7 +211,7 @@
     const list = $('apx-hr-list');
     if (list.querySelector('textarea:focus')) return;
     list.innerHTML = items.map((a, i) => `
-      <div class="apx-rv apx-in" data-hr="${a.id}" style="--i:${i}">
+      <div class="apx-rv apx-in" data-hr="${a.id}" data-jobid="${a.job_id || ''}" style="--i:${i}">
         <div class="apx-hr-kind">${HR_ICON[a.kind] || '✉️'}<span>${esc(a.kind_label)}</span></div>
         <div class="apx-rv-main">
           <div class="apx-job-row"><span class="apx-job-title">${esc(a.job_title || 'HR')}</span><span class="apx-job-time">${ago(a.created_at)}</span></div>
@@ -220,6 +220,7 @@
           <textarea class="apx-rv-msg" rows="2" maxlength="300">${esc(a.reply || '')}</textarea>
           <div class="apx-rv-actions">
             <span class="apx-sub">${a.kind === 'resume' ? '同意后：发这句回复 + 点 BOSS 的「发简历」' : a.kind === 'reply' ? '同意后：发送你确认的回复' : '同意后：发这句回复'}</span>
+            <button class="apx-btn ghost" data-hract="suggest">AI 建议</button>
             <button class="apx-btn ghost" data-hract="0">不回</button>
             <button class="apx-btn primary" data-hract="1">同意</button>
           </div>
@@ -551,6 +552,19 @@
     $('apx-hr-list').addEventListener('click', async (e) => {
       const btn = e.target.closest('button[data-hract]'); if (!btn) return;
       const card = btn.closest('[data-hr]');
+      if (btn.dataset.hract === 'suggest') {
+        const ta = card.querySelector('textarea');
+        try {
+          const r = await call('/api/reply/suggest', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ messages: [{ role: 'HR', text: card.querySelector('.apx-hrq')?.textContent || '' }],
+              job_id: Number(card.dataset.jobid) || null, job_title: card.querySelector('.apx-job-title')?.textContent || '' }) });
+          const cs = r.candidates || [];
+          if (!cs.length) { toast('没有生成建议', 'err'); return; }
+          const i = Number(card.dataset.ci || 0) % cs.length; card.dataset.ci = String(i + 1);
+          ta.value = cs[i].text || ''; ta.focus(); toast('已填入建议，可再点切换', 'ok');
+        } catch (err) { toast('生成建议失败：' + err.message, 'err'); }
+        return;
+      }
       btn.disabled = true;
       try {
         await call(`/api/autopilot/hr-actions/${card.dataset.hr}/decide`, {

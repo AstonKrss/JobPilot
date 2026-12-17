@@ -83,6 +83,12 @@
         </svg>
         <span>建议</span>
       </button>
+            <button class="tab" data-view="interview">
+        <svg class="tab-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8 9h8M8 13h5M8 17h3"/>
+        </svg>
+        <span>面试</span>
+      </button>
       <button class="tab" data-view="chat">
         <svg class="tab-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <path d="M20.5 11.6c0 4.2-3.8 7.6-8.5 7.6-1 0-2-.15-2.9-.44L4.5 20.4l1.2-3.5A7.2 7.2 0 0 1 3.5 11.6C3.5 7.4 7.3 4 12 4s8.5 3.4 8.5 7.6z"/>
@@ -530,6 +536,30 @@
     </section>
 
     <!-- 对话 -->
+        <!-- 面试准备与复盘 -->
+    <section class="view" id="view-interview">
+      <header class="page-head">
+        <h1>面试准备</h1>
+        <p>基于岗位 JD 与简历事实生成面试清单，记录面试复盘；不会编造简历没有的经历。</p>
+      </header>
+      <div class="panel">
+        <div class="row wrap">
+          <label class="field">简历<select id="iv-resume"></select></label>
+          <label class="field">目标岗位<select id="iv-job"></select></label>
+          <button class="primary" id="iv-prep-btn">生成面试准备</button>
+        </div>
+        <p class="status" id="iv-status"></p>
+        <div id="iv-prep"><div class="empty">先选择简历和岗位，再生成面试准备清单。</div></div>
+      </div>
+      <div class="panel">
+        <h2>面试复盘</h2>
+        <p class="hint">把被问到的问题、答得不好的点记下来，Agent 整理成改进清单和下一步动作。</p>
+        <textarea id="iv-notes" rows="4" placeholder="例如：被问 Redis 缓存穿透，答得不够具体；项目里的指标没有说清楚"></textarea>
+        <div class="form-actions"><button class="primary" id="iv-review-btn">整理复盘</button></div>
+        <div id="iv-reviews"></div>
+      </div>
+    </section>
+
     <section class="view chat-view" id="view-chat">
       <div class="chat-shell">
         <header class="chat-top">
@@ -688,9 +718,10 @@
 </div>
 
 <div class="toast" id="toast"></div>
-<script src="./app.js?v=20261217a"></script>
-  <script src="./autopilot.js?v=20261217c"></script>
+<script src="./app.js?v=20261217e"></script>
+  <script src="./autopilot.js?v=20261217e"></script>
   <script type="module" src="./autopilot3d.js?v=20261217a"></script>
-  <script src="./studio.js?v=20261217c"></script>
+  <script src="./interview.js?v=20261217a"></script>
+  <script src="./studio.js?v=20261217e"></script>
 </body>
 </html>

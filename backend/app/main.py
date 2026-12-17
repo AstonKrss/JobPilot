@@ -18,6 +18,7 @@ from fastapi.staticfiles import StaticFiles
 
 from .api import (
     advice,
+    brief,
     discover,
     gap,
     tasks as tasks_api,
@@ -27,6 +28,7 @@ from .api import (
     applications,
     chat,
     chat_logs,
+    interview,
     jobs,
     match,
     profile,
@@ -126,6 +128,8 @@ app.include_router(jobs.router)
 app.include_router(match.router)
 app.include_router(review.router)
 app.include_router(chat.router)
+app.include_router(brief.router)
+app.include_router(interview.router)
 app.include_router(tailor.router)
 app.include_router(reply.router)
 app.include_router(applications.router)

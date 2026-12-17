@@ -92,6 +92,7 @@
         <button class="ws-nav-item" data-go="workbench">${NAV.workbench}<span>投递工作台</span></button>
         <button class="ws-nav-item" data-go="radar">${NAV.radar}<span>官网发现</span></button>
         <button class="ws-nav-item" data-go="review">${NAV.review}<span>能力建议</span></button>
+        <button class="ws-nav-item" data-go="interview">${NAV.review}<span>面试准备</span></button>
       </nav>`;
     document.querySelector('.app').prepend(left);
     $('#ws-feed').appendChild(apx);
@@ -239,6 +240,11 @@
       const inp = document.querySelector('#ws-input');
       if (inp && s.placeholder) inp.placeholder = s.placeholder;
       const chips = document.querySelector('.ws-chips');
+      if (chips && !chips.querySelector('[data-brief]')) {
+        const bb = document.createElement('button'); bb.dataset.brief = '1'; bb.textContent = '今日简报';
+        bb.onclick = async () => { try { const d = await api('/api/brief/today'); msg('bot', d.text); } catch (e) { sys('简报加载失败：' + e.message, 'err'); } };
+        chips.append(bb);
+      }
       if (chips && s.text && !chips.querySelector('[data-suggested]')) {
         const b = document.createElement('button');
         b.dataset.suggested = '1';
