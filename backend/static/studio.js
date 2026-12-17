@@ -314,11 +314,54 @@
     $('#ws-thread').appendChild(d); $('#ws-chat').scrollTop = 1e9;
   }
 
+  function planLabel(t) { return ({ search: '检索岗位', discover: '官网发现', tailor: '定制简历', update_profile: '更新偏好', reply: '汇总回复' })[t] || t; }
+  function renderPlanCard(plan) {
+    const th = $('#ws-thread'); const wrap = document.createElement('div');
+    wrap.className = 'ws-plan'; wrap.dataset.plan = String(plan.id);
+    wrap.innerHTML = `<div class="ws-plan-h"><b>执行计划 #${plan.id}</b><span>确认后才会执行</span></div>
+      <div class="ws-plan-goal">${esc(plan.goal || '')}</div>
+      <ol class="ws-plan-steps">${(plan.steps || []).map((s) => `<li><b>${esc(planLabel(s.type))}</b>${s.needs_confirm ? '<em>需确认</em>' : ''}<small>${esc(s.why || '')}${s.run_if && s.run_if !== 'always' ? ' · 条件：' + esc(s.run_if === 'empty_results' ? '无结果时' : '有结果时') : ''}</small></li>`).join('')}</ol>
+      <div class="ws-plan-actions"><button class="ws-btn ghost" data-plan-cancel="1">取消</button><button class="ws-btn" data-plan-run="1">确认执行</button></div>`;
+    th.appendChild(wrap); $('#ws-chat').scrollTop = 1e9;
+    const runBtn = wrap.querySelector('[data-plan-run]'), cancelBtn = wrap.querySelector('[data-plan-cancel]');
+    cancelBtn.onclick = async () => {
+      cancelBtn.disabled = true; runBtn.disabled = true;
+      try { await api(`/api/agent/plans/${plan.id}/cancel`, { method: 'POST' }); } catch (e) { /* 本地仍标记取消 */ }
+      wrap.classList.add('cancelled'); wrap.querySelector('.ws-plan-actions').innerHTML = '<span>已取消（不会执行）</span>';
+    };
+    runBtn.onclick = async () => {
+      runBtn.disabled = true; cancelBtn.disabled = true; runBtn.textContent = '执行中…';
+      try {
+        await api(`/api/agent/plans/${plan.id}/execute`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ confirm: true }) });
+        let ticks = 0;
+        const timer = setInterval(async () => {
+          ticks++;
+          try {
+            const d = await api('/api/agent/plans/' + plan.id);
+            if (d.status === 'done') {
+              clearInterval(timer); wrap.querySelector('.ws-plan-actions').innerHTML = '<span class="ws-plan-done">已完成</span>';
+              if (d.result && d.result.reply) msg('bot', d.result.reply);
+              loadLeft(); refreshHr();
+            } else if (d.status === 'failed' || d.status === 'cancelled') {
+              clearInterval(timer); wrap.querySelector('.ws-plan-actions').innerHTML = `<span class="ws-plan-err">${esc(d.error || d.status)}</span>`;
+            }
+          } catch (e) { /* 轮询失败继续重试 */ }
+          if (ticks > 150) clearInterval(timer);
+        }, 2000);
+      } catch (e) { runBtn.disabled = false; cancelBtn.disabled = false; runBtn.textContent = '确认执行'; sys('计划执行失败：' + e.message, 'err'); }
+    };
+  }
   async function send(preset) {
     const inp = $('#ws-input'); const text = (preset || inp.value).trim(); if (!text || busy) return;
     busy = true; inp.value = ''; inp.style.height = 'auto'; setTab('chat'); msg('user', text);
     const p = msg('bot', '…'); p.classList.add('typing');
     try {
+      if (!preset) {
+        try {
+          const pv = await api('/api/agent/plans', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ message: text }) });
+          if (pv && pv.needs_plan) { p.remove(); renderPlanCard(pv); busy = false; return; }
+        } catch (e) { /* 预览不可用时回退直接对话 */ }
+      }
       const r = await api('/api/chat', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ message: text, conversation_id: convId }) });
       convId = r.conversation_id || convId; p.classList.remove('typing');
       $('.ws-bub', p).innerHTML = esc(r.reply || '（没有回复）').replace(/\n/g, '<br>');

@@ -112,11 +112,11 @@
 | 扩展/采集自诊断 | `GET /api/autopilot/extension-health` | Autopilot「扩展诊断」按钮 | 已完成 |
 | 画像/历史/额度建议 | `suggest.py` + `suggestions` API | Autopilot 动态 chip/placeholder | 已完成 |
 | 推荐解释 | `agent/why/{job_id}` + 工作台解释 | 工作台已有 | 已有（后续可补更细 UI） |
-| 多步 Planner | `api/agent_plans.py`：预览 → confirm → 队列执行 → 状态查询（幂等键、审计、队列重试/取消） | 计划预览与执行 API；前端计划卡待接入 | 已完成核心链路（preview/approve/queue） |
+| 多步 Planner | `api/agent_plans.py`：预览 → confirm → 队列执行 → 状态查询（幂等键、审计、取消、队列重试/取消） | 计划预览与执行 API + 对话计划卡（确认/取消/轮询结果） | 已完成核心链路 |
 
 ## 5. 后续演进顺序
 
-1. 多步任务计划卡 UI：把 `/api/agent/plans` 接入对话/工作台，展示步骤、风险与确认按钮（后端预览/确认/队列执行已完成）
+1. 多步任务计划：前端计划卡已接入（确认/取消/轮询结果）；下一步细化按步骤幂等性的重试策略（读步骤可重试、写步骤只人工重试）
 2. 把 HR 回复分类/意图识别升级为“规则 + 少量模型判别”，减少关键词误判；
 3. 面试复盘与 Gap 学习任务联动（复盘生成 next_actions 写回学习清单）；
 4. 扩展版本/心跳协议补充 version 字段，诊断页展示版本与升级建议；

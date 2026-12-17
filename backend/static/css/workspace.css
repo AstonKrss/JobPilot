@@ -319,3 +319,17 @@ body.ws-on main>#view-match,body.ws-on main>#view-workbench,body.ws-on main>#vie
   .pg-list>.item{padding:12px!important}
   .pg-onboard{flex-direction:column;align-items:flex-start}
 }
+
+
+/* 多步计划卡 */
+.ws-plan{border:1px solid var(--ws-line);border-radius:12px;padding:12px 14px;background:#fbfbfe;max-width:700px}
+.ws-plan-h{display:flex;justify-content:space-between;gap:10px;align-items:baseline;font-size:13.5px}
+.ws-plan-h span{font-size:11.5px;color:var(--ws-mut)}
+.ws-plan-goal{font-size:13px;margin:6px 0;color:var(--ws-ink)}
+.ws-plan-steps{margin:6px 0 10px;padding-left:18px;font-size:12.5px;line-height:1.6}
+.ws-plan-steps li{margin:4px 0}.ws-plan-steps b{font-weight:600}
+.ws-plan-steps em{font-style:normal;margin-left:6px;font-size:11px;padding:1px 6px;border-radius:10px;background:#fff2d8;color:#8a5a00}
+.ws-plan-steps small{display:block;color:var(--ws-mut)}
+.ws-plan-actions{display:flex;gap:8px;align-items:center}
+.ws-plan-done{color:#137a4f;font-size:12.5px}.ws-plan-err{color:#c0392b;font-size:12.5px}
+.ws-plan.cancelled{opacity:.65}

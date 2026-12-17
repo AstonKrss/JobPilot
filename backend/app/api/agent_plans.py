@@ -167,6 +167,24 @@ def get_plan(plan_id: int) -> dict:
     return _serialize(row[0], row[1:])
 
 
+@router.post("/{plan_id}/cancel")
+def cancel_plan(plan_id: int) -> dict:
+    with get_pool().connection() as conn:
+        _ensure(conn)
+        cur = conn.execute(
+            "UPDATE agent_plan SET status='cancelled', finished_at=now(), updated_at=now() "
+            "WHERE id=%s AND status='preview'", (plan_id,)
+        )
+        conn.commit()
+    if cur.rowcount:
+        return {"ok": True, "plan_id": plan_id, "status": "cancelled"}
+    with get_pool().connection() as conn:
+        row = conn.execute("SELECT status FROM agent_plan WHERE id=%s", (plan_id,)).fetchone()
+    if not row:
+        raise HTTPException(status_code=404, detail="计划不存在")
+    raise HTTPException(status_code=409, detail=f"当前状态 {row[0]} 不可取消")
+
+
 @router.post("/{plan_id}/execute")
 def execute_plan(plan_id: int, req: ExecuteReq) -> dict:
     if not req.confirm:
