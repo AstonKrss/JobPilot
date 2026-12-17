@@ -1,6 +1,6 @@
 {
   "summary": {
-    "generated_at": "2026-12-17T13:50:24+0800",
+    "generated_at": "2026-12-17T21:07:25+0800",
     "total": 208,
     "passed": 208,
     "failed": 0,
@@ -48,14 +48,14 @@
           200,
           200
         ],
-        "p50_ms": 1.1,
+        "p50_ms": 1.5,
         "max_ms": 2.1,
         "runs_ms": [
           2.1,
-          1.3,
-          1.1,
-          1.1,
-          1.1
+          1.8,
+          1.4,
+          1.2,
+          1.5
         ]
       },
       {
@@ -69,13 +69,13 @@
           200
         ],
         "p50_ms": 3.1,
-        "max_ms": 3.5,
+        "max_ms": 3.6,
         "runs_ms": [
-          3.5,
+          3.0,
           3.1,
-          3.1,
-          2.7,
-          2.7
+          3.6,
+          3.3,
+          3.0
         ]
       },
       {
@@ -88,18 +88,18 @@
           200,
           200
         ],
-        "p50_ms": 2.7,
-        "max_ms": 4.9,
+        "p50_ms": 3.1,
+        "max_ms": 3.8,
         "runs_ms": [
-          4.9,
+          3.4,
+          2.8,
+          3.8,
           2.7,
-          2.5,
-          3.2,
-          2.4
+          3.1
         ]
       },
       {
-        "path": "/api/jobs/881",
+        "path": "/api/jobs/900",
         "ok": true,
         "statuses": [
           200,
@@ -108,14 +108,14 @@
           200,
           200
         ],
-        "p50_ms": 1.5,
-        "max_ms": 2.0,
+        "p50_ms": 1.7,
+        "max_ms": 2.2,
         "runs_ms": [
-          1.5,
-          2.0,
+          1.7,
           1.4,
-          1.5,
-          1.2
+          2.1,
+          2.2,
+          1.7
         ]
       },
       {
@@ -128,14 +128,14 @@
           200,
           200
         ],
-        "p50_ms": 178.7,
-        "max_ms": 207.5,
+        "p50_ms": 195.7,
+        "max_ms": 201.7,
         "runs_ms": [
-          174.0,
-          179.6,
-          178.7,
-          174.1,
-          207.5
+          195.7,
+          201.7,
+          194.6,
+          189.1,
+          200.2
         ]
       },
       {
@@ -148,14 +148,14 @@
           200,
           200
         ],
-        "p50_ms": 28.4,
-        "max_ms": 29.3,
+        "p50_ms": 29.6,
+        "max_ms": 53.1,
         "runs_ms": [
-          29.2,
-          27.0,
-          27.8,
-          28.4,
-          29.3
+          29.6,
+          29.3,
+          28.7,
+          53.1,
+          32.8
         ]
       },
       {
@@ -168,14 +168,14 @@
           200,
           200
         ],
-        "p50_ms": 133.5,
-        "max_ms": 151.5,
+        "p50_ms": 176.2,
+        "max_ms": 192.2,
         "runs_ms": [
-          133.0,
-          151.5,
-          133.6,
-          127.0,
-          133.5
+          192.2,
+          172.3,
+          175.9,
+          179.9,
+          176.2
         ]
       },
       {
@@ -188,14 +188,14 @@
           200,
           200
         ],
-        "p50_ms": 2.7,
-        "max_ms": 2.9,
+        "p50_ms": 3.0,
+        "max_ms": 3.2,
         "runs_ms": [
-          2.9,
-          2.8,
-          2.3,
-          2.7,
-          2.7
+          2.6,
+          3.2,
+          2.5,
+          3.0,
+          3.0
         ]
       },
       {
@@ -208,14 +208,14 @@
           200,
           200
         ],
-        "p50_ms": 1.9,
-        "max_ms": 2.2,
+        "p50_ms": 2.3,
+        "max_ms": 2.9,
         "runs_ms": [
-          1.8,
+          2.9,
+          2.3,
           1.9,
-          1.6,
-          2.2,
-          2.1
+          2.6,
+          1.8
         ]
       },
       {
@@ -228,14 +228,14 @@
           200,
           200
         ],
-        "p50_ms": 2.9,
-        "max_ms": 3.4,
+        "p50_ms": 3.5,
+        "max_ms": 4.1,
         "runs_ms": [
-          3.4,
-          2.9,
-          2.6,
-          3.3,
-          2.9
+          4.1,
+          2.8,
+          3.5,
+          3.0,
+          3.9
         ]
       },
       {
@@ -248,14 +248,14 @@
           200,
           200
         ],
-        "p50_ms": 5.4,
-        "max_ms": 6.6,
+        "p50_ms": 5.6,
+        "max_ms": 7.1,
         "runs_ms": [
-          5.4,
-          6.6,
-          5.9,
-          4.9,
-          5.0
+          7.1,
+          5.2,
+          6.0,
+          5.6,
+          5.1
         ]
       },
       {
@@ -268,26 +268,26 @@
           200,
           200
         ],
-        "p50_ms": 1.5,
-        "max_ms": 2.1,
+        "p50_ms": 2.5,
+        "max_ms": 2.9,
         "runs_ms": [
+          2.5,
+          2.9,
+          2.2,
           2.1,
-          1.5,
-          1.4,
-          1.5,
-          1.5
+          2.5
         ]
       },
       {
         "concurrency_40": {
           "ok": 40,
-          "total_s": 1.0
+          "total_s": 1.16
         }
       }
     ],
     "asset_bytes": {
       "/": 41417,
-      "/app.js": 190392,
+      "/app.js": 194764,
       "/autopilot.js": 36758,
       "/style.css": 71796,
       "/css/base.css": 31528,
@@ -307,35 +307,35 @@
       "expected": [
         200
       ],
-      "ms": 46.6
+      "ms": 11.4
     },
     {
       "id": "BB-002",
       "group": "setup",
       "name": "取岗位列表",
       "passed": true,
-      "detail": "{\"count\":10,\"items\":[{\"id\":881,\"source\":\"manual\",\"url\":\"https://example.test/jobs/qa-1797440181\",\"title\":\"AI应用开发实习生（广州）\",\"company\":null,\"city\":\"广州\",\"job_nature\":\"实习\",\"edu_level\":\"本科\",\"exp_min\":null,\"exp_max\":null,\"must_have_skills\":[\"Python\"],\"nice_to_have_skills\":[\"FastAPI或Flask\",\"SQL与向量检索\",\"LLM应用项目经验\"],\"created_at\":\"2026-12-17T00:56:29.964800+08:00\",\"detail_level\":\"full\",\"graduate_years\":[2028],\"integrity\":null,\"has_profile\":true},{\"id\":871,\"source\":\"boss\",\"url\":\"https://www.zhipin.com/job_det",
+      "detail": "{\"count\":10,\"items\":[{\"id\":900,\"source\":\"careers\",\"url\":\"https://app.mokahr.com/apply/shein/2933#/job/1a1f78f8-8f62-434d-a0ef-19c48e5f978e\",\"title\":\"市场专家-英国市场\",\"company\":\"SHEIN\",\"city\":\"南京\",\"job_nature\":null,\"edu_level\":null,\"exp_min\":null,\"exp_max\":null,\"must_have_skills\":[],\"nice_to_have_skills\":[],\"created_at\":\"2026-12-17T21:02:37.084538+08:00\",\"detail_level\":\"digest\",\"graduate_years\":[],\"integrity\":null,\"has_profile\":true},{\"id\":899,\"source\":\"careers\",\"url\":\"https://app.mokahr.com/apply/shei",
       "method": "GET",
       "url": "/api/jobs?limit=10",
       "status": 200,
       "expected": [
         200
       ],
-      "ms": 8.8
+      "ms": 7.5
     },
     {
       "id": "BB-003",
       "group": "setup",
       "name": "取会话列表",
       "passed": true,
-      "detail": "{\"items\":[{\"id\":1061,\"title\":\"正常\",\"updated_at\":\"2026-12-17T13:45:13.711243+08:00\",\"messages\":2},{\"id\":1060,\"title\":\"正常\",\"updated_at\":\"2026-12-17T13:45:13.628074+08:00\",\"messages\":2},{\"id\":1059,\"title\":\"岗位岗位岗位岗位岗位岗位岗位岗位岗位岗位岗位岗位岗位岗位岗位\",\"updated_at\":\"2026-12-17T13:45:06.797653+08:00\",\"messages\":2},{\"id\":1058,\"title\":\"\\u0001\\u0002正常请求\",\"updated_at\":\"2026-12-17T13:44:28.437634+08:00\",\"messages\":2},{\"id\":1057,\"title\":\"帮我查一下广州有没有后端实习岗位，然后如果库里没有就主动去官\",\"updated_at\":\"2026-12-17T11:12:36.127473+08:00\",\"mes",
+      "detail": "{\"items\":[{\"id\":1076,\"title\":\"<script>alert(1)</script>\",\"updated_at\":\"2026-12-17T21:05:34.232012+08:00\",\"messages\":2},{\"id\":1075,\"title\":\"<script>alert(1)</script>\",\"updated_at\":\"2026-12-17T21:01:49.790736+08:00\",\"messages\":2},{\"id\":1074,\"title\":\"<script>alert(1)</script>\",\"updated_at\":\"2026-12-17T20:59:04.330748+08:00\",\"messages\":2},{\"id\":1071,\"title\":\"正常\",\"updated_at\":\"2026-12-17T20:53:58.784925+08:00\",\"messages\":2},{\"id\":1070,\"title\":\"正常\",\"updated_at\":\"2026-12-17T20:53:58.723121+08:00\",\"mess",
       "method": "GET",
       "url": "/api/chat",
       "status": 200,
       "expected": [
         200
       ],
-      "ms": 14.1
+      "ms": 6.3
     },
     {
       "id": "BB-004",
@@ -349,35 +349,35 @@
       "expected": [
         200
       ],
-      "ms": 16.3
+      "ms": 6.6
     },
     {
       "id": "BB-005",
       "group": "setup",
       "name": "取任务列表",
       "passed": true,
-      "detail": "{\"count\":5,\"running\":0,\"pending\":0,\"items\":[{\"id\":340,\"type\":\"agent_run\",\"status\":\"done\",\"progress\":\"完成\",\"error\":null,\"attempts\":1,\"max_attempts\":2,\"created_at\":\"2026-12-17 13:01:34.997756+08:00\",\"started_at\":\"2026-12-17 13:01:35.008197+08:00\",\"finished_at\":\"2026-12-17 13:01:35.273127+08:00\",\"payload\":{\"trigger\":\"schedule\"}},{\"id\":339,\"type\":\"agent_plan_execute\",\"status\":\"done\",\"progress\":\"完成\",\"error\":null,\"attempts\":1,\"max_attempts\":1,\"created_at\":\"2026-12-17 11:12:35.679471+08:00\",\"started_at\"",
+      "detail": "{\"count\":5,\"running\":0,\"pending\":0,\"items\":[{\"id\":379,\"type\":\"parse_resume\",\"status\":\"failed\",\"progress\":null,\"error\":\"QA 环境清理：挂起的 agent_run 堵住 worker\",\"attempts\":0,\"max_attempts\":2,\"created_at\":\"2026-12-17 21:05:19.976478+08:00\",\"started_at\":null,\"finished_at\":null,\"payload\":{\"path\":\"D:\\\\Users\\\\32239\\\\agent\\\\rag-求职\\\\data\\\\uploads\\\\a3989126344744ef800dbc88bf7e7448.docx\",\"resume_id\":54}},{\"id\":378,\"type\":\"agent_run\",\"status\":\"failed\",\"progress\":null,\"error\":\"QA 环境清理：挂起的 agent_run 堵住 worker\",\"atte",
       "method": "GET",
       "url": "/api/tasks?limit=5",
       "status": 200,
       "expected": [
         200
       ],
-      "ms": 13.8
+      "ms": 3.3
     },
     {
       "id": "BB-006",
       "group": "setup",
       "name": "取发现来源",
       "passed": true,
-      "detail": "{\"count\":29,\"items\":[{\"id\":495,\"company_key\":null,\"name\":\"第四范式\",\"url\":\"https://app.mokahr.com/apply/4paradigm/5072\",\"adapter\":\"moka\",\"enabled\":true,\"last_run_at\":null,\"last_status\":null,\"last_error\":null,\"last_found\":null,\"note\":\"Autopilot 2026-12-15：外企/小众科技，含大湾区或远程岗位\"},{\"id\":496,\"company_key\":null,\"name\":\"大疆 DJI\",\"url\":\"https://app.mokahr.com/apply/dji/170070\",\"adapter\":\"moka\",\"enabled\":true,\"last_run_at\":null,\"last_status\":null,\"last_error\":null,\"last_found\":null,\"note\":\"Moka ATS；2026-12-15 Au",
+      "detail": "{\"count\":31,\"items\":[{\"id\":563,\"company_key\":null,\"name\":\"第四范式\",\"url\":\"https://app.mokahr.com/apply/4paradigm/5072\",\"adapter\":\"moka\",\"enabled\":true,\"last_run_at\":\"2026-12-17 20:59:28.145833+08:00\",\"last_status\":\"ok\",\"last_error\":null,\"last_found\":2,\"note\":\"Autopilot 2026-12-15：外企/小众科技，含大湾区或远程岗位\"},{\"id\":564,\"company_key\":null,\"name\":\"大疆 DJI\",\"url\":\"https://app.mokahr.com/apply/dji/170070\",\"adapter\":\"moka\",\"enabled\":true,\"last_run_at\":\"2026-12-17 21:01:30.694706+08:00\",\"last_status\":\"ok\",\"last_err",
       "method": "GET",
       "url": "/api/discover/sources",
       "status": 200,
       "expected": [
         200
       ],
-      "ms": 17.2
+      "ms": 10.9
     },
     {
       "id": "BB-007",
@@ -391,7 +391,7 @@
       "expected": [
         200
       ],
-      "ms": 29.5
+      "ms": 33.7
     },
     {
       "id": "BB-008",
@@ -405,7 +405,7 @@
       "expected": [
         200
       ],
-      "ms": 14.4
+      "ms": 2.9
     },
     {
       "id": "BB-009",
@@ -431,7 +431,7 @@
       "expected": [
         200
       ],
-      "ms": 3.9
+      "ms": 7.2
     },
     {
       "id": "BB-011",
@@ -469,7 +469,7 @@
       "expected": [
         200
       ],
-      "ms": 3.1
+      "ms": 4.4
     },
     {
       "id": "BB-014",
@@ -495,7 +495,7 @@
       "expected": [
         200
       ],
-      "ms": 10.2
+      "ms": 3.2
     },
     {
       "id": "BB-016",
@@ -521,7 +521,7 @@
       "expected": [
         200
       ],
-      "ms": 2.5
+      "ms": 4.1
     },
     {
       "id": "BB-018",
@@ -547,7 +547,7 @@
       "expected": [
         200
       ],
-      "ms": 7.3
+      "ms": 3.2
     },
     {
       "id": "BB-020",
@@ -573,7 +573,7 @@
       "expected": [
         200
       ],
-      "ms": 14.7
+      "ms": 2.1
     },
     {
       "id": "BB-022",
@@ -599,7 +599,7 @@
       "expected": [
         200
       ],
-      "ms": 36.9
+      "ms": 39.4
     },
     {
       "id": "BB-024",
@@ -637,7 +637,7 @@
       "expected": [
         200
       ],
-      "ms": 2.7
+      "ms": 3.2
     },
     {
       "id": "BB-027",
@@ -663,7 +663,7 @@
       "expected": [
         200
       ],
-      "ms": 2.0
+      "ms": 3.1
     },
     {
       "id": "BB-029",
@@ -689,7 +689,7 @@
       "expected": [
         200
       ],
-      "ms": 2.8
+      "ms": 2.5
     },
     {
       "id": "BB-031",
@@ -715,7 +715,7 @@
       "expected": [
         200
       ],
-      "ms": 1.8
+      "ms": 2.6
     },
     {
       "id": "BB-033",
@@ -741,7 +741,7 @@
       "expected": [
         404
       ],
-      "ms": 2.1
+      "ms": 2.7
     },
     {
       "id": "BB-035",
@@ -756,7 +756,7 @@
         200,
         405
       ],
-      "ms": 0.6
+      "ms": 1.9
     },
     {
       "id": "BB-036",
@@ -785,7 +785,7 @@
         403,
         405
       ],
-      "ms": 0.6
+      "ms": 1.1
     },
     {
       "id": "BB-038",
@@ -863,7 +863,7 @@
       "expected": [
         422
       ],
-      "ms": 1.0
+      "ms": 1.7
     },
     {
       "id": "BB-044",
@@ -877,7 +877,7 @@
       "expected": [
         200
       ],
-      "ms": 1.6
+      "ms": 6.1
     },
     {
       "id": "BB-045",
@@ -903,7 +903,7 @@
       "expected": [
         200
       ],
-      "ms": 12.4
+      "ms": 8.3
     },
     {
       "id": "BB-047",
@@ -929,7 +929,7 @@
       "expected": [
         200
       ],
-      "ms": 12.9
+      "ms": 5.5
     },
     {
       "id": "BB-049",
@@ -943,7 +943,7 @@
       "expected": [
         200
       ],
-      "ms": 35.6
+      "ms": 43.9
     },
     {
       "id": "BB-050",
@@ -962,14 +962,14 @@
       "group": "02-read",
       "name": "GET /api/resumes/42/job-scores",
       "passed": true,
-      "detail": "{\"resume_id\":42,\"total\":711,\"items\":[{\"job_id\":432,\"decision\":\"pass\",\"score\":82.0,\"detail_level\":\"full\"},{\"job_id\":19,\"decision\":\"pass\",\"score\":80.0,\"detail_level\":\"full\"},{\"job_id\":357,\"decision\":\"pass\",\"score\":73.0,\"detail_level\":\"full\"},{\"job_id\":75,\"decision\":\"pass\",\"score\":72.0,\"detail_level\":\"full\"},{\"job_id\":881,\"decision\":\"pass\",\"score\":67.0,\"detail_level\":\"full\"},{\"job_id\":363,\"decision\":\"pass\",\"score\":62.0,\"detail_level\":\"full\"},{\"job_id\":360,\"decision\":\"pass\",\"score\":60.0,\"detail_leve",
+      "detail": "{\"resume_id\":42,\"total\":716,\"items\":[{\"job_id\":432,\"decision\":\"pass\",\"score\":82.0,\"detail_level\":\"full\"},{\"job_id\":19,\"decision\":\"pass\",\"score\":80.0,\"detail_level\":\"full\"},{\"job_id\":515,\"decision\":\"pass\",\"score\":79.0,\"detail_level\":\"full\"},{\"job_id\":357,\"decision\":\"pass\",\"score\":73.0,\"detail_level\":\"full\"},{\"job_id\":75,\"decision\":\"pass\",\"score\":72.0,\"detail_level\":\"full\"},{\"job_id\":436,\"decision\":\"pass\",\"score\":72.0,\"detail_level\":\"full\"},{\"job_id\":17,\"decision\":\"pass\",\"score\":70.0,\"detail_level",
       "method": "GET",
       "url": "/api/resumes/42/job-scores",
       "status": 200,
       "expected": [
         200
       ],
-      "ms": 131.4
+      "ms": 177.9
     },
     {
       "id": "BB-052",
@@ -995,7 +995,7 @@
       "expected": [
         200
       ],
-      "ms": 4.3
+      "ms": 5.6
     },
     {
       "id": "BB-054",
@@ -1021,7 +1021,7 @@
       "expected": [
         200
       ],
-      "ms": 4.5
+      "ms": 6.0
     },
     {
       "id": "BB-056",
@@ -1040,14 +1040,14 @@
       "group": "02-read",
       "name": "GET /api/jobs?limit=5",
       "passed": true,
-      "detail": "{\"count\":5,\"items\":[{\"id\":881,\"source\":\"manual\",\"url\":\"https://example.test/jobs/qa-1797440181\",\"title\":\"AI应用开发实习生（广州）\",\"company\":null,\"city\":\"广州\",\"job_nature\":\"实习\",\"edu_level\":\"本科\",\"exp_min\":null,\"exp_max\":null,\"must_have_skills\":[\"Python\"],\"nice_to_have_skills\":[\"FastAPI或Flask\",\"SQL与向量检索\",\"LLM应用项目经验\"],\"created_at\":\"2026-12-17T00:56:29.964800+08:00\",\"detail_level\":\"full\",\"graduate_years\":[2028],\"integrity\":null,\"has_profile\":true},{\"id\":871,\"source\":\"boss\",\"url\":\"https://www.zhipin.com/job_deta",
+      "detail": "{\"count\":5,\"items\":[{\"id\":900,\"source\":\"careers\",\"url\":\"https://app.mokahr.com/apply/shein/2933#/job/1a1f78f8-8f62-434d-a0ef-19c48e5f978e\",\"title\":\"市场专家-英国市场\",\"company\":\"SHEIN\",\"city\":\"南京\",\"job_nature\":null,\"edu_level\":null,\"exp_min\":null,\"exp_max\":null,\"must_have_skills\":[],\"nice_to_have_skills\":[],\"created_at\":\"2026-12-17T21:02:37.084538+08:00\",\"detail_level\":\"digest\",\"graduate_years\":[],\"integrity\":null,\"has_profile\":true},{\"id\":899,\"source\":\"careers\",\"url\":\"https://app.mokahr.com/apply/shein",
       "method": "GET",
       "url": "/api/jobs?limit=5",
       "status": 200,
       "expected": [
         200
       ],
-      "ms": 3.1
+      "ms": 3.9
     },
     {
       "id": "BB-058",
@@ -1073,7 +1073,7 @@
       "expected": [
         200
       ],
-      "ms": 2.2
+      "ms": 3.2
     },
     {
       "id": "BB-060",
@@ -1090,21 +1090,21 @@
     {
       "id": "BB-061",
       "group": "02-read",
-      "name": "GET /api/jobs/881",
+      "name": "GET /api/jobs/900",
       "passed": true,
-      "detail": "{\"job_id\":881,\"source\":\"manual\",\"url\":\"https://example.test/jobs/qa-1797440181\",\"raw_text\":\"AI应用开发实习生（广州）\\n岗位职责：参与大模型应用与Agent工作流开发，负责RAG检索、提示词与工具调用、后端API开发；与产品、设计协作完成从原型到上线的迭代。\\n任职要求：本科及以上学历，2028届在校生优先；熟悉Python，了解FastAPI或Flask，了解SQL与向量检索，有LLM应用项目经验加分；每周到岗4天以上，实习3个月以上；工作地点：广州市天河区。\\n我们提供导师带教和真实业务场景。\",\"profile\":{\"title\":\"AI应用开发实习生（广州）\",\"company\":null,\"city\":\"广州\",\"edu_level\":\"本科\",\"job_nature\":\"实习\",\"exp_min\":null,\"exp_max\":null,\"hard_constraint_evidence\":{\"edu_level\":\"本科及以上学历\",\"experience\":null,\"job_",
+      "detail": "{\"job_id\":900,\"source\":\"careers\",\"url\":\"https://app.mokahr.com/apply/shein/2933#/job/1a1f78f8-8f62-434d-a0ef-19c48e5f978e\",\"raw_text\":\"岗位：市场专家-英国市场\\n公司：SHEIN\\n城市：江苏南京市雨花台区软件大道172号5楼\\n工作性质：未标注\\n发布时间：2026-12-17\\n来源：公司官网招聘页（摘要，详情见链接）\",\"profile\":{\"title\":\"市场专家-英国市场\",\"company\":\"SHEIN\",\"city\":\"南京\",\"edu_level\":null,\"job_nature\":null,\"exp_min\":null,\"exp_max\":null,\"hard_constraint_evidence\":{\"edu_level\":null,\"experience\":null,\"job_nature\":null,\"edu_fulltime_required\":null},\"must_have_skills\":[],\"nice_to_",
       "method": "GET",
-      "url": "/api/jobs/881",
+      "url": "/api/jobs/900",
       "status": 200,
       "expected": [
         200
       ],
-      "ms": 1.7
+      "ms": 2.9
     },
     {
       "id": "BB-062",
       "group": "02-read",
-      "name": "响应结构 /api/jobs/881",
+      "name": "响应结构 /api/jobs/900",
       "passed": true,
       "detail": "keys ok",
       "method": "",
@@ -1118,14 +1118,14 @@
       "group": "02-read",
       "name": "GET /api/chat",
       "passed": true,
-      "detail": "{\"items\":[{\"id\":1061,\"title\":\"正常\",\"updated_at\":\"2026-12-17T13:45:13.711243+08:00\",\"messages\":2},{\"id\":1060,\"title\":\"正常\",\"updated_at\":\"2026-12-17T13:45:13.628074+08:00\",\"messages\":2},{\"id\":1059,\"title\":\"岗位岗位岗位岗位岗位岗位岗位岗位岗位岗位岗位岗位岗位岗位岗位\",\"updated_at\":\"2026-12-17T13:45:06.797653+08:00\",\"messages\":2},{\"id\":1058,\"title\":\"\\u0001\\u0002正常请求\",\"updated_at\":\"2026-12-17T13:44:28.437634+08:00\",\"messages\":2},{\"id\":1057,\"title\":\"帮我查一下广州有没有后端实习岗位，然后如果库里没有就主动去官\",\"updated_at\":\"2026-12-17T11:12:36.127473+08:00\",\"mes",
+      "detail": "{\"items\":[{\"id\":1076,\"title\":\"<script>alert(1)</script>\",\"updated_at\":\"2026-12-17T21:05:34.232012+08:00\",\"messages\":2},{\"id\":1075,\"title\":\"<script>alert(1)</script>\",\"updated_at\":\"2026-12-17T21:01:49.790736+08:00\",\"messages\":2},{\"id\":1074,\"title\":\"<script>alert(1)</script>\",\"updated_at\":\"2026-12-17T20:59:04.330748+08:00\",\"messages\":2},{\"id\":1071,\"title\":\"正常\",\"updated_at\":\"2026-12-17T20:53:58.784925+08:00\",\"messages\":2},{\"id\":1070,\"title\":\"正常\",\"updated_at\":\"2026-12-17T20:53:58.723121+08:00\",\"mess",
       "method": "GET",
       "url": "/api/chat",
       "status": 200,
       "expected": [
         200
       ],
-      "ms": 3.8
+      "ms": 5.0
     },
     {
       "id": "BB-064",
@@ -1142,21 +1142,21 @@
     {
       "id": "BB-065",
       "group": "02-read",
-      "name": "GET /api/chat/1061",
+      "name": "GET /api/chat/1076",
       "passed": true,
-      "detail": "{\"id\":1061,\"title\":\"正常\",\"slots\":{},\"created_at\":\"2026-12-17T13:45:13.634164+08:00\",\"messages\":[{\"role\":\"user\",\"content\":\"正常\",\"meta\":null,\"created_at\":\"2026-12-17T13:45:13.711243+08:00\"},{\"role\":\"assistant\",\"content\":\"好的。目前想看什么方向的实习机会？告诉我方向就可以帮你查查。\",\"meta\":null,\"created_at\":\"2026-12-17T13:45:13.711243+08:00\"}]}",
+      "detail": "{\"id\":1076,\"title\":\"<script>alert(1)</script>\",\"slots\":{},\"created_at\":\"2026-12-17T21:05:34.101966+08:00\",\"messages\":[{\"role\":\"user\",\"content\":\"<script>alert(1)</script>\",\"meta\":null,\"created_at\":\"2026-12-17T21:05:34.232012+08:00\"},{\"role\":\"assistant\",\"content\":\"这看起来像是一段测试代码。我是求职助手，想找什么方向的实习岗位可以随时告诉我！\",\"meta\":null,\"created_at\":\"2026-12-17T21:05:34.232012+08:00\"}]}",
       "method": "GET",
-      "url": "/api/chat/1061",
+      "url": "/api/chat/1076",
       "status": 200,
       "expected": [
         200
       ],
-      "ms": 1.9
+      "ms": 2.7
     },
     {
       "id": "BB-066",
       "group": "02-read",
-      "name": "响应结构 /api/chat/1061",
+      "name": "响应结构 /api/chat/1076",
       "passed": true,
       "detail": "keys ok",
       "method": "",
@@ -1177,7 +1177,7 @@
       "expected": [
         200
       ],
-      "ms": 1.8
+      "ms": 2.3
     },
     {
       "id": "BB-068",
@@ -1203,7 +1203,7 @@
       "expected": [
         200
       ],
-      "ms": 5.2
+      "ms": 8.5
     },
     {
       "id": "BB-070",
@@ -1229,7 +1229,7 @@
       "expected": [
         200
       ],
-      "ms": 3.8
+      "ms": 5.6
     },
     {
       "id": "BB-072",
@@ -1248,14 +1248,14 @@
       "group": "02-read",
       "name": "GET /api/applications/calibration",
       "passed": true,
-      "detail": "{\"resume_id\":42,\"buckets\":[{\"key\":\"lt60\",\"label\":\"60 分以下\",\"lo\":0,\"hi\":60,\"applied\":0,\"replied\":0,\"rate\":null,\"enough\":false},{\"key\":\"60s\",\"label\":\"60–69\",\"lo\":60,\"hi\":70,\"applied\":0,\"replied\":0,\"rate\":null,\"enough\":false},{\"key\":\"70s\",\"label\":\"70–79\",\"lo\":70,\"hi\":80,\"applied\":1,\"replied\":0,\"rate\":null,\"enough\":false},{\"key\":\"80p\",\"label\":\"80 分以上\",\"lo\":80,\"hi\":101,\"applied\":3,\"replied\":0,\"rate\":0.0,\"enough\":true}],\"total_applied\":22,\"matched\":4,\"verdict\":{\"level\":\"unknown\",\"text\":\"只有 4 个岗位同时有分数记录",
+      "detail": "{\"resume_id\":42,\"buckets\":[{\"key\":\"lt60\",\"label\":\"60 分以下\",\"lo\":0,\"hi\":60,\"applied\":0,\"replied\":0,\"rate\":null,\"enough\":false},{\"key\":\"60s\",\"label\":\"60–69\",\"lo\":60,\"hi\":70,\"applied\":3,\"replied\":0,\"rate\":0.0,\"enough\":true},{\"key\":\"70s\",\"label\":\"70–79\",\"lo\":70,\"hi\":80,\"applied\":2,\"replied\":0,\"rate\":null,\"enough\":false},{\"key\":\"80p\",\"label\":\"80 分以上\",\"lo\":80,\"hi\":101,\"applied\":3,\"replied\":0,\"rate\":0.0,\"enough\":true}],\"total_applied\":22,\"matched\":8,\"verdict\":{\"level\":\"unknown\",\"text\":\"样本还不够分档看趋势（每档至少 3",
       "method": "GET",
       "url": "/api/applications/calibration",
       "status": 200,
       "expected": [
         200
       ],
-      "ms": 15.7
+      "ms": 17.3
     },
     {
       "id": "BB-074",
@@ -1272,21 +1272,21 @@
     {
       "id": "BB-075",
       "group": "02-read",
-      "name": "GET /api/applications/by-job/881",
+      "name": "GET /api/applications/by-job/900",
       "passed": true,
-      "detail": "{\"exists\":false,\"job_id\":881}",
+      "detail": "{\"exists\":false,\"job_id\":900}",
       "method": "GET",
-      "url": "/api/applications/by-job/881",
+      "url": "/api/applications/by-job/900",
       "status": 200,
       "expected": [
         200
       ],
-      "ms": 1.9
+      "ms": 2.0
     },
     {
       "id": "BB-076",
       "group": "02-read",
-      "name": "响应结构 /api/applications/by-job/881",
+      "name": "响应结构 /api/applications/by-job/900",
       "passed": true,
       "detail": "keys ok",
       "method": "",
@@ -1298,16 +1298,16 @@
     {
       "id": "BB-077",
       "group": "02-read",
-      "name": "GET /api/chat-logs?job_id=881",
+      "name": "GET /api/chat-logs?job_id=900",
       "passed": true,
       "detail": "{\"count\":0,\"items\":[]}",
       "method": "GET",
-      "url": "/api/chat-logs?job_id=881",
+      "url": "/api/chat-logs?job_id=900",
       "status": 200,
       "expected": [
         200
       ],
-      "ms": 2.7
+      "ms": 2.5
     },
     {
       "id": "BB-078",
@@ -1326,14 +1326,14 @@
       "group": "02-read",
       "name": "GET /api/profile",
       "passed": true,
-      "detail": "{\"count\":5,\"profile\":{\"accept_outsourcing\":{\"value\":false,\"evidence\":\"不投外包\",\"modality\":\"exclusive\",\"updated_at\":\"2026-12-17T00:54:49.007744+08:00\"},\"cities\":{\"value\":[\"广州\"],\"evidence\":\"\",\"modality\":\"exclusive\",\"updated_at\":\"2026-12-17T13:46:44.820881+08:00\"},\"edu_level\":{\"value\":\"本科\",\"evidence\":\"计算机本科2028届\",\"modality\":\"exclusive\",\"updated_at\":\"2026-12-16T14:59:28.682613+08:00\"},\"job_nature\":{\"value\":[\"实习\"],\"evidence\":\"实习岗位\",\"modality\":\"additive\",\"updated_at\":\"2026-12-17T00:52:13.675570+08:00\"},\"",
+      "detail": "{\"count\":5,\"profile\":{\"accept_outsourcing\":{\"value\":false,\"evidence\":\"不投外包\",\"modality\":\"exclusive\",\"updated_at\":\"2026-12-17T13:51:48.844664+08:00\"},\"cities\":{\"value\":[\"广州\",\"深圳\",\"佛山\"],\"evidence\":\"\",\"modality\":\"exclusive\",\"updated_at\":\"2026-12-17T20:55:33.956234+08:00\"},\"edu_level\":{\"value\":\"本科\",\"evidence\":\"计算机本科2028届\",\"modality\":\"exclusive\",\"updated_at\":\"2026-12-16T14:59:28.682613+08:00\"},\"job_nature\":{\"value\":[\"实习\"],\"evidence\":\"实习岗位\",\"modality\":\"additive\",\"updated_at\":\"2026-12-17T00:52:13.675570",
       "method": "GET",
       "url": "/api/profile",
       "status": 200,
       "expected": [
         200
       ],
-      "ms": 4.7
+      "ms": 4.8
     },
     {
       "id": "BB-080",
@@ -1352,14 +1352,14 @@
       "group": "02-read",
       "name": "GET /api/memory/overview",
       "passed": true,
-      "detail": "{\"profile_count\":5,\"profile\":{\"accept_outsourcing\":{\"value\":false,\"evidence\":\"不投外包\",\"modality\":\"exclusive\",\"updated_at\":\"2026-12-17T00:54:49.007744+08:00\"},\"cities\":{\"value\":[\"广州\"],\"evidence\":\"\",\"modality\":\"exclusive\",\"updated_at\":\"2026-12-17T13:46:44.820881+08:00\"},\"edu_level\":{\"value\":\"本科\",\"evidence\":\"计算机本科2028届\",\"modality\":\"exclusive\",\"updated_at\":\"2026-12-16T14:59:28.682613+08:00\"},\"job_nature\":{\"value\":[\"实习\"],\"evidence\":\"实习岗位\",\"modality\":\"additive\",\"updated_at\":\"2026-12-17T00:52:13.675570+0",
+      "detail": "{\"profile_count\":5,\"profile\":{\"accept_outsourcing\":{\"value\":false,\"evidence\":\"不投外包\",\"modality\":\"exclusive\",\"updated_at\":\"2026-12-17T13:51:48.844664+08:00\"},\"cities\":{\"value\":[\"广州\",\"深圳\",\"佛山\"],\"evidence\":\"\",\"modality\":\"exclusive\",\"updated_at\":\"2026-12-17T20:55:33.956234+08:00\"},\"edu_level\":{\"value\":\"本科\",\"evidence\":\"计算机本科2028届\",\"modality\":\"exclusive\",\"updated_at\":\"2026-12-16T14:59:28.682613+08:00\"},\"job_nature\":{\"value\":[\"实习\"],\"evidence\":\"实习岗位\",\"modality\":\"additive\",\"updated_at\":\"2026-12-17T00:52:1",
       "method": "GET",
       "url": "/api/memory/overview",
       "status": 200,
       "expected": [
         200
       ],
-      "ms": 5.2
+      "ms": 4.8
     },
     {
       "id": "BB-082",
@@ -1378,14 +1378,14 @@
       "group": "02-read",
       "name": "GET /api/memory/recall?q=AI%20Agent%20%E6%B7%B1%E5%9C%B3&top_k=3",
       "passed": true,
-      "detail": "{\"query\":\"AI Agent 深圳\",\"count\":3,\"items\":[{\"id\":27,\"topic\":\"检索广深AI应用开发实习岗\",\"summary\":\"用户咨询广州和深圳的AI应用开发实习岗位。广州匹配度最高的为91.4分的AI应用开发实习生岗位；深圳匹配度最高的为90分的Agent方向岗位，另有影析科技、硅基绽放、亿道集团等深圳本地Agent与大模型实习岗位可投。部分未匹配岗位主要受限于城市或缺少Pandas、Golang等技能。\",\"facts\":[\"用户求职意向为广州与深圳的AI应用开发/Agent方向实习生\",\"用户目前技术栈暂缺Pandas和Golang，影响部分岗位投递\"],\"created_at\":\"2026-12-17T00:53:01.618302+08:00\",\"score\":0.6763,\"sim\":0.663},{\"id\":28,\"topic\":\"广深AI应用开发实习岗位推荐评估\",\"summary\":\"用户咨询广州与深圳的AI应用开发实习机会。广州最高匹配岗为91.4分的本地AI应用开发实习生；深圳则有影析科技、硅基绽放等多家垂直Agent",
+      "detail": "{\"query\":\"AI Agent 深圳\",\"count\":3,\"items\":[{\"id\":27,\"topic\":\"检索广深AI应用开发实习岗\",\"summary\":\"用户咨询广州和深圳的AI应用开发实习岗位。广州匹配度最高的为91.4分的AI应用开发实习生岗位；深圳匹配度最高的为90分的Agent方向岗位，另有影析科技、硅基绽放、亿道集团等深圳本地Agent与大模型实习岗位可投。部分未匹配岗位主要受限于城市或缺少Pandas、Golang等技能。\",\"facts\":[\"用户求职意向为广州与深圳的AI应用开发/Agent方向实习生\",\"用户目前技术栈暂缺Pandas和Golang，影响部分岗位投递\"],\"created_at\":\"2026-12-17T00:53:01.618302+08:00\",\"score\":0.6753,\"sim\":0.663},{\"id\":28,\"topic\":\"广深AI应用开发实习岗位推荐评估\",\"summary\":\"用户咨询广州与深圳的AI应用开发实习机会。广州最高匹配岗为91.4分的本地AI应用开发实习生；深圳则有影析科技、硅基绽放等多家垂直Agent",
       "method": "GET",
       "url": "/api/memory/recall?q=AI%20Agent%20%E6%B7%B1%E5%9C%B3&top_k=3",
       "status": 200,
       "expected": [
         200
       ],
-      "ms": 229.3
+      "ms": 274.8
     },
     {
       "id": "BB-084",
@@ -1402,21 +1402,21 @@
     {
       "id": "BB-085",
       "group": "02-read",
-      "name": "GET /api/workbench/similar/881?limit=5",
+      "name": "GET /api/workbench/similar/900?limit=5",
       "passed": true,
-      "detail": "{\"job_id\":881,\"items\":[{\"job_id\":661,\"title\":\"AI 应用实习生\",\"sim\":0.874,\"overlap\":1,\"status\":null,\"replied\":false},{\"job_id\":72,\"title\":\"AI应用开发实习生（Agent 方向）\",\"sim\":0.826,\"overlap\":1,\"status\":null,\"replied\":false},{\"job_id\":394,\"title\":\"AI Agent 开发实习生\",\"sim\":0.805,\"overlap\":1,\"status\":null,\"replied\":false},{\"job_id\":676,\"title\":\"AI应用开发\",\"sim\":0.787,\"overlap\":1,\"status\":null,\"replied\":false},{\"job_id\":673,\"title\":\"AI应用开发实习生（Python+Java双栈）\",\"sim\":0.779,\"overlap\":1,\"status\":null,\"replied\":false}],\"total",
+      "detail": "{\"job_id\":900,\"items\":[],\"total\":0,\"applied\":0,\"replied\":0}",
       "method": "GET",
-      "url": "/api/workbench/similar/881?limit=5",
+      "url": "/api/workbench/similar/900?limit=5",
       "status": 200,
       "expected": [
         200
       ],
-      "ms": 56.9
+      "ms": 48.9
     },
     {
       "id": "BB-086",
       "group": "02-read",
-      "name": "响应结构 /api/workbench/similar/881",
+      "name": "响应结构 /api/workbench/similar/900",
       "passed": true,
       "detail": "keys ok",
       "method": "",
@@ -1430,14 +1430,14 @@
       "group": "02-read",
       "name": "GET /api/advice/search-strategy?resume_id=42",
       "passed": true,
-      "detail": "{\"resume_id\":42,\"matched_at\":\"2026-12-17T00:56:30.728669+08:00\",\"diagnosis\":{\"verdict\":\"方向偏了，补技能解决不了\",\"reason\":\"545 个否决里 108 个卡在必备技能；而能投的 166 个岗位，缺口分散在 8 项不同技能上，没有一项被重复要求 —— 说明你抓来的岗位要求偏高或方向分散，补任何一项都只会改善一两个岗位\"},\"summary\":{\"total\":711,\"pass\":15,\"confirm\":151,\"reject\":545},\"reject_by_rule\":[{\"rule\":\"city\",\"label\":\"城市\",\"count\":484},{\"rule\":\"must_skills\",\"label\":\"必备技能\",\"count\":108},{\"rule\":\"education\",\"label\":\"学历\",\"count\":29},{\"rule\":\"job_nature\",\"label\":\"工作性质\",\"count\":4}],\"fill_resume\":[],\"change_di",
+      "detail": "{\"resume_id\":42,\"matched_at\":\"2026-12-17T21:05:18.444784+08:00\",\"diagnosis\":{\"verdict\":\"有共性缺口，值得补\",\"reason\":\"「Golang」被多个能投的岗位要求，补上这几项能同时改善多个岗位的匹配\"},\"summary\":{\"total\":716,\"pass\":28,\"confirm\":457,\"reject\":231},\"reject_by_rule\":[{\"rule\":\"city\",\"label\":\"城市\",\"count\":105},{\"rule\":\"must_skills\",\"label\":\"必备技能\",\"count\":104},{\"rule\":\"education\",\"label\":\"学历\",\"count\":29},{\"rule\":\"job_nature\",\"label\":\"工作性质\",\"count\":4}],\"fill_resume\":[{\"skill\":\"熟练使用 SQLAlchemy、…\",\"asked_by\":1,\"related\":[{\"name\":\"MySQL\",\"simi",
       "method": "GET",
       "url": "/api/advice/search-strategy?resume_id=42",
       "status": 200,
       "expected": [
         200
       ],
-      "ms": 42.0
+      "ms": 42.9
     },
     {
       "id": "BB-088",
@@ -1456,14 +1456,14 @@
       "group": "02-read",
       "name": "GET /api/radar?limit=10",
       "passed": true,
-      "detail": "{\"pref\":{\"cities\":[\"广州\"],\"nearby_cities\":[\"广州\"],\"graduation_year\":2028,\"edu_level\":\"本科\",\"stage\":\"internship\",\"accept_outsourcing\":false,\"weight_company\":0.45,\"weight_match\":0.35,\"weight_distance\":0.2,\"cities_source\":\"profile\"},\"resume_id\":42,\"total_jobs\":711,\"returned\":10,\"grade_counts\":{\"reachable\":107,\"blocked\":584,\"stretch\":4,\"unknown\":16},\"offtopic\":255,\"blocked_hidden\":584,\"blocked_in_page\":0,\"verdict\":{\"level\":\"warn\",\"text\":\"能投 111 个（达标 107 + 够一够 4），但没有一个来自你设为优先梯队的公司。另有 584 个已排除（255 个方向不对口",
+      "detail": "{\"pref\":{\"cities\":[\"广州\",\"深圳\",\"佛山\"],\"nearby_cities\":[\"广州\"],\"graduation_year\":2028,\"edu_level\":\"本科\",\"stage\":\"internship\",\"accept_outsourcing\":false,\"weight_company\":0.45,\"weight_match\":0.35,\"weight_distance\":0.2,\"cities_source\":\"profile\"},\"resume_id\":42,\"total_jobs\":716,\"returned\":10,\"grade_counts\":{\"blocked\":396,\"reachable\":282,\"stretch\":11,\"unknown\":27},\"offtopic\":260,\"blocked_hidden\":396,\"blocked_in_page\":0,\"verdict\":{\"level\":\"ok\",\"text\":\"能投 293 个（达标 282 + 够一够 11），其中 3 个来自你设为优先梯队的公司。另有 396 个已排除",
       "method": "GET",
       "url": "/api/radar?limit=10",
       "status": 200,
       "expected": [
         200
       ],
-      "ms": 180.4
+      "ms": 353.4
     },
     {
       "id": "BB-090",
@@ -1480,21 +1480,21 @@
     {
       "id": "BB-091",
       "group": "02-read",
-      "name": "GET /api/radar/job/881?resume_id=42",
+      "name": "GET /api/radar/job/900?resume_id=42",
       "passed": true,
-      "detail": "{\"job_id\":881,\"title\":\"AI应用开发实习生（广州）\",\"company\":null,\"city\":\"广州\",\"salary_raw\":null,\"job_nature\":\"实习\",\"edu_level\":\"本科\",\"exp_min\":null,\"exp_max\":null,\"graduate_years\":[2028],\"campus_type\":\"实习\",\"detail_level\":\"full\",\"url\":\"https://example.test/jobs/qa-1797440181\",\"source\":\"manual\",\"must_have_skills\":[\"Python\"],\"company_profile\":null,\"company_score\":{\"score\":50.0,\"tier\":\"T2\",\"label\":\"未知公司\",\"reasons\":[\"没有识别出公司，无法评价；补抓详情页通常就能认出来\"]},\"gate\":{\"grade\":\"reachable\",\"label\":\"达标\",\"offtopic\":false,\"distance\":0",
+      "detail": "{\"job_id\":900,\"title\":\"市场专家-英国市场\",\"company\":\"SHEIN\",\"city\":\"南京\",\"salary_raw\":null,\"job_nature\":null,\"edu_level\":null,\"exp_min\":null,\"exp_max\":null,\"graduate_years\":[],\"campus_type\":null,\"detail_level\":\"digest\",\"url\":\"https://app.mokahr.com/apply/shein/2933#/job/1a1f78f8-8f62-434d-a0ef-19c48e5f978e\",\"source\":\"careers\",\"must_have_skills\":[],\"company_profile\":{\"name\":\"希音\",\"parent\":null,\"industry\":\"跨境电商\",\"nature\":\"民企\",\"tags\":[\"大厂\",\"跨境电商\"],\"note\":null,\"source\":\"seed\"},\"company_score\":{\"score\":47.0,\"t",
       "method": "GET",
-      "url": "/api/radar/job/881?resume_id=42",
+      "url": "/api/radar/job/900?resume_id=42",
       "status": 200,
       "expected": [
         200
       ],
-      "ms": 119.8
+      "ms": 24.0
     },
     {
       "id": "BB-092",
       "group": "02-read",
-      "name": "响应结构 /api/radar/job/881",
+      "name": "响应结构 /api/radar/job/900",
       "passed": true,
       "detail": "keys ok",
       "method": "",
@@ -1515,7 +1515,7 @@
       "expected": [
         200
       ],
-      "ms": 9.8
+      "ms": 13.1
     },
     {
       "id": "BB-094",
@@ -1534,14 +1534,14 @@
       "group": "02-read",
       "name": "GET /api/radar/plan?resume_id=42",
       "passed": true,
-      "detail": "{\"stage\":\"internship\",\"cities\":[\"广州\"],\"cities_source\":\"profile\",\"nearby_cities\":[\"广州\"],\"keywords\":[{\"q\":\"Java 实习生\",\"why\":\"简历方向是 Java，实习岗标题多写「Java 实习生」\",\"priority\":1},{\"q\":\"Python 实习生\",\"why\":\"简历方向是 Python，实习岗标题多写「Python 实习生」\",\"priority\":1},{\"q\":\"后端开发实习生\",\"why\":\"方向词比框架名命中多，且不限定语言\",\"priority\":2},{\"q\":\"软件开发实习生\",\"why\":\"制造业公司常用这个写法，不写具体技术栈\",\"priority\":3},{\"q\":\"软件测试实习生\",\"why\":\"门槛通常低于开发岗，可作为保底通道\",\"priority\":4}],\"seed_urls\":[{\"platform\":\"boss\",\"label\":\"BOSS直聘\",\"city\":\"广州\",\"url\":\"https://www.zhipin.com/we",
+      "detail": "{\"stage\":\"internship\",\"cities\":[\"广州\",\"深圳\",\"佛山\"],\"cities_source\":\"profile\",\"nearby_cities\":[\"广州\"],\"keywords\":[{\"q\":\"Java 实习生\",\"why\":\"简历方向是 Java，实习岗标题多写「Java 实习生」\",\"priority\":1},{\"q\":\"Python 实习生\",\"why\":\"简历方向是 Python，实习岗标题多写「Python 实习生」\",\"priority\":1},{\"q\":\"后端开发实习生\",\"why\":\"方向词比框架名命中多，且不限定语言\",\"priority\":2},{\"q\":\"软件开发实习生\",\"why\":\"制造业公司常用这个写法，不写具体技术栈\",\"priority\":3},{\"q\":\"软件测试实习生\",\"why\":\"门槛通常低于开发岗，可作为保底通道\",\"priority\":4}],\"seed_urls\":[{\"platform\":\"boss\",\"label\":\"BOSS直聘\",\"city\":\"广州\",\"url\":\"https://www.zhi",
       "method": "GET",
       "url": "/api/radar/plan?resume_id=42",
       "status": 200,
       "expected": [
         200
       ],
-      "ms": 9.0
+      "ms": 11.7
     },
     {
       "id": "BB-096",
@@ -1567,7 +1567,7 @@
       "expected": [
         200
       ],
-      "ms": 1.4
+      "ms": 1.8
     },
     {
       "id": "BB-098",
@@ -1586,14 +1586,14 @@
       "group": "02-read",
       "name": "GET /api/discover/sources",
       "passed": true,
-      "detail": "{\"count\":29,\"items\":[{\"id\":495,\"company_key\":null,\"name\":\"第四范式\",\"url\":\"https://app.mokahr.com/apply/4paradigm/5072\",\"adapter\":\"moka\",\"enabled\":true,\"last_run_at\":null,\"last_status\":null,\"last_error\":null,\"last_found\":null,\"note\":\"Autopilot 2026-12-15：外企/小众科技，含大湾区或远程岗位\"},{\"id\":496,\"company_key\":null,\"name\":\"大疆 DJI\",\"url\":\"https://app.mokahr.com/apply/dji/170070\",\"adapter\":\"moka\",\"enabled\":true,\"last_run_at\":null,\"last_status\":null,\"last_error\":null,\"last_found\":null,\"note\":\"Moka ATS；2026-12-15 Au",
+      "detail": "{\"count\":31,\"items\":[{\"id\":563,\"company_key\":null,\"name\":\"第四范式\",\"url\":\"https://app.mokahr.com/apply/4paradigm/5072\",\"adapter\":\"moka\",\"enabled\":true,\"last_run_at\":\"2026-12-17 20:59:28.145833+08:00\",\"last_status\":\"ok\",\"last_error\":null,\"last_found\":2,\"note\":\"Autopilot 2026-12-15：外企/小众科技，含大湾区或远程岗位\"},{\"id\":564,\"company_key\":null,\"name\":\"大疆 DJI\",\"url\":\"https://app.mokahr.com/apply/dji/170070\",\"adapter\":\"moka\",\"enabled\":true,\"last_run_at\":\"2026-12-17 21:01:30.694706+08:00\",\"last_status\":\"ok\",\"last_err",
       "method": "GET",
       "url": "/api/discover/sources",
       "status": 200,
       "expected": [
         200
       ],
-      "ms": 4.7
+      "ms": 8.5
     },
     {
       "id": "BB-100",
@@ -1612,14 +1612,14 @@
       "group": "02-read",
       "name": "GET /api/discover/runs?limit=5",
       "passed": true,
-      "detail": "{\"count\":5,\"items\":[{\"id\":72,\"started_at\":\"2026-12-16 22:02:51.812536+08:00\",\"finished_at\":\"2026-12-16 22:03:42.329258+08:00\",\"status\":\"done\",\"trigger\":\"queue\",\"sources_checked\":26,\"jobs_found\":86,\"jobs_new\":0,\"urgent_count\":0,\"elapsed_ms\":50600,\"error\":null,\"summary\":{\"run_id\":72,\"failures\":[{\"reason\":\"解析异常：Moka 页面没有内嵌岗位列表（可能全部岗位已关闭）\",\"source\":\"YY\"},{\"reason\":\"解析异常：Moka 页面没有内嵌岗位列表（可能全部岗位已关闭）\",\"source\":\"文远知行 WeRide\"},{\"reason\":\"解析异常：Moka 页面没有内嵌岗位列表（可能全部岗位已关闭）\",\"source\":\"Anker 安克创新\"},{\"reason\":\"解",
+      "detail": "{\"count\":5,\"items\":[{\"id\":79,\"started_at\":\"2026-12-17 20:57:56.961170+08:00\",\"finished_at\":null,\"status\":\"running\",\"trigger\":\"queue\",\"sources_checked\":0,\"jobs_found\":0,\"jobs_new\":0,\"urgent_count\":0,\"elapsed_ms\":null,\"error\":null,\"summary\":null},{\"id\":72,\"started_at\":\"2026-12-16 22:02:51.812536+08:00\",\"finished_at\":\"2026-12-16 22:03:42.329258+08:00\",\"status\":\"done\",\"trigger\":\"queue\",\"sources_checked\":26,\"jobs_found\":86,\"jobs_new\":0,\"urgent_count\":0,\"elapsed_ms\":50600,\"error\":null,\"summary\":{\"run_",
       "method": "GET",
       "url": "/api/discover/runs?limit=5",
       "status": 200,
       "expected": [
         200
       ],
-      "ms": 5.1
+      "ms": 4.9
     },
     {
       "id": "BB-102",
@@ -1638,14 +1638,14 @@
       "group": "02-read",
       "name": "GET /api/tasks?limit=10",
       "passed": true,
-      "detail": "{\"count\":10,\"running\":0,\"pending\":0,\"items\":[{\"id\":340,\"type\":\"agent_run\",\"status\":\"done\",\"progress\":\"完成\",\"error\":null,\"attempts\":1,\"max_attempts\":2,\"created_at\":\"2026-12-17 13:01:34.997756+08:00\",\"started_at\":\"2026-12-17 13:01:35.008197+08:00\",\"finished_at\":\"2026-12-17 13:01:35.273127+08:00\",\"payload\":{\"trigger\":\"schedule\"}},{\"id\":339,\"type\":\"agent_plan_execute\",\"status\":\"done\",\"progress\":\"完成\",\"error\":null,\"attempts\":1,\"max_attempts\":1,\"created_at\":\"2026-12-17 11:12:35.679471+08:00\",\"started_at",
+      "detail": "{\"count\":10,\"running\":0,\"pending\":0,\"items\":[{\"id\":379,\"type\":\"parse_resume\",\"status\":\"failed\",\"progress\":null,\"error\":\"QA 环境清理：挂起的 agent_run 堵住 worker\",\"attempts\":0,\"max_attempts\":2,\"created_at\":\"2026-12-17 21:05:19.976478+08:00\",\"started_at\":null,\"finished_at\":null,\"payload\":{\"path\":\"D:\\\\Users\\\\32239\\\\agent\\\\rag-求职\\\\data\\\\uploads\\\\a3989126344744ef800dbc88bf7e7448.docx\",\"resume_id\":54}},{\"id\":378,\"type\":\"agent_run\",\"status\":\"failed\",\"progress\":null,\"error\":\"QA 环境清理：挂起的 agent_run 堵住 worker\",\"att",
       "method": "GET",
       "url": "/api/tasks?limit=10",
       "status": 200,
       "expected": [
         200
       ],
-      "ms": 1.7
+      "ms": 2.9
     },
     {
       "id": "BB-104",
@@ -1671,7 +1671,7 @@
       "expected": [
         200
       ],
-      "ms": 11.1
+      "ms": 15.6
     },
     {
       "id": "BB-106",
@@ -1690,14 +1690,14 @@
       "group": "02-read",
       "name": "GET /api/autopilot/goal",
       "passed": true,
-      "detail": "{\"enabled\":true,\"require_approval\":false,\"max_keywords\":8,\"pages_per_keyword\":3,\"resume_id\":null,\"keywords\":[\"AI Agent 实习\",\"智能体开发 实习\",\"大模型应用开发 实习\",\"全栈开发 实习\",\"软件测试 实习\",\"测试开发 实习\",\"AI应用开发 实习\",\"全栈工程师 实习\"],\"cities\":[\"广州\",\"深圳\",\"佛山\"],\"daily_greet\":30,\"min_fit\":55.0,\"accept_internship\":true,\"accept_outsourcing\":false,\"exclude_title_words\":[],\"exclude_companies\":[],\"greet_style\":\"简洁真诚，突出与岗位最相关的 1-2 项经历，不超过 80 字\",\"interval_min\":120,\"updated_at\":\"2026-12-17T00:34:26.616798+08:00\"}",
+      "detail": "{\"enabled\":false,\"require_approval\":false,\"max_keywords\":8,\"pages_per_keyword\":3,\"resume_id\":null,\"keywords\":[\"AI Agent 实习\",\"智能体开发 实习\",\"大模型应用开发 实习\",\"全栈开发 实习\",\"软件测试 实习\",\"测试开发 实习\",\"AI应用开发 实习\",\"全栈工程师 实习\"],\"cities\":[\"广州\",\"深圳\",\"佛山\"],\"daily_greet\":30,\"min_fit\":55.0,\"accept_internship\":true,\"accept_outsourcing\":false,\"exclude_title_words\":[],\"exclude_companies\":[],\"greet_style\":\"简洁真诚，突出与岗位最相关的 1-2 项经历，不超过 80 字\",\"interval_min\":120,\"updated_at\":\"2026-12-17T13:52:01.912113+08:00\"}",
       "method": "GET",
       "url": "/api/autopilot/goal",
       "status": 200,
       "expected": [
         200
       ],
-      "ms": 4.4
+      "ms": 3.6
     },
     {
       "id": "BB-108",
@@ -1716,14 +1716,14 @@
       "group": "02-read",
       "name": "GET /api/autopilot/plan",
       "passed": true,
-      "detail": "{\"enabled\":true,\"keywords\":[\"AI Agent 实习\",\"全栈工程师 实习\",\"全栈开发 实习\",\"大模型应用开发 实习\",\"测试工程师 实习\",\"软件测试 实习\"],\"cities\":[\"佛山\",\"深圳\"],\"missions\":[{\"id\":3,\"city\":\"佛山\",\"direction\":\"AI Agent/软件测试/全栈开发/智\",\"target\":10,\"sent\":1,\"remaining\":9},{\"id\":2,\"city\":\"深圳\",\"direction\":\"AI Agent/软件测试/全栈开发/智\",\"target\":10,\"sent\":7,\"remaining\":3},{\"id\":1,\"city\":\"广州\",\"direction\":\"AI Agent/软件测试/全栈开发/智\",\"target\":10,\"sent\":7,\"remaining\":0}],\"search_tasks\":[{\"platform\":\"boss\",\"city\":\"佛山\",\"keyword\":\"AI Agent 实习\",\"url\":\"https://www.zhipi",
+      "detail": "{\"enabled\":false,\"keywords\":[\"AI Agent 实习\",\"全栈工程师 实习\",\"全栈开发 实习\",\"大模型应用开发 实习\",\"测试工程师 实习\",\"软件测试 实习\"],\"cities\":[\"佛山\",\"深圳\"],\"missions\":[{\"id\":3,\"city\":\"佛山\",\"direction\":\"AI Agent/软件测试/全栈开发/智\",\"target\":10,\"sent\":1,\"remaining\":8},{\"id\":2,\"city\":\"深圳\",\"direction\":\"AI Agent/软件测试/全栈开发/智\",\"target\":10,\"sent\":7,\"remaining\":3},{\"id\":1,\"city\":\"广州\",\"direction\":\"AI Agent/软件测试/全栈开发/智\",\"target\":10,\"sent\":7,\"remaining\":0}],\"search_tasks\":[{\"platform\":\"boss\",\"city\":\"佛山\",\"keyword\":\"AI Agent 实习\",\"url\":\"https://www.zhip",
       "method": "GET",
       "url": "/api/autopilot/plan",
       "status": 200,
       "expected": [
         200
       ],
-      "ms": 17.6
+      "ms": 31.4
     },
     {
       "id": "BB-110",
@@ -1749,7 +1749,7 @@
       "expected": [
         200
       ],
-      "ms": 3.1
+      "ms": 4.3
     },
     {
       "id": "BB-112",
@@ -1775,7 +1775,7 @@
       "expected": [
         200
       ],
-      "ms": 2.2
+      "ms": 3.8
     },
     {
       "id": "BB-114",
@@ -1794,14 +1794,14 @@
       "group": "02-read",
       "name": "GET /api/autopilot/missions",
       "passed": true,
-      "detail": "{\"items\":[{\"id\":3,\"text\":\"在boss上面帮我找agent 或者全栈开发 智能体开发 软件测试的实习 打招呼30个 三个城市都可以 广州 深圳 佛山\",\"city\":\"佛山\",\"direction\":\"AI Agent/软件测试/全栈开发/智\",\"match_terms\":[\"agent\",\"智能体\",\"ai应用\",\"大模型\",\"llm\",\"aigc\",\"ai开发\",\"ai工程\",\"rag\",\"测试\",\"qa\",\"质量\",\"测开\",\"全栈\",\"前后端\",\"full stack\"],\"search_terms\":[\"AI Agent 实习\",\"大模型应用开发 实习\",\"软件测试 实习\",\"测试工程师 实习\",\"全栈开发 实习\",\"全栈工程师 实习\"],\"target\":10,\"status\":\"active\",\"rounds\":22,\"last_round_at\":\"2026-12-17T13:01:35.263476+08:00\",\"note\":\"本轮从库里选出 0 个；还差 9 个\",\"created_at\":\"2026-12-15T22:29:25.8810",
+      "detail": "{\"items\":[{\"id\":3,\"text\":\"在boss上面帮我找agent 或者全栈开发 智能体开发 软件测试的实习 打招呼30个 三个城市都可以 广州 深圳 佛山\",\"city\":\"佛山\",\"direction\":\"AI Agent/软件测试/全栈开发/智\",\"match_terms\":[\"agent\",\"智能体\",\"ai应用\",\"大模型\",\"llm\",\"aigc\",\"ai开发\",\"ai工程\",\"rag\",\"测试\",\"qa\",\"质量\",\"测开\",\"全栈\",\"前后端\",\"full stack\"],\"search_terms\":[\"AI Agent 实习\",\"大模型应用开发 实习\",\"软件测试 实习\",\"测试工程师 实习\",\"全栈开发 实习\",\"全栈工程师 实习\"],\"target\":10,\"status\":\"active\",\"rounds\":26,\"last_round_at\":\"2026-12-17T21:04:26.286403+08:00\",\"note\":\"本轮从库里选出 0 个；还差 8 个\",\"created_at\":\"2026-12-15T22:29:25.8810",
       "method": "GET",
       "url": "/api/autopilot/missions",
       "status": 200,
       "expected": [
         200
       ],
-      "ms": 4.9
+      "ms": 7.4
     },
     {
       "id": "BB-116",
@@ -1820,14 +1820,14 @@
       "group": "02-read",
       "name": "GET /api/autopilot/ext/poll",
       "passed": true,
-      "detail": "{\"run\":false,\"actions\":false,\"legacy\":false}",
+      "detail": "{\"run\":false,\"actions\":true,\"legacy\":false}",
       "method": "GET",
       "url": "/api/autopilot/ext/poll",
       "status": 200,
       "expected": [
         200
       ],
-      "ms": 5.8
+      "ms": 8.2
     },
     {
       "id": "BB-118",
@@ -1846,14 +1846,14 @@
       "group": "02-read",
       "name": "GET /api/autopilot/settings",
       "passed": true,
-      "detail": "{\"goal\":{\"enabled\":true,\"require_approval\":false,\"max_keywords\":8,\"pages_per_keyword\":3,\"resume_id\":null,\"keywords\":[\"AI Agent 实习\",\"智能体开发 实习\",\"大模型应用开发 实习\",\"全栈开发 实习\",\"软件测试 实习\",\"测试开发 实习\",\"AI应用开发 实习\",\"全栈工程师 实习\"],\"cities\":[\"广州\",\"深圳\",\"佛山\"],\"daily_greet\":30,\"min_fit\":55.0,\"accept_internship\":true,\"accept_outsourcing\":false,\"exclude_title_words\":[],\"exclude_companies\":[],\"greet_style\":\"简洁真诚，突出与岗位最相关的 1-2 项经历，不超过 80 字\",\"interval_min\":120,\"updated_at\":\"2026-12-17T00:34:26.616798+08:00\"},\"today\":{},\"effec",
+      "detail": "{\"goal\":{\"enabled\":false,\"require_approval\":false,\"max_keywords\":8,\"pages_per_keyword\":3,\"resume_id\":null,\"keywords\":[\"AI Agent 实习\",\"智能体开发 实习\",\"大模型应用开发 实习\",\"全栈开发 实习\",\"软件测试 实习\",\"测试开发 实习\",\"AI应用开发 实习\",\"全栈工程师 实习\"],\"cities\":[\"广州\",\"深圳\",\"佛山\"],\"daily_greet\":30,\"min_fit\":55.0,\"accept_internship\":true,\"accept_outsourcing\":false,\"exclude_title_words\":[],\"exclude_companies\":[],\"greet_style\":\"简洁真诚，突出与岗位最相关的 1-2 项经历，不超过 80 字\",\"interval_min\":120,\"updated_at\":\"2026-12-17T13:52:01.912113+08:00\"},\"today\":{},\"effe",
       "method": "GET",
       "url": "/api/autopilot/settings",
       "status": 200,
       "expected": [
         200
       ],
-      "ms": 3.4
+      "ms": 4.6
     },
     {
       "id": "BB-120",
@@ -1872,14 +1872,14 @@
       "group": "02-read",
       "name": "GET /api/autopilot/dashboard?limit=10",
       "passed": true,
-      "detail": "{\"goal\":{\"enabled\":true,\"require_approval\":false,\"max_keywords\":8,\"pages_per_keyword\":3,\"resume_id\":null,\"keywords\":[\"AI Agent 实习\",\"智能体开发 实习\",\"大模型应用开发 实习\",\"全栈开发 实习\",\"软件测试 实习\",\"测试开发 实习\",\"AI应用开发 实习\",\"全栈工程师 实习\"],\"cities\":[\"广州\",\"深圳\",\"佛山\"],\"daily_greet\":30,\"min_fit\":55.0,\"accept_internship\":true,\"accept_outsourcing\":false,\"exclude_title_words\":[],\"exclude_companies\":[],\"greet_style\":\"简洁真诚，突出与岗位最相关的 1-2 项经历，不超过 80 字\",\"interval_min\":120,\"updated_at\":\"2026-12-17T00:34:26.616798+08:00\"},\"effective\":{\"dai",
+      "detail": "{\"goal\":{\"enabled\":false,\"require_approval\":false,\"max_keywords\":8,\"pages_per_keyword\":3,\"resume_id\":null,\"keywords\":[\"AI Agent 实习\",\"智能体开发 实习\",\"大模型应用开发 实习\",\"全栈开发 实习\",\"软件测试 实习\",\"测试开发 实习\",\"AI应用开发 实习\",\"全栈工程师 实习\"],\"cities\":[\"广州\",\"深圳\",\"佛山\"],\"daily_greet\":30,\"min_fit\":55.0,\"accept_internship\":true,\"accept_outsourcing\":false,\"exclude_title_words\":[],\"exclude_companies\":[],\"greet_style\":\"简洁真诚，突出与岗位最相关的 1-2 项经历，不超过 80 字\",\"interval_min\":120,\"updated_at\":\"2026-12-17T13:52:01.912113+08:00\"},\"effective\":{\"da",
       "method": "GET",
       "url": "/api/autopilot/dashboard?limit=10",
       "status": 200,
       "expected": [
         200
       ],
-      "ms": 11.0
+      "ms": 15.9
     },
     {
       "id": "BB-122",
@@ -1898,14 +1898,14 @@
       "group": "02-read",
       "name": "GET /api/autopilot/live?after=0",
       "passed": true,
-      "detail": "{\"events\":[{\"id\":292,\"at\":\"2026-12-16T20:59:39.263005+08:00\",\"source\":\"extension\",\"stage\":null,\"level\":\"info\",\"text\":\"深圳「AI Agent 实习」新增 0/15（页面在后台被隐藏，BOSS 不会加载更多岗位（需要可见窗口））\",\"data\":{}},{\"id\":293,\"at\":\"2026-12-16T20:59:48.502124+08:00\",\"source\":\"extension\",\"stage\":null,\"level\":\"info\",\"text\":\"深圳「大模型应用开发 实习」新增 0/15（页面在后台被隐藏，BOSS 不会加载更多岗位（需要可见窗口））\",\"data\":{}},{\"id\":294,\"at\":\"2026-12-16T21:00:01.437078+08:00\",\"source\":\"extension\",\"stage\":null,\"level\":\"info\",\"text\":\"深圳「软件测试 实习」新增 0/15（页面在后台被隐藏，BOSS 不会",
+      "detail": "{\"events\":[{\"id\":319,\"at\":\"2026-12-16T23:07:13.413381+08:00\",\"source\":\"extension\",\"stage\":null,\"level\":\"info\",\"text\":\"佛山「软件测试 实习」新增 0/15（页面在后台被隐藏，BOSS 不会加载更多岗位（需要可见窗口））\",\"data\":{}},{\"id\":320,\"at\":\"2026-12-16T23:08:26.883416+08:00\",\"source\":\"extension\",\"stage\":null,\"level\":\"info\",\"text\":\"佛山「测试工程师 实习」新增 0/15（页面在后台被隐藏，BOSS 不会加载更多岗位（需要可见窗口））\",\"data\":{}},{\"id\":321,\"at\":\"2026-12-16T23:10:57.396738+08:00\",\"source\":\"extension\",\"stage\":null,\"level\":\"info\",\"text\":\"佛山「全栈开发 实习」新增 0/15（页面在后台被隐藏，BOSS 不会加载更多岗位",
       "method": "GET",
       "url": "/api/autopilot/live?after=0",
       "status": 200,
       "expected": [
         200
       ],
-      "ms": 7.8
+      "ms": 14.2
     },
     {
       "id": "BB-124",
@@ -1931,7 +1931,7 @@
       "expected": [
         200
       ],
-      "ms": 3.2
+      "ms": 4.5
     },
     {
       "id": "BB-126",
@@ -1948,21 +1948,21 @@
     {
       "id": "BB-127",
       "group": "02-read",
-      "name": "GET /api/autopilot/agent/why/881",
+      "name": "GET /api/autopilot/agent/why/900",
       "passed": true,
       "detail": "{\"ok\":true,\"data\":null,\"observation\":\"这个岗位 Autopilot 还没判断过\",\"error\":null}",
       "method": "GET",
-      "url": "/api/autopilot/agent/why/881",
+      "url": "/api/autopilot/agent/why/900",
       "status": 200,
       "expected": [
         200
       ],
-      "ms": 3.7
+      "ms": 5.4
     },
     {
       "id": "BB-128",
       "group": "02-read",
-      "name": "响应结构 /api/autopilot/agent/why/881",
+      "name": "响应结构 /api/autopilot/agent/why/900",
       "passed": true,
       "detail": "keys ok",
       "method": "",
@@ -1976,14 +1976,14 @@
       "group": "02-read",
       "name": "GET /api/agent/status",
       "passed": true,
-      "detail": "{\"lock\":{\"running\":false,\"holder\":null,\"until\":null},\"pending_actions\":0,\"boss\":{\"platform\":\"boss\",\"cooling\":false,\"cooldown_until\":null,\"last_risk_at\":null,\"risk_note\":null,\"req_today\":0},\"legacy\":false}",
+      "detail": "{\"lock\":{\"running\":true,\"holder\":\"r1797512666-ed00\",\"until\":\"2026-12-17T21:44:26.084492+08:00\"},\"pending_actions\":1,\"boss\":{\"platform\":\"boss\",\"cooling\":false,\"cooldown_until\":null,\"last_risk_at\":null,\"risk_note\":null,\"req_today\":0},\"legacy\":false}",
       "method": "GET",
       "url": "/api/agent/status",
       "status": 200,
       "expected": [
         200
       ],
-      "ms": 5.4
+      "ms": 8.4
     },
     {
       "id": "BB-130",
@@ -2009,7 +2009,7 @@
       "expected": [
         404
       ],
-      "ms": 1.8
+      "ms": 2.5
     },
     {
       "id": "BB-132",
@@ -2023,7 +2023,7 @@
       "expected": [
         404
       ],
-      "ms": 1.2
+      "ms": 2.5
     },
     {
       "id": "BB-133",
@@ -2037,7 +2037,7 @@
       "expected": [
         404
       ],
-      "ms": 1.6
+      "ms": 1.9
     },
     {
       "id": "BB-134",
@@ -2051,7 +2051,7 @@
       "expected": [
         404
       ],
-      "ms": 2.6
+      "ms": 3.7
     },
     {
       "id": "BB-135",
@@ -2065,7 +2065,7 @@
       "expected": [
         404
       ],
-      "ms": 1.4
+      "ms": 2.1
     },
     {
       "id": "BB-136",
@@ -2079,7 +2079,7 @@
       "expected": [
         404
       ],
-      "ms": 1.5
+      "ms": 3.3
     },
     {
       "id": "BB-137",
@@ -2093,7 +2093,7 @@
       "expected": [
         404
       ],
-      "ms": 1.6
+      "ms": 2.8
     },
     {
       "id": "BB-138",
@@ -2107,7 +2107,7 @@
       "expected": [
         404
       ],
-      "ms": 12.4
+      "ms": 18.7
     },
     {
       "id": "BB-139",
@@ -2121,7 +2121,7 @@
       "expected": [
         200
       ],
-      "ms": 2.0
+      "ms": 3.9
     },
     {
       "id": "BB-140",
@@ -2137,7 +2137,7 @@
         400,
         422
       ],
-      "ms": 9.6
+      "ms": 4.4
     },
     {
       "id": "BB-141",
@@ -2179,7 +2179,7 @@
       "expected": [
         422
       ],
-      "ms": 0.7
+      "ms": 0.9
     },
     {
       "id": "BB-144",
@@ -2193,7 +2193,7 @@
       "expected": [
         422
       ],
-      "ms": 0.6
+      "ms": 1.2
     },
     {
       "id": "BB-145",
@@ -2207,7 +2207,7 @@
       "expected": [
         400
       ],
-      "ms": 0.7
+      "ms": 1.5
     },
     {
       "id": "BB-146",
@@ -2221,7 +2221,7 @@
       "expected": [
         400
       ],
-      "ms": 0.7
+      "ms": 1.2
     },
     {
       "id": "BB-147",
@@ -2235,7 +2235,7 @@
       "expected": [
         400
       ],
-      "ms": 0.7
+      "ms": 1.0
     },
     {
       "id": "BB-148",
@@ -2264,7 +2264,7 @@
         200,
         422
       ],
-      "ms": 1.8
+      "ms": 3.0
     },
     {
       "id": "BB-150",
@@ -2278,7 +2278,7 @@
       "expected": [
         404
       ],
-      "ms": 1.3
+      "ms": 2.8
     },
     {
       "id": "BB-151",
@@ -2293,7 +2293,7 @@
         400,
         422
       ],
-      "ms": 1.0
+      "ms": 1.9
     },
     {
       "id": "BB-152",
@@ -2307,7 +2307,7 @@
       "expected": [
         422
       ],
-      "ms": 1.3
+      "ms": 1.7
     },
     {
       "id": "BB-153",
@@ -2321,7 +2321,7 @@
       "expected": [
         422
       ],
-      "ms": 0.7
+      "ms": 1.6
     },
     {
       "id": "BB-154",
@@ -2336,7 +2336,7 @@
         400,
         422
       ],
-      "ms": 1.1
+      "ms": 2.2
     },
     {
       "id": "BB-155",
@@ -2351,7 +2351,7 @@
         400,
         422
       ],
-      "ms": 0.8
+      "ms": 1.9
     },
     {
       "id": "BB-156",
@@ -2366,7 +2366,7 @@
         400,
         422
       ],
-      "ms": 0.9
+      "ms": 1.4
     },
     {
       "id": "BB-157",
@@ -2380,7 +2380,7 @@
       "expected": [
         422
       ],
-      "ms": 0.8
+      "ms": 1.2
     },
     {
       "id": "BB-158",
@@ -2397,7 +2397,7 @@
         422,
         503
       ],
-      "ms": 8.8
+      "ms": 3.4
     },
     {
       "id": "BB-159",
@@ -2411,7 +2411,7 @@
       "expected": [
         404
       ],
-      "ms": 2.0
+      "ms": 2.8
     },
     {
       "id": "BB-160",
@@ -2425,7 +2425,7 @@
       "expected": [
         422
       ],
-      "ms": 0.9
+      "ms": 1.9
     },
     {
       "id": "BB-161",
@@ -2439,7 +2439,7 @@
       "expected": [
         404
       ],
-      "ms": 1.6
+      "ms": 3.1
     },
     {
       "id": "BB-162",
@@ -2453,7 +2453,7 @@
       "expected": [
         400
       ],
-      "ms": 1.3
+      "ms": 1.8
     },
     {
       "id": "BB-163",
@@ -2467,7 +2467,7 @@
       "expected": [
         400
       ],
-      "ms": 1.6
+      "ms": 2.8
     },
     {
       "id": "BB-164",
@@ -2482,7 +2482,7 @@
         400,
         422
       ],
-      "ms": 1.0
+      "ms": 2.1
     },
     {
       "id": "BB-165",
@@ -2496,7 +2496,7 @@
       "expected": [
         400
       ],
-      "ms": 1.0
+      "ms": 2.4
     },
     {
       "id": "BB-166",
@@ -2510,7 +2510,7 @@
       "expected": [
         400
       ],
-      "ms": 0.8
+      "ms": 1.9
     },
     {
       "id": "BB-167",
@@ -2524,7 +2524,7 @@
       "expected": [
         400
       ],
-      "ms": 1.0
+      "ms": 1.4
     },
     {
       "id": "BB-168",
@@ -2538,7 +2538,7 @@
       "expected": [
         404
       ],
-      "ms": 3.6
+      "ms": 2.7
     },
     {
       "id": "BB-169",
@@ -2552,7 +2552,7 @@
       "expected": [
         400
       ],
-      "ms": 1.1
+      "ms": 1.8
     },
     {
       "id": "BB-170",
@@ -2566,7 +2566,7 @@
       "expected": [
         400
       ],
-      "ms": 1.3
+      "ms": 1.8
     },
     {
       "id": "BB-171",
@@ -2580,7 +2580,7 @@
       "expected": [
         400
       ],
-      "ms": 1.0
+      "ms": 2.5
     },
     {
       "id": "BB-172",
@@ -2594,7 +2594,7 @@
       "expected": [
         404
       ],
-      "ms": 1.4
+      "ms": 2.6
     },
     {
       "id": "BB-173",
@@ -2608,7 +2608,7 @@
       "expected": [
         404
       ],
-      "ms": 1.7
+      "ms": 3.5
     },
     {
       "id": "BB-174",
@@ -2622,7 +2622,7 @@
       "expected": [
         400
       ],
-      "ms": 0.8
+      "ms": 1.6
     },
     {
       "id": "BB-175",
@@ -2637,7 +2637,7 @@
         200,
         422
       ],
-      "ms": 1.1
+      "ms": 1.7
     },
     {
       "id": "BB-176",
@@ -2651,7 +2651,7 @@
       "expected": [
         422
       ],
-      "ms": 1.0
+      "ms": 1.8
     },
     {
       "id": "BB-177",
@@ -2666,7 +2666,7 @@
         400,
         422
       ],
-      "ms": 2.1
+      "ms": 3.3
     },
     {
       "id": "BB-178",
@@ -2680,7 +2680,7 @@
       "expected": [
         404
       ],
-      "ms": 3.1
+      "ms": 3.2
     },
     {
       "id": "BB-179",
@@ -2695,7 +2695,7 @@
         200,
         404
       ],
-      "ms": 1.9
+      "ms": 2.9
     },
     {
       "id": "BB-180",
@@ -2710,7 +2710,7 @@
         200,
         404
       ],
-      "ms": 2.0
+      "ms": 5.5
     },
     {
       "id": "BB-181",
@@ -2725,7 +2725,7 @@
         200,
         404
       ],
-      "ms": 2.3
+      "ms": 3.1
     },
     {
       "id": "BB-182",
@@ -2740,7 +2740,7 @@
         400,
         422
       ],
-      "ms": 1.7
+      "ms": 2.6
     },
     {
       "id": "BB-183",
@@ -2754,7 +2754,7 @@
       "expected": [
         400
       ],
-      "ms": 1.0
+      "ms": 1.5
     },
     {
       "id": "BB-184",
@@ -2768,21 +2768,21 @@
       "expected": [
         400
       ],
-      "ms": 0.9
+      "ms": 1.8
     },
     {
       "id": "BB-185",
       "group": "03-negative",
       "name": "上传伪造 docx 异步收录（后续解析应失败）",
       "passed": true,
-      "detail": "{\"resume_id\":51,\"status\":\"pending\",\"reused\":false}",
+      "detail": "{\"resume_id\":55,\"status\":\"pending\",\"reused\":false}",
       "method": "POST",
       "url": "/api/resumes/upload",
       "status": 200,
       "expected": [
         200
       ],
-      "ms": 12.9
+      "ms": 8.5
     },
     {
       "id": "BB-186",
@@ -2844,7 +2844,7 @@
       "expected": [
         422
       ],
-      "ms": 2.3
+      "ms": 1.6
     },
     {
       "id": "BB-191",
@@ -2859,7 +2859,7 @@
         200,
         400
       ],
-      "ms": 5.2
+      "ms": 3.3
     },
     {
       "id": "BB-192",
@@ -2878,7 +2878,7 @@
       "group": "04-security",
       "name": "chat 处理 script 标签（不崩）",
       "passed": true,
-      "detail": "{\"conversation_id\":1063,\"reply\":\"我不执行脚本代码哦。咱们聊聊求职吧，你目前在看广州的实习，有什么想找的方向吗？\",\"jobs\":[],\"slots\":{},\"steps\":[\"理解你的需求…\",\"意图：（沿用之前）\"],\"timings\":[{\"label\":\"理解你的需求…\",\"elapsed_ms\":10,\"step_ms\":10},{\"label\":\"意图：（沿用之前）\",\"elapsed_ms\":7073,\"step_ms\":7062}],\"trace\":{\"route\":\"chat\",\"degraded\":[],\"intent_source\":null},\"direction_hits\":null,\"intent\":\"\"}",
+      "detail": "{\"conversation_id\":1077,\"reply\":\"这看起来像是一段测试代码。我是求职助手，想找什么方向的实习岗位可以随时告诉我！\",\"jobs\":[],\"slots\":{},\"steps\":[\"理解你的需求…\",\"意图：（沿用之前）\"],\"timings\":[{\"label\":\"理解你的需求…\",\"elapsed_ms\":9,\"step_ms\":9},{\"label\":\"意图：（沿用之前）\",\"elapsed_ms\":112,\"step_ms\":103}],\"trace\":{\"route\":\"chat\",\"degraded\":[],\"intent_source\":null},\"direction_hits\":null,\"intent\":\"\"}",
       "method": "POST",
       "url": "/api/chat",
       "status": 200,
@@ -2887,7 +2887,7 @@
         400,
         503
       ],
-      "ms": 7075.6
+      "ms": 115.3
     },
     {
       "id": "BB-194",
@@ -2906,7 +2906,7 @@
       "group": "05-performance",
       "name": "性能 /health 5 次均 200",
       "passed": true,
-      "detail": "p50=1.1ms max=2.1ms",
+      "detail": "p50=1.5ms max=2.1ms",
       "method": "",
       "url": "",
       "status": null,
@@ -2918,7 +2918,7 @@
       "group": "05-performance",
       "name": "性能 / 5 次均 200",
       "passed": true,
-      "detail": "p50=3.1ms max=3.5ms",
+      "detail": "p50=3.1ms max=3.6ms",
       "method": "",
       "url": "",
       "status": null,
@@ -2930,7 +2930,7 @@
       "group": "05-performance",
       "name": "性能 /api/jobs?limit=20 5 次均 200",
       "passed": true,
-      "detail": "p50=2.7ms max=4.9ms",
+      "detail": "p50=3.1ms max=3.8ms",
       "method": "",
       "url": "",
       "status": null,
@@ -2940,9 +2940,9 @@
     {
       "id": "BB-198",
       "group": "05-performance",
-      "name": "性能 /api/jobs/881 5 次均 200",
+      "name": "性能 /api/jobs/900 5 次均 200",
       "passed": true,
-      "detail": "p50=1.5ms max=2.0ms",
+      "detail": "p50=1.7ms max=2.2ms",
       "method": "",
       "url": "",
       "status": null,
@@ -2954,7 +2954,7 @@
       "group": "05-performance",
       "name": "性能 /api/radar?limit=80 5 次均 200",
       "passed": true,
-      "detail": "p50=178.7ms max=207.5ms",
+      "detail": "p50=195.7ms max=201.7ms",
       "method": "",
       "url": "",
       "status": null,
@@ -2966,7 +2966,7 @@
       "group": "05-performance",
       "name": "性能 /api/resumes/42/matches?force=false 5 次均 200",
       "passed": true,
-      "detail": "p50=28.4ms max=29.3ms",
+      "detail": "p50=29.6ms max=53.1ms",
       "method": "",
       "url": "",
       "status": null,
@@ -2978,7 +2978,7 @@
       "group": "05-performance",
       "name": "性能 /api/resumes/42/job-scores 5 次均 200",
       "passed": true,
-      "detail": "p50=133.5ms max=151.5ms",
+      "detail": "p50=176.2ms max=192.2ms",
       "method": "",
       "url": "",
       "status": null,
@@ -2990,7 +2990,7 @@
       "group": "05-performance",
       "name": "性能 /api/applications/stats 5 次均 200",
       "passed": true,
-      "detail": "p50=2.7ms max=2.9ms",
+      "detail": "p50=3.0ms max=3.2ms",
       "method": "",
       "url": "",
       "status": null,
@@ -3002,7 +3002,7 @@
       "group": "05-performance",
       "name": "性能 /api/memory/overview 5 次均 200",
       "passed": true,
-      "detail": "p50=1.9ms max=2.2ms",
+      "detail": "p50=2.3ms max=2.9ms",
       "method": "",
       "url": "",
       "status": null,
@@ -3014,7 +3014,7 @@
       "group": "05-performance",
       "name": "性能 /api/autopilot/settings 5 次均 200",
       "passed": true,
-      "detail": "p50=2.9ms max=3.4ms",
+      "detail": "p50=3.5ms max=4.1ms",
       "method": "",
       "url": "",
       "status": null,
@@ -3026,7 +3026,7 @@
       "group": "05-performance",
       "name": "性能 /api/autopilot/plan 5 次均 200",
       "passed": true,
-      "detail": "p50=5.4ms max=6.6ms",
+      "detail": "p50=5.6ms max=7.1ms",
       "method": "",
       "url": "",
       "status": null,
@@ -3038,7 +3038,7 @@
       "group": "05-performance",
       "name": "性能 /api/tasks?limit=20 5 次均 200",
       "passed": true,
-      "detail": "p50=1.5ms max=2.1ms",
+      "detail": "p50=2.5ms max=2.9ms",
       "method": "",
       "url": "",
       "status": null,
@@ -3050,7 +3050,7 @@
       "group": "05-performance",
       "name": "20 并发 40 只读请求全部 200",
       "passed": true,
-      "detail": "ok=40/40 total=1.0s statuses=[200]",
+      "detail": "ok=40/40 total=1.16s statuses=[200]",
       "method": "",
       "url": "",
       "status": null,
@@ -3062,7 +3062,7 @@
       "group": "05-performance",
       "name": "首屏静态资产体积可控（< 1.2MB）",
       "passed": true,
-      "detail": "{'/': 41417, '/app.js': 190392, '/autopilot.js': 36758, '/style.css': 71796, '/css/base.css': 31528, '/css/views.css': 39062}",
+      "detail": "{'/': 41417, '/app.js': 194764, '/autopilot.js': 36758, '/style.css': 71796, '/css/base.css': 31528, '/css/views.css': 39062}",
       "method": "",
       "url": "",
       "status": null,
@@ -3081,14 +3081,14 @@
         200,
         200
       ],
-      "p50_ms": 1.1,
+      "p50_ms": 1.5,
       "max_ms": 2.1,
       "runs_ms": [
         2.1,
-        1.3,
-        1.1,
-        1.1,
-        1.1
+        1.8,
+        1.4,
+        1.2,
+        1.5
       ]
     },
     {
@@ -3102,13 +3102,13 @@
         200
       ],
       "p50_ms": 3.1,
-      "max_ms": 3.5,
+      "max_ms": 3.6,
       "runs_ms": [
-        3.5,
+        3.0,
         3.1,
-        3.1,
-        2.7,
-        2.7
+        3.6,
+        3.3,
+        3.0
       ]
     },
     {
@@ -3121,18 +3121,18 @@
         200,
         200
       ],
-      "p50_ms": 2.7,
-      "max_ms": 4.9,
+      "p50_ms": 3.1,
+      "max_ms": 3.8,
       "runs_ms": [
-        4.9,
+        3.4,
+        2.8,
+        3.8,
         2.7,
-        2.5,
-        3.2,
-        2.4
+        3.1
       ]
     },
     {
-      "path": "/api/jobs/881",
+      "path": "/api/jobs/900",
       "ok": true,
       "statuses": [
         200,
@@ -3141,14 +3141,14 @@
         200,
         200
       ],
-      "p50_ms": 1.5,
-      "max_ms": 2.0,
+      "p50_ms": 1.7,
+      "max_ms": 2.2,
       "runs_ms": [
-        1.5,
-        2.0,
+        1.7,
         1.4,
-        1.5,
-        1.2
+        2.1,
+        2.2,
+        1.7
       ]
     },
     {
@@ -3161,14 +3161,14 @@
         200,
         200
       ],
-      "p50_ms": 178.7,
-      "max_ms": 207.5,
+      "p50_ms": 195.7,
+      "max_ms": 201.7,
       "runs_ms": [
-        174.0,
-        179.6,
-        178.7,
-        174.1,
-        207.5
+        195.7,
+        201.7,
+        194.6,
+        189.1,
+        200.2
       ]
     },
     {
@@ -3181,14 +3181,14 @@
         200,
         200
       ],
-      "p50_ms": 28.4,
-      "max_ms": 29.3,
+      "p50_ms": 29.6,
+      "max_ms": 53.1,
       "runs_ms": [
-        29.2,
-        27.0,
-        27.8,
-        28.4,
-        29.3
+        29.6,
+        29.3,
+        28.7,
+        53.1,
+        32.8
       ]
     },
     {
@@ -3201,14 +3201,14 @@
         200,
         200
       ],
-      "p50_ms": 133.5,
-      "max_ms": 151.5,
+      "p50_ms": 176.2,
+      "max_ms": 192.2,
       "runs_ms": [
-        133.0,
-        151.5,
-        133.6,
-        127.0,
-        133.5
+        192.2,
+        172.3,
+        175.9,
+        179.9,
+        176.2
       ]
     },
     {
@@ -3221,14 +3221,14 @@
         200,
         200
       ],
-      "p50_ms": 2.7,
-      "max_ms": 2.9,
+      "p50_ms": 3.0,
+      "max_ms": 3.2,
       "runs_ms": [
-        2.9,
-        2.8,
-        2.3,
-        2.7,
-        2.7
+        2.6,
+        3.2,
+        2.5,
+        3.0,
+        3.0
       ]
     },
     {
@@ -3241,14 +3241,14 @@
         200,
         200
       ],
-      "p50_ms": 1.9,
-      "max_ms": 2.2,
+      "p50_ms": 2.3,
+      "max_ms": 2.9,
       "runs_ms": [
-        1.8,
+        2.9,
+        2.3,
         1.9,
-        1.6,
-        2.2,
-        2.1
+        2.6,
+        1.8
       ]
     },
     {
@@ -3261,14 +3261,14 @@
         200,
         200
       ],
-      "p50_ms": 2.9,
-      "max_ms": 3.4,
+      "p50_ms": 3.5,
+      "max_ms": 4.1,
       "runs_ms": [
-        3.4,
-        2.9,
-        2.6,
-        3.3,
-        2.9
+        4.1,
+        2.8,
+        3.5,
+        3.0,
+        3.9
       ]
     },
     {
@@ -3281,14 +3281,14 @@
         200,
         200
       ],
-      "p50_ms": 5.4,
-      "max_ms": 6.6,
+      "p50_ms": 5.6,
+      "max_ms": 7.1,
       "runs_ms": [
-        5.4,
-        6.6,
-        5.9,
-        4.9,
-        5.0
+        7.1,
+        5.2,
+        6.0,
+        5.6,
+        5.1
       ]
     },
     {
@@ -3301,20 +3301,20 @@
         200,
         200
       ],
-      "p50_ms": 1.5,
-      "max_ms": 2.1,
+      "p50_ms": 2.5,
+      "max_ms": 2.9,
       "runs_ms": [
+        2.5,
+        2.9,
+        2.2,
         2.1,
-        1.5,
-        1.4,
-        1.5,
-        1.5
+        2.5
       ]
     },
     {
       "concurrency_40": {
         "ok": 40,
-        "total_s": 1.0
+        "total_s": 1.16
       }
     }
   ]

@@ -100,9 +100,11 @@ CREATE TABLE IF NOT EXISTS hr_action (
     error       TEXT,
     created_at  TIMESTAMPTZ NOT NULL DEFAULT now(),
     decided_at  TIMESTAMPTZ,
+    claimed_at  TIMESTAMPTZ,
     done_at     TIMESTAMPTZ,
     UNIQUE (platform, job_title, kind, hr_text)
 );
+ALTER TABLE hr_action ADD COLUMN IF NOT EXISTS claimed_at TIMESTAMPTZ;
 """
 
 _ready = False
@@ -438,8 +440,64 @@ def _is_resume_request(t: str) -> bool:
     return False
 
 
+# 平台系统通知（不是 HR 说的话）——不能进 HR 回复分类，更不能建 hr_action。
+# 2026-12-17 实测：BOSS 在聊天流里插了「【求职护航提示】您正在沟通工程师、技术开发类岗位…」
+# 被 classify_hr_reply 当成 HR 回复，生成了 hr_action id=3（还被扩展执行失败）。
+_PLATFORM_NOTICE_MARKERS = (
+    "求职护航提示", "求职护航", "安全提示", "风险提示", "温馨提示",
+    "平台提示", "系统提示", "系统通知", "官方提示", "防骗提示",
+    "付费培训", "培训后包就业", "付费学习", "培训贷",
+    "请勿相信", "请注意保护个人及财产安全", "举报该职位",
+)
+
+
+def is_platform_notice(text: str) -> bool:
+    """这条“HR 消息”其实是招聘平台的系统提示。"""
+    t = (text or "").strip()
+    if not t:
+        return False
+    if t.startswith("【") and t.find("】") <= 16:
+        # 【xxx提示】这类方括号前缀基本都是平台插入的提示
+        return True
+    if any(m in t for m in _PLATFORM_NOTICE_MARKERS):
+        return True
+    # 极长的“安全提醒”文案（通常 > 150 字且不带称呼）也基本是系统插入
+    if len(t) > 150 and "您好" not in t and "你好" not in t:
+        if any(w in t for w in ("请注意", "财产安全", "诈骗", "警惕")):
+            return True
+    return False
+
+
+# 聊天页里的“区块标题”不是岗位标题。
+# 2026-12-17 实测：BOSS 聊天页右侧出现「你与该职位竞争者PK情况」小卡，
+# 扩展的泛化选择器 [class*="job-title"] / h3 把它当成岗位名，导致
+# chat_log 里 30 条消息、hr_action 2 条全部挂在一个假岗位下。
+_TITLE_BLOCKLIST = (
+    "竞争者PK情况", "与职位竞争者", "猜你喜欢", "你可能喜欢", "相关推荐",
+    "为你推荐", "推荐职位", "热门职位", "相似职位", "职位推荐", "看了又看",
+    "竞争力分析", "分析报告", "面试题", "公司介绍", "企业介绍",
+)
+
+
+def is_valid_chat_title(title: str | None) -> bool:
+    """看起来像不像一个真实的岗位标题（而不是页面上的推荐区块标题）。"""
+    t = (title or "").strip()
+    if not t or len(t) < 2 or len(t) > 48:
+        return False
+    if any(b in t for b in _TITLE_BLOCKLIST):
+        return False
+    # 纯符号 / 纯数字 / 像按钮的短词不算岗位名
+    if all(not ch.isalnum() for ch in t):
+        return False
+    if t.endswith("情况") and "职位" in t:
+        return False
+    return True
+
+
 def detect_hr_kind(text: str) -> str | None:
     t = text or ""
+    if is_platform_notice(t):
+        return None
     for kind, (_, words) in HR_KINDS.items():
         if kind == "resume":
             if _is_resume_request(t):
@@ -454,6 +512,8 @@ HR_REJECTION_WORDS = (
     "不匹配", "不合适", "不太合适", "不符合", "暂不考虑", "暂时不考虑",
     "已招满", "岗位已关闭", "职位已关闭", "已找到合适", "暂不匹配", "拒绝",
     "没有合适", "暂无合适", "岗位关闭", "停止招聘", "不再考虑", "已招到人",
+    # 2026-12-17 实测 chat_log 里的真实拒绝话术：「当前岗位与您经历匹配度有限」
+    "匹配度有限", "匹配度不高", "匹配度不够", "不太匹配", "不够匹配",
 )
 
 
@@ -463,8 +523,8 @@ def is_hr_rejection(text: str) -> bool:
 
 
 def classify_hr_reply(text: str) -> str | None:
-    """HR 新消息分类：拒绝/不匹配返回 None；要简历等返回对应 kind；其余普通回复返回 reply。"""
-    if not (text or "").strip() or is_hr_rejection(text):
+    """HR 新消息分类：平台系统提示/拒绝/不匹配返回 None；要简历等返回对应 kind；其余普通回复返回 reply。"""
+    if not (text or "").strip() or is_platform_notice(text) or is_hr_rejection(text):
         return None
     return detect_hr_kind(text) or "reply"
 
@@ -527,11 +587,34 @@ def decide_hr_action(conn, action_id: int, approve: bool, reply: str | None) -> 
     return cur.rowcount > 0
 
 
+def reap_stale_hr_actions(conn, minutes: int = 30) -> int:
+    """claimed 卡死的 HR 请求回收：超时未回报的转 failed 并提示人工核对。
+
+    2026-12-17 实测：hr_action id=1 自 12-16 10:56 一直 claimed，扩展没有回报
+    （扩展被关 / 换登录态 / 页面出错）。卡在 claimed 意味着用户永远看不到它，
+    也不能重新决定。超过 30 分钟视为扩展丢了，转 failed 让用户知道。
+    """
+    ensure_schema(conn)
+    cur = conn.execute(
+        """
+        UPDATE hr_action
+           SET status = 'failed',
+               error = COALESCE(NULLIF(error, ''), '扩展领取后超时未回报（可能已被关闭）')
+         WHERE status = 'claimed'
+           AND COALESCE(claimed_at, decided_at, created_at) < now() - make_interval(mins => %s)
+        """,
+        (minutes,),
+    )
+    conn.commit()
+    return cur.rowcount
+
+
 def claim_hr_actions(conn, limit: int = 3) -> list[dict]:
     ensure_schema(conn)
+    reap_stale_hr_actions(conn)
     rows = conn.execute(
         """
-        UPDATE hr_action SET status = 'claimed'
+        UPDATE hr_action SET status = 'claimed', claimed_at = now()
          WHERE id IN (SELECT id FROM hr_action WHERE status = 'approved' ORDER BY id LIMIT %s FOR UPDATE SKIP LOCKED)
         RETURNING id, job_title, kind, reply, page_url
         """,

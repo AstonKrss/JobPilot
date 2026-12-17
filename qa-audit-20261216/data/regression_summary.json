@@ -1,10 +1,10 @@
 {
-  "generated_at": "2026-12-17T13:48:05+0800",
+  "generated_at": "2026-12-17T20:56:46+0800",
   "total_suites": 32,
-  "passed_suites": 31,
-  "failed_suites": 1,
+  "passed_suites": 32,
+  "failed_suites": 0,
   "assertions": {
-    "passed": 2708,
+    "passed": 2710,
     "total": 2710
   },
   "results": [
@@ -55,7 +55,7 @@
       "cmd": "scripts/check_match.py",
       "status": "passed",
       "exit_code": 0,
-      "duration_s": 0.4,
+      "duration_s": 0.5,
       "counts": [
         20,
         20
@@ -72,7 +72,7 @@
       "cmd": "scripts/check_radar.py",
       "status": "passed",
       "exit_code": 0,
-      "duration_s": 1.5,
+      "duration_s": 1.3,
       "counts": [
         57,
         57
@@ -123,7 +123,7 @@
       "cmd": "scripts/check_ats.py",
       "status": "passed",
       "exit_code": 0,
-      "duration_s": 1.0,
+      "duration_s": 1.1,
       "counts": [
         35,
         35
@@ -157,16 +157,16 @@
       "cmd": "scripts/check_after.py",
       "status": "passed",
       "exit_code": 0,
-      "duration_s": 21.9,
+      "duration_s": 22.0,
       "counts": [
         27,
         27
       ],
       "tail": [
-        "2026-12-17 13:44:10,054 WARNING psycopg.pool: couldn't stop thread 'pool-1-worker-2' within 5.0 seconds",
-        "2026-12-17 13:44:10,054 WARNING psycopg.pool: hint: you can try to call 'close()' explicitly or to use the pool as context manager",
-        "2026-12-17 13:44:15,064 WARNING psycopg.pool: couldn't stop thread 'pool-1-scheduler' within 5.0 seconds",
-        "2026-12-17 13:44:15,064 WARNING psycopg.pool: hint: you can try to call 'close()' explicitly or to use the pool as context manager"
+        "2026-12-17 20:53:51,237 WARNING psycopg.pool: couldn't stop thread 'pool-1-worker-2' within 5.0 seconds",
+        "2026-12-17 20:53:51,237 WARNING psycopg.pool: hint: you can try to call 'close()' explicitly or to use the pool as context manager",
+        "2026-12-17 20:53:56,244 WARNING psycopg.pool: couldn't stop thread 'pool-1-scheduler' within 5.0 seconds",
+        "2026-12-17 20:53:56,244 WARNING psycopg.pool: hint: you can try to call 'close()' explicitly or to use the pool as context manager"
       ]
     },
     {
@@ -174,16 +174,16 @@
       "cmd": "scripts/check_fuzz.py",
       "status": "passed",
       "exit_code": 0,
-      "duration_s": 79.2,
+      "duration_s": 23.1,
       "counts": [
         33,
         33
       ],
       "tail": [
-        "2026-12-17 13:45:29,204 WARNING psycopg.pool: couldn't stop thread 'pool-1-worker-2' within 5.0 seconds",
-        "2026-12-17 13:45:29,204 WARNING psycopg.pool: hint: you can try to call 'close()' explicitly or to use the pool as context manager",
-        "2026-12-17 13:45:34,211 WARNING psycopg.pool: couldn't stop thread 'pool-1-scheduler' within 5.0 seconds",
-        "2026-12-17 13:45:34,211 WARNING psycopg.pool: hint: you can try to call 'close()' explicitly or to use the pool as context manager"
+        "2026-12-17 20:54:14,278 WARNING psycopg.pool: couldn't stop thread 'pool-1-worker-2' within 5.0 seconds",
+        "2026-12-17 20:54:14,278 WARNING psycopg.pool: hint: you can try to call 'close()' explicitly or to use the pool as context manager",
+        "2026-12-17 20:54:19,290 WARNING psycopg.pool: couldn't stop thread 'pool-1-scheduler' within 5.0 seconds",
+        "2026-12-17 20:54:19,290 WARNING psycopg.pool: hint: you can try to call 'close()' explicitly or to use the pool as context manager"
       ]
     },
     {
@@ -191,7 +191,7 @@
       "cmd": "scripts/check_failover.py",
       "status": "passed",
       "exit_code": 0,
-      "duration_s": 21.1,
+      "duration_s": 21.6,
       "counts": [
         13,
         13
@@ -208,7 +208,7 @@
       "cmd": "scripts/check_eval_harness.py",
       "status": "passed",
       "exit_code": 0,
-      "duration_s": 0.7,
+      "duration_s": 1.2,
       "counts": [
         12,
         12
@@ -225,7 +225,7 @@
       "cmd": "scripts/check_episode_recall.py",
       "status": "passed",
       "exit_code": 0,
-      "duration_s": 0.5,
+      "duration_s": 0.7,
       "counts": [
         12,
         12
@@ -242,7 +242,7 @@
       "cmd": "scripts/check_layout.py",
       "status": "passed",
       "exit_code": 0,
-      "duration_s": 0.4,
+      "duration_s": 0.6,
       "counts": [
         6,
         6
@@ -276,7 +276,7 @@
       "cmd": "scripts/check_autopilot.py",
       "status": "passed",
       "exit_code": 0,
-      "duration_s": 1.0,
+      "duration_s": 1.4,
       "counts": null,
       "tail": [
         "PASS 资历不符 fit 封顶 40",
@@ -290,7 +290,7 @@
       "cmd": "scripts/check_dialogue.py",
       "status": "passed",
       "exit_code": 0,
-      "duration_s": 21.1,
+      "duration_s": 21.3,
       "counts": [
         26,
         26
@@ -307,7 +307,7 @@
       "cmd": "scripts/check_runtime.py",
       "status": "passed",
       "exit_code": 0,
-      "duration_s": 0.6,
+      "duration_s": 0.8,
       "counts": [
         23,
         23
@@ -324,7 +324,7 @@
       "cmd": "scripts/check_plan_rewire.py",
       "status": "passed",
       "exit_code": 0,
-      "duration_s": 0.9,
+      "duration_s": 1.3,
       "counts": [
         6,
         6
@@ -341,7 +341,7 @@
       "cmd": "scripts/check_recall.py",
       "status": "passed",
       "exit_code": 0,
-      "duration_s": 21.9,
+      "duration_s": 22.4,
       "counts": [
         26,
         26
@@ -358,7 +358,7 @@
       "cmd": "scripts/check_semantic.py",
       "status": "passed",
       "exit_code": 0,
-      "duration_s": 0.9,
+      "duration_s": 1.2,
       "counts": [
         53,
         53
@@ -375,26 +375,26 @@
       "cmd": "scripts/check_memory_wired.py",
       "status": "passed",
       "exit_code": 0,
-      "duration_s": 21.7,
+      "duration_s": 22.3,
       "counts": [
         65,
         65
       ],
       "tail": [
-        "2026-12-17 13:47:00,046 WARNING psycopg.pool: couldn't stop thread 'pool-1-worker-2' within 5.0 seconds",
-        "2026-12-17 13:47:00,046 WARNING psycopg.pool: hint: you can try to call 'close()' explicitly or to use the pool as context manager",
-        "2026-12-17 13:47:05,059 WARNING psycopg.pool: couldn't stop thread 'pool-1-scheduler' within 5.0 seconds",
-        "2026-12-17 13:47:05,060 WARNING psycopg.pool: hint: you can try to call 'close()' explicitly or to use the pool as context manager"
+        "2026-12-17 20:55:49,212 WARNING psycopg.pool: couldn't stop thread 'pool-1-worker-2' within 5.0 seconds",
+        "2026-12-17 20:55:49,213 WARNING psycopg.pool: hint: you can try to call 'close()' explicitly or to use the pool as context manager",
+        "2026-12-17 20:55:54,227 WARNING psycopg.pool: couldn't stop thread 'pool-1-scheduler' within 5.0 seconds",
+        "2026-12-17 20:55:54,227 WARNING psycopg.pool: hint: you can try to call 'close()' explicitly or to use the pool as context manager"
       ]
     },
     {
       "name": "check_tasks",
       "cmd": "scripts/check_tasks.py",
-      "status": "failed",
-      "exit_code": 1,
-      "duration_s": 20.7,
+      "status": "passed",
+      "exit_code": 0,
+      "duration_s": 20.9,
       "counts": [
-        18,
+        20,
         20
       ],
       "tail": [
@@ -409,7 +409,7 @@
       "cmd": "scripts/check_gap.py",
       "status": "passed",
       "exit_code": 0,
-      "duration_s": 21.0,
+      "duration_s": 21.3,
       "counts": [
         23,
         23
@@ -426,7 +426,7 @@
       "cmd": "scripts/check_discover.py",
       "status": "passed",
       "exit_code": 0,
-      "duration_s": 1.5,
+      "duration_s": 1.7,
       "counts": [
         49,
         49
@@ -443,7 +443,7 @@
       "cmd": "scripts/check_mcp.py",
       "status": "passed",
       "exit_code": 0,
-      "duration_s": 2.8,
+      "duration_s": 3.1,
       "counts": [
         11,
         11
@@ -460,7 +460,7 @@
       "cmd": "scripts/check_tailor_pii.py",
       "status": "passed",
       "exit_code": 0,
-      "duration_s": 1.0,
+      "duration_s": 1.2,
       "counts": [
         6,
         6
@@ -491,10 +491,10 @@
       "cmd": "scripts/check_embed_cache.py",
       "status": "passed",
       "exit_code": 0,
-      "duration_s": 0.9,
+      "duration_s": 1.0,
       "counts": null,
       "tail": [
-        "第一次编码后: 2422 条（新增 4）",
+        "第一次编码后: 2423 条（新增 4）",
         "第二次编码（内存已清空，应靠库命中）",
         "两次结果一致: True | 新增写入: 4（应为 4）",
         "结果: PASS"
@@ -505,7 +505,7 @@
       "cmd": "scripts/check_search.py",
       "status": "passed",
       "exit_code": 0,
-      "duration_s": 0.9,
+      "duration_s": 1.0,
       "counts": [
         50,
         50
@@ -522,7 +522,7 @@
       "cmd": "scripts/check_api.py",
       "status": "passed",
       "exit_code": 0,
-      "duration_s": 10.9,
+      "duration_s": 0.5,
       "counts": [
         26,
         26

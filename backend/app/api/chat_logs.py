@@ -82,12 +82,19 @@ _AMBIGUOUS_TOKENS = ("合适", "匹配", "考虑", "招满", "岗位", "机会",
 
 
 async def _classify_hr_reply(text: str) -> str | None:
-    """规则优先；只在可能涉及拒绝/模糊语义时用一次短超时模型判别，失败按 reply 兜底。"""
+    """规则优先；只在可能涉及拒绝/模糊语义时用一次短超时模型判别，失败按 reply 兜底。
+
+    注意：这里第一行必须调**同步规则分类**（ap_store.classify_hr_reply），
+    原实现写成了 await _classify_hr_reply(text) 自己调自己 —— 无限递归，
+    一旦走到这里就会 RecursionError（2026-12-17 修）。
+    """
     from ..autopilot import store as ap_store
 
-    kind = await _classify_hr_reply(text)
+    kind = ap_store.classify_hr_reply(text)
     if kind != "reply":
         return kind
+    if ap_store.is_platform_notice(text):
+        return None
     if not any(tok in (text or "") for tok in _AMBIGUOUS_TOKENS):
         return "reply"
     key = hashlib.sha1((text or "").encode("utf-8")).hexdigest()
@@ -120,6 +127,17 @@ async def sync_chat_logs(payload: ChatLogSync) -> dict:
     if not messages:
         return {"saved": 0, "total": 0}
 
+    # 标题必须是真实岗位名（2026-12-17 修）
+    #   实测：BOSS 聊天页右侧「你与该职位竞争者PK情况」小卡被扩展泛化选择器
+    #   当成了岗位标题，导致 30 条 chat_log + 2 条 hr_action 全挂在一个假岗位下。
+    #   后端也是最后一道关：不合法的标题直接拒收（不让它进库/建骨架岗位）。
+    from ..autopilot import store as ap_store
+
+    if payload.job_title and not ap_store.is_valid_chat_title(payload.job_title):
+        logger.info("聊天同步忽略疑似区块标题：%r", payload.job_title)
+        return {"saved": 0, "total": 0, "skipped": "invalid_title",
+                "job_title": payload.job_title}
+
     with get_pool().connection() as conn:
         job_id = _match_job_id(conn, payload.job_title)
         if job_id is None and payload.job_title:
@@ -131,9 +149,15 @@ async def sync_chat_logs(payload: ChatLogSync) -> dict:
         added_hr = 0
         added_me = 0
         last_hr = ""
+        skipped_notice = 0
         for m in messages:
             role = (m.get("role") or "HR").strip()
             text = (m.get("text") or "").strip()
+            # 平台系统提示（【求职护航提示】等）不是 HR 说的话：
+            # 不写进聊天记录、不计数、更不会生成 hr_action（2026-12-17 修）
+            if role != "我" and ap_store.is_platform_notice(text):
+                skipped_notice += 1
+                continue
             cur = conn.execute(
                 """
                 INSERT INTO chat_log (platform, page_url, job_title, job_id, role, content)
@@ -154,9 +178,7 @@ async def sync_chat_logs(payload: ChatLogSync) -> dict:
                     last_hr = text
                     # HR 回复（非拒绝/不匹配）与要简历/电话/微信/约面试都进「等你同意」，不自动回复/答应
                     try:
-                        from ..autopilot import store as ap_store
-
-                        kind = ap_store.classify_hr_reply(text)
+                        kind = await _classify_hr_reply(text)
                         if kind:
                             ap_store.add_hr_action(
                                 conn, job_id=job_id, job_title=payload.job_title,

@@ -73,6 +73,23 @@
     'h3',
   ];
 
+  // 聊天页里的“区块标题”不是岗位名（2026-12-17 修）。
+  // 实测：BOSS 聊天页右侧有「你与该职位竞争者PK情况」小卡，选择器
+  // [class*="job-title"] / h3 会先命中它 —— 结果 chat_log 30 条消息、
+  // hr_action 2 条全挂在这个假岗位下。
+  const TITLE_BLOCKLIST = [
+    '竞争者PK情况', '与职位竞争者', '猜你喜欢', '你可能喜欢', '相关推荐',
+    '为你推荐', '推荐职位', '热门职位', '相似职位', '职位推荐', '看了又看',
+    '竞争力分析', '分析报告', '面试题', '公司介绍', '企业介绍',
+  ];
+  function isRealJobTitle(text) {
+    const t = (text || '').trim();
+    if (!t || t.length < 2 || t.length > 48) return false;
+    if (TITLE_BLOCKLIST.some((b) => t.includes(b))) return false;
+    if (t.endsWith('情况') && t.includes('职位')) return false;
+    return true;
+  }
+
   const host = (() => {
     const h = location.hostname.replace(/^www\./, '');
     // 智联有 zhaopin.cn 这个备用域，选择器与 zhaopin.com 一致，归一到同一张表
@@ -345,9 +362,12 @@
 
   function readJobTitle() {
     for (const sel of TITLE_SELECTORS) {
-      const node = document.querySelector(sel);
-      const text = node && (node.innerText || '').trim();
-      if (text && text.length <= 40) return text;
+      // 同一个选择器可能命中多个节点（例如多个 h3）——必须逐个看，
+      // 不能只看第一个：第一个可能正是「你与该职位竞争者PK情况」这种区块标题
+      for (const node of document.querySelectorAll(sel)) {
+        const text = (node.innerText || '').trim();
+        if (isRealJobTitle(text)) return text;
+      }
     }
     return '';
   }

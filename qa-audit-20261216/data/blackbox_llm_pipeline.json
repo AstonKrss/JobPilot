@@ -1,6 +1,6 @@
 {
   "summary": {
-    "generated_at": "2026-12-17T01:00:30+0800",
+    "generated_at": "2026-12-17T21:23:02+0800",
     "total": 37,
     "passed": 37,
     "failed": 0,
@@ -44,15 +44,15 @@
       "group": "01-job-ingest",
       "name": "POST /api/jobs/ingest 成功 200",
       "passed": true,
-      "detail": "status=200 {'job_id': 881, 'profile_id': 6138, 'profile': {'title': 'AI应用开发实习生（广州）', 'company': None, 'city': '广州', 'salary_raw': None, 'job_nature': '实习', 'edu_level': '本科', 'edu_fulltime_required': None, 'exp_min': None, 'exp_max': None, 'graduate_y",
-      "ms": 8743
+      "detail": "status=200 {'job_id': 902, 'profile_id': 6173, 'profile': {'title': 'AI应用开发实习生（广州）', 'company': None, 'city': '广州', 'salary_raw': None, 'job_nature': '实习', 'edu_level': '本科', 'edu_fulltime_required': None, 'exp_min': None, 'exp_max': None, 'graduate_y",
+      "ms": 30
     },
     {
       "id": "PL-002",
       "group": "01-job-ingest",
       "name": "返回 job_id/profile_id",
       "passed": true,
-      "detail": "881",
+      "detail": "902",
       "ms": null
     },
     {
@@ -100,7 +100,7 @@
       "group": "01-job-ingest",
       "name": "重复入库命中同一 job_id 且 is_new=false",
       "passed": true,
-      "detail": "status=200 job_id=881 is_new=False",
+      "detail": "status=200 job_id=902 is_new=False",
       "ms": null
     },
     {
@@ -116,7 +116,7 @@
       "group": "01-job-ingest",
       "name": "新岗位可被匹配引擎评估",
       "passed": true,
-      "detail": "status=200 items=1 ms=278",
+      "detail": "status=200 items=1 ms=521",
       "ms": null
     },
     {
@@ -124,7 +124,7 @@
       "group": "02-resume-parse",
       "name": "上传 DOCX 返回 pending",
       "passed": true,
-      "detail": "status=200 body={'resume_id': 50, 'status': 'pending', 'reused': False}",
+      "detail": "status=200 body={'resume_id': 57, 'status': 'pending', 'reused': False}",
       "ms": null
     },
     {
@@ -132,7 +132,7 @@
       "group": "02-resume-parse",
       "name": "同文件重复上传 reused=true",
       "passed": true,
-      "detail": "{'resume_id': 50, 'status': 'pending', 'reused': True}",
+      "detail": "{'resume_id': 57, 'status': 'pending', 'reused': True}",
       "ms": null
     },
     {
@@ -140,7 +140,7 @@
       "group": "02-resume-parse",
       "name": "后台解析任务完成 done",
       "passed": true,
-      "detail": "status=done error=None poll=106171ms",
+      "detail": "status=done error=None poll=2004ms",
       "ms": null
     },
     {
@@ -188,8 +188,8 @@
       "group": "03-review",
       "name": "POST review 成功 200",
       "passed": true,
-      "detail": "status=200 {'resume_id': 42, 'job_id': 301, 'trace_id': '10a2b625-f39f-4176-955c-02f440ddc005', 'mode': 'targeted', 'rounds': 1, 'elapsed_s': 16.1, 'total': 5, 'flagged': 0, 'items': [{'category': 'resume_defect', 'severity': 'high', 'anchor': '基本信息',",
-      "ms": 16068
+      "detail": "status=200 {'resume_id': 42, 'job_id': 301, 'trace_id': 'a7369f37-07fe-45b7-a7d3-6a3e168ed3e0', 'mode': 'targeted', 'rounds': 1, 'elapsed_s': 0.1, 'total': 5, 'flagged': 0, 'items': [{'category': 'resume_defect', 'severity': 'high', 'anchor': '基本信息', ",
+      "ms": 65
     },
     {
       "id": "PL-020",
@@ -204,7 +204,7 @@
       "group": "03-review",
       "name": "返回模式 targeted 与轮次",
       "passed": true,
-      "detail": "{'mode': 'targeted', 'rounds': 1, 'elapsed_s': 16.1}",
+      "detail": "{'mode': 'targeted', 'rounds': 1, 'elapsed_s': 0.1}",
       "ms": null
     },
     {
@@ -220,7 +220,7 @@
       "group": "03-review",
       "name": "条目含问题与方向字段",
       "passed": true,
-      "detail": "[{'category': 'resume_defect', 'severity': 'high', 'anchor': '基本信息', 'problem': '简历未包含当前所在城市或期望工作地点，目标岗位要求在广州实习。', 'direction': '在基本信息字段中补充当前常驻城市或期望工作城市信息。', 'example': None, 'jd_requirement': None, 'fact_status': 'passed', 'fact_issue': No",
+      "detail": "[{'category': 'resume_defect', 'severity': 'high', 'anchor': '基本信息', 'problem': '简历基本信息中未标注当前所在城市或期望工作城市，未能匹配目标岗位在广州的地域属性。', 'direction': '在个人基础信息区补充常驻城市或期望工作城市信息，以便招聘方判断到岗可行性。', 'example': None, 'jd_requirement': None, 'fact_status': 'pass",
       "ms": null
     },
     {
@@ -236,8 +236,8 @@
       "group": "04-tailor",
       "name": "POST tailor 成功 200",
       "passed": true,
-      "detail": "status=200 {'resume_id': 42, 'job_id': 301, 'job_title': 'AI应用开发实习生', 'origin': 'pdf_converted', 'accepted': 0, 'rejected': [], 'diff': [], 'summary': '简历与AI应用开发实习生岗位高度匹配，项目与实习经历中的技术栈和职责描述客观严谨、规范真实，无夸大职责需修正，缺失的Golang等技能属于客观事实不可凭空新增，故保持原文不做多余改动。', 'fil",
-      "ms": 25011
+      "detail": "status=200 {'resume_id': 42, 'job_id': 301, 'job_title': 'AI应用开发实习生', 'origin': 'pdf_converted', 'accepted': 0, 'rejected': [], 'diff': [], 'summary': '简历已有项目（JobPilot、个人博客）已高度契合AI应用开发实习生所需的核心技术（Python、FastAPI、RAG、Agent、MCP、Docker及数据库等），表述具体真实，未提及的Gol",
+      "ms": 629
     },
     {
       "id": "PL-026",
@@ -269,7 +269,7 @@
       "name": "POST gap/expand 成功 200",
       "passed": true,
       "detail": "status=200 {'job_id': 301, 'resume_id': 42, 'title': 'AI应用开发实习生', 'context': '校招', 'skills': [{'skill': 'Golang', 'norm': 'golang', 'items': [{'text': '能熟练使用 goroutine 和 channel 完成并发任务并处理并发数据安全', 'tag': '基础', 'status': None, 'item_hash': '4a70c48b00ea",
-      "ms": 22026
+      "ms": 4
     },
     {
       "id": "PL-030",
@@ -300,15 +300,15 @@
       "group": "06-autopilot",
       "name": "dry-run cycle 成功 200",
       "passed": true,
-      "detail": "status=200 {'resume_id': 42, 'cities': ['广州', '深圳', '佛山'], 'keywords': ['AI Agent 实习', '智能体开发 实习', '大模型应用开发 实习', '全栈开发 实习', '软件测试 实习', '测试开发 实习', 'AI应用开发 实习', '全栈工程师 实习'], 'search_tasks': 24, 'gated': {'rejected': 248, 'contacted': 36, 'seniority': 4,",
-      "ms": 70317
+      "detail": "status=200 {'resume_id': 42, 'cities': ['广州', '深圳', '佛山'], 'keywords': ['AI Agent 实习', '智能体开发 实习', '大模型应用开发 实习', '全栈开发 实习', '软件测试 实习', '测试开发 实习', 'AI应用开发 实习', '全栈工程师 实习'], 'search_tasks': 24, 'gated': {'rejected': 249, 'contacted': 40, 'seniority': 4,",
+      "ms": 184
     },
     {
       "id": "PL-034",
       "group": "06-autopilot",
       "name": "返回候选/判断/入队摘要",
       "passed": true,
-      "detail": "{'candidates': 35, 'judged': 25, 'qualified': 3, 'queued': 0, 'quota': 30}",
+      "detail": "{'candidates': 0, 'judged': 0, 'qualified': 0, 'queued': 0, 'quota': 26}",
       "ms": null
     },
     {
@@ -339,10 +339,10 @@
   "evidences": {
     "job_ingest": {
       "status": 200,
-      "ms": 8743,
+      "ms": 30,
       "response": {
-        "job_id": 881,
-        "profile_id": 6138,
+        "job_id": 902,
+        "profile_id": 6173,
         "profile": {
           "title": "AI应用开发实习生（广州）",
           "company": null,
@@ -373,7 +373,7 @@
             "experience": null
           }
         },
-        "cost_cny": 0.0107,
+        "cost_cny": 0.0,
         "is_new": true,
         "integrity": {
           "level": "clean",
@@ -389,8 +389,8 @@
       "status": 200,
       "ms": 8,
       "response": {
-        "job_id": 881,
-        "profile_id": 6139,
+        "job_id": 902,
+        "profile_id": 6174,
         "profile": {
           "title": "AI应用开发实习生（广州）",
           "company": null,
@@ -435,18 +435,18 @@
     },
     "new_job_match": {
       "status": 200,
-      "ms": 278,
+      "ms": 521,
       "counts": {
-        "pass": 15,
-        "confirm": 151,
-        "reject": 545
+        "pass": 28,
+        "confirm": 457,
+        "reject": 231
       },
       "item": {
-        "job_id": 881,
+        "job_id": 902,
         "title": "AI应用开发实习生（广州）",
         "company": null,
         "city": "广州",
-        "url": "https://example.test/jobs/qa-1797440181",
+        "url": "https://example.test/jobs/qa-1797513778",
         "salary_raw": null,
         "decision": "pass",
         "score": 67.0,
@@ -501,17 +501,17 @@
     },
     "resume_upload": {
       "status": 200,
-      "ms": 12,
+      "ms": 14,
       "response": {
-        "resume_id": 50,
+        "resume_id": 57,
         "status": "pending",
         "reused": false
       },
-      "file_name": "QA测试简历_AI应用_1797440181.docx"
+      "file_name": "QA测试简历_AI应用_1797513778.docx"
     },
     "resume_parse": {
-      "resume_id": 50,
-      "poll_ms": 106171,
+      "resume_id": 57,
+      "poll_ms": 2004,
       "status": "done",
       "parse_error": null,
       "profile_basic": {
@@ -563,13 +563,13 @@
     },
     "review": {
       "status": 200,
-      "ms": 16068,
+      "ms": 65,
       "response": {
         "resume_id": 42,
         "job_id": 301,
         "mode": "targeted",
         "rounds": 1,
-        "elapsed_s": 16.1,
+        "elapsed_s": 0.1,
         "total": 5,
         "flagged": 0
       },
@@ -578,8 +578,8 @@
           "category": "resume_defect",
           "severity": "high",
           "anchor": "基本信息",
-          "problem": "简历未包含当前所在城市或期望工作地点，目标岗位要求在广州实习。",
-          "direction": "在基本信息字段中补充当前常驻城市或期望工作城市信息。",
+          "problem": "简历基本信息中未标注当前所在城市或期望工作城市，未能匹配目标岗位在广州的地域属性。",
+          "direction": "在个人基础信息区补充常驻城市或期望工作城市信息，以便招聘方判断到岗可行性。",
           "example": null,
           "jd_requirement": null,
           "fact_status": "passed",
@@ -589,8 +589,8 @@
           "category": "jd_gap",
           "severity": "high",
           "anchor": "掌握技能",
-          "problem": "岗位必备技能要求包含 Golang，简历全文未体现 Golang 相关的学习或项目实践证据。",
-          "direction": "请确认自己是否具备 Golang 开发经验或实际实践；若具备，请补充对应的真实项目或实践证据，切勿无依据直接罗列。",
+          "problem": "岗位明确要求具备 Golang 技能，简历中的编程语言及项目经历均未包含该项技能证据。",
+          "direction": "确认自己是否真正具备 Golang 相关的学习或开发实践；若具备，请在相应项目或经历中补充真实可验证的实践证据，切勿凭空添加技能词。",
           "example": null,
           "jd_requirement": "Golang",
           "fact_status": "passed",
@@ -600,7 +600,7 @@
     },
     "tailor": {
       "status": 200,
-      "ms": 25011,
+      "ms": 629,
       "response": {
         "resume_id": 42,
         "job_id": 301,
@@ -609,7 +609,7 @@
         "accepted": 0,
         "rejected": [],
         "diff": [],
-        "summary": "简历与AI应用开发实习生岗位高度匹配，项目与实习经历中的技术栈和职责描述客观严谨、规范真实，无夸大职责需修正，缺失的Golang等技能属于客观事实不可凭空新增，故保持原文不做多余改动。",
+        "summary": "简历已有项目（JobPilot、个人博客）已高度契合AI应用开发实习生所需的核心技术（Python、FastAPI、RAG、Agent、MCP、Docker及数据库等），表述具体真实，未提及的Golang无法凭空捏造事实，故保持原文不做多余改动。",
         "file_name": "resume42-job301.docx",
         "download_url": "/api/resumes/42/tailored/301/file",
         "note": "岗位要求的这些技能在简历里找不到对应事实，不能凭空补写（写进去面试一追问就露馅）；已按原文输出，你可以在下载的文件上自己补",
@@ -693,12 +693,12 @@
             "fail": 0
           }
         },
-        "cost_cny": 0.0253
+        "cost_cny": 0.0175
       }
     },
     "gap_expand": {
       "status": 200,
-      "ms": 22026,
+      "ms": 4,
       "response": {
         "job_id": 301,
         "resume_id": 42,
@@ -766,38 +766,62 @@
                 "item_hash": "4c13def452b096a7a0f09503aa53cbc1b55da794a08b7e894a030bd0f91b23b9"
               },
               {
-                "text": "能熟练使用 Java 常用集合类（如 ArrayList、HashMap）及面向对象特性完成业务逻辑开发",
+                "text": "能熟练运用 Java 核心集合类（如 HashMap、ArrayList）并说明其底层数据结构与线程安全替代方案",
                 "tag": "基础",
                 "status": null,
-                "item_hash": "d64267ece6ded7abefd8c273f0a4834858a034a8b0ec95eab236c28d2ddb3f1e"
+                "item_hash": "106b770820a786a05e6a45f2ce8facf40df19730e518c3a717404cbb7860843c"
               },
               {
-                "text": "能讲清 JVM 内存结构划分（堆、栈、方法区）以及常见的垃圾回收算法原理",
+                "text": "能讲清 JVM 内存模型、垃圾回收算法及线程池核心参数的配置与拒绝策略",
                 "tag": "进阶",
                 "status": null,
-                "item_hash": "e50e1b5ff8a37291e4e08d154fd4428aaa645de8ea678c077d0b4b2ae3cc1983"
+                "item_hash": "c25051a22d19c271477355925a6df2e9403f184d395ae1a90e47f412f035020a"
               },
               {
-                "text": "能使用 JUC 并发工具包（如线程池、CountDownLatch），并说明核心参数对线程池运行机制的影响",
+                "text": "能基于 Spring Boot 独立搭建 RESTful API，并妥善处理跨服务调用、超时重试与流式响应（如对接外部 AI 接口）",
                 "tag": "深入",
                 "status": null,
-                "item_hash": "a8db43b1a2e997720e555cfb186b9d3d2891b86b6d7c8647c3dd904e49586557"
+                "item_hash": "2483b30bf1d505a9c66a2911818c2211e178eee382c9eeb9e05f9aa4a62d8b65"
               },
               {
-                "text": "能使用 Gin 等主流 Web 框架快速定义路由、绑定解析请求参数并编写业务 Handler",
+                "text": "能熟练使用 Goroutine、Channel 与 Context 实现基础的并发控制与超时取消机制",
                 "tag": "基础",
                 "status": null,
-                "item_hash": "4d4bb811fe6b8a2f9ca56dca1bb04a1244c11b7b131038aefd8253aa56dfec94"
+                "item_hash": "ab7c3c5848b3c70ea4178d81a6bb5d79e4936a1c8327da6a7ef95a0d44d4b7db"
               },
               {
-                "text": "能讲清 Go 内存逃逸分析的常见场景及 GMP 调度模型的基本调度逻辑",
+                "text": "能讲清 Slice/Map 的底层扩容机制以及 GMP 调度的基本工作原理",
                 "tag": "进阶",
                 "status": null,
-                "item_hash": "16592794458044a62f1e687a3e732cbbdb9cedeb0c06bf7909c0da7e0a64a4dc"
+                "item_hash": "e7c4491908ae132083910895f35619f114f88c169b30dc9d5a618c4b5d5b52ba"
+              },
+              {
+                "text": "能使用 Gin 或 gRPC 构建高并发后端服务，并处理流式传输（SSE/Chunked）以实现模型生成的实时流式吐字",
+                "tag": "深入",
+                "status": null,
+                "item_hash": "410f693a52dd188ced0a54df6bde7a9577db740fcd84a4bcbf9776b0b342cf5e"
+              },
+              {
+                "text": "能熟练使用 Promise、async/await 处理异步调用，并能清晰解释事件循环（Event Loop）机制",
+                "tag": "基础",
+                "status": null,
+                "item_hash": "ffff744c6708794300787dbe3084ac93748edc9ba75bf5637b9bae696fbedb71"
+              },
+              {
+                "text": "能熟练运用 TypeScript 泛型、联合类型及工具类型（Utility Types）定义严格的数据模型与 API 响应结构",
+                "tag": "进阶",
+                "status": null,
+                "item_hash": "72e1a62c12eddfe93dba34c1a729533712cfe954da84efafe4f0a9945dee2637"
+              },
+              {
+                "text": "能利用 Fetch Streams API 或 EventSource 处理服务端的 SSE 流，并在前端实现流畅的打字机渲染效果与异常断连处理",
+                "tag": "深入",
+                "status": null,
+                "item_hash": "9057845426ceb1bd614cceacdf63d5160adcbd07dd57f12552ebcf8ede8f427e"
               }
             ],
             "expanded": true,
-            "cache_hit": false
+            "cache_hit": true
           },
           {
             "skill": "Docker",
@@ -824,22 +848,22 @@
             "norm": "mysql",
             "items": [
               {
-                "text": "能熟练编写包含多表 JOIN、GROUP BY 及聚合函数的 SQL，并使用 EXPLAIN 查看执行计划",
+                "text": "能熟练编写多表 JOIN、子查询、聚合函数等复杂 SQL，并能保证表结构设计的合理性",
                 "tag": "基础",
                 "status": null,
-                "item_hash": "33dfc0d8f8a3c534639f5cb77a3f94ad9e89838babb15af2269dd3b8e0853d45"
+                "item_hash": "fc0fc0950d17402e698c3d40fb04046e31d9e8eca55b145c2d13481b4acdc8ff"
               },
               {
-                "text": "能讲清 InnoDB 引擎索引底层结构（B+树）及最左匹配原则、覆盖索引等优化技巧",
+                "text": "能通过 EXPLAIN 分析执行计划，判断索引失效原因，并给出针对性的慢查询优化方案",
                 "tag": "进阶",
                 "status": null,
-                "item_hash": "320fe06d6ea241d870ef047a8cb7c57de40937fee97a9a59759f0ea640e45d50"
+                "item_hash": "d911bfe6eb8c73a51fe72c84919a0e3ae6103bc258185eb689aa016bd206405a"
               },
               {
-                "text": "能阐述事务的四种隔离级别，并说明脏读、幻读的成因及 MVCC 机制的基本实现原理",
+                "text": "能讲清 InnoDB 的 B+ 树索引结构、事务隔离级别与 MVCC 的实现机制",
                 "tag": "深入",
                 "status": null,
-                "item_hash": "510ddb3aa05ec3679bc92ed1eb4f6c1e2b6ae2c9406a0c86cd2302adbc3fb73e"
+                "item_hash": "23c73b83b341b0f78f655971da47e097aaab7b0ca146598abb5fa13f06c4f131"
               }
             ],
             "expanded": true,
@@ -912,8 +936,8 @@
             "cache_hit": true
           }
         ],
-        "expanded_n": 10,
-        "cache_hits": 6,
+        "expanded_n": 0,
+        "cache_hits": 7,
         "truncated": false,
         "detail_level": "full",
         "disclaimer": "以下条目基于同类岗位的常见考察点推断，不是该企业的真实标准；自评只保存在本机。"
@@ -921,7 +945,7 @@
     },
     "autopilot_dry_run": {
       "status": 200,
-      "ms": 70317,
+      "ms": 184,
       "response": {
         "resume_id": 42,
         "cities": [
@@ -941,50 +965,31 @@
         ],
         "search_tasks": 24,
         "gated": {
-          "rejected": 248,
-          "contacted": 36,
+          "rejected": 249,
+          "contacted": 40,
           "seniority": 4,
           "excluded": 0,
-          "no_url": 39,
-          "city": 236,
+          "no_url": 43,
+          "city": 235,
           "silent": 0,
-          "off_mission": 61,
-          "settled": 52,
+          "off_mission": 83,
+          "settled": 62,
           "constraint": 0
         },
-        "candidates": 35,
-        "to_enrich": 31,
-        "judged": 25,
-        "qualified": 3,
-        "quota": 30,
+        "candidates": 0,
+        "to_enrich": 0,
+        "judged": 0,
+        "qualified": 0,
+        "quota": 26,
         "queued": 0,
-        "top": [
-          {
-            "title": "ai应用实习生",
-            "company": "仟极科技",
-            "fit": 68.0,
-            "reason": "具备Agent和知识库开发经验，与AI应用高度契合"
-          },
-          {
-            "title": "计算机实习生（AI工具应用与全栈开发方向）",
-            "company": "贝朗卫浴",
-            "fit": 68.0,
-            "reason": "兼具AI应用项目经历与后端开发技能，高度符合方向"
-          },
-          {
-            "title": "测试实习生",
-            "company": "清能互联科技",
-            "fit": 64.0,
-            "reason": "具备测试用例编写与功能验证经验，学历时间匹配"
-          }
-        ],
+        "top": [],
         "dry_run": true,
         "missions": [
           {
             "id": 3,
             "city": "佛山",
             "direction": "AI Agent/软件测试/全栈开发/智",
-            "remaining": 9
+            "remaining": 8
           },
           {
             "id": 2,
@@ -999,259 +1004,11 @@
             "remaining": 0
           }
         ],
-        "elapsed_s": 70.3,
-        "enrich": [
-          {
-            "job_id": 308,
-            "url": "https://www.zhipin.com/job_detail/aeac8c84da080a5a0n1-2dq4EVNS.html",
-            "source": "boss"
-          },
-          {
-            "job_id": 618,
-            "url": "https://www.zhipin.com/job_detail/c0718d47d20dfd370n1_3dW0F1pV.html",
-            "source": "boss"
-          },
-          {
-            "job_id": 650,
-            "url": "https://www.zhipin.com/job_detail/663a861936fbf8ac0nV92dW6ElVT.html",
-            "source": "boss"
-          },
-          {
-            "job_id": 680,
-            "url": "https://www.zhipin.com/job_detail/7ccdff876764cd731HJ82Nm5GVRW.html",
-            "source": "boss"
-          },
-          {
-            "job_id": 682,
-            "url": "https://www.zhipin.com/job_detail/4c768f8a8ed5365a0n143Ny4FlNZ.html",
-            "source": "boss"
-          },
-          {
-            "job_id": 683,
-            "url": "https://www.zhipin.com/job_detail/cf9ef6b18e167f520nx72Nm6E1pV.html",
-            "source": "boss"
-          },
-          {
-            "job_id": 684,
-            "url": "https://www.zhipin.com/job_detail/fb65600e0e1c965e0nF-2tq7FVJQ.html",
-            "source": "boss"
-          },
-          {
-            "job_id": 687,
-            "url": "https://www.zhipin.com/job_detail/c6d09293549bc8b20Hx939S8ElA~.html",
-            "source": "boss"
-          },
-          {
-            "job_id": 688,
-            "url": "https://www.zhipin.com/job_detail/8fbd12c6dd327b360nxz09W_GVBS.html",
-            "source": "boss"
-          },
-          {
-            "job_id": 690,
-            "url": "https://www.zhipin.com/job_detail/df5322c6d5fb33b50nJ-2960FFRZ.html",
-            "source": "boss"
-          },
-          {
-            "job_id": 691,
-            "url": "https://www.zhipin.com/job_detail/27889e80b9c1263c0nN_09q-FlJX.html",
-            "source": "boss"
-          },
-          {
-            "job_id": 693,
-            "url": "https://www.zhipin.com/job_detail/69de9b33679942090nx_2Nq0EFtV.html",
-            "source": "boss"
-          },
-          {
-            "job_id": 696,
-            "url": "https://www.zhipin.com/job_detail/045dd2da470343020n1-09-5EFtW.html",
-            "source": "boss"
-          },
-          {
-            "job_id": 699,
-            "url": "https://www.zhipin.com/job_detail/e66cc50d50ac0bd00n1-3d66E1VU.html",
-            "source": "boss"
-          },
-          {
-            "job_id": 701,
-            "url": "https://www.zhipin.com/job_detail/7fb8488bfb4595530nx-39u-GVZT.html",
-            "source": "boss"
-          },
-          {
-            "job_id": 704,
-            "url": "https://www.zhipin.com/job_detail/d4af0ad2be06d5fb0n1609y8GFBT.html",
-            "source": "boss"
-          },
-          {
-            "job_id": 707,
-            "url": "https://www.zhipin.com/job_detail/c8770f52871f06040nxz09W-FFRW.html",
-            "source": "boss"
-          },
-          {
-            "job_id": 844,
-            "url": "https://www.zhipin.com/job_detail/f5559699fe4b42e30nx52tq7ElNW.html",
-            "source": "boss"
-          },
-          {
-            "job_id": 846,
-            "url": "https://www.zhipin.com/job_detail/d718ee74edda6aac0n183966EFJT.html",
-            "source": "boss"
-          },
-          {
-            "job_id": 847,
-            "url": "https://www.zhipin.com/job_detail/a6f9eded420f7ed61XN_3NW6ElJQ.html",
-            "source": "boss"
-          },
-          {
-            "job_id": 850,
-            "url": "https://www.zhipin.com/job_detail/01a821a15b7419960nN83Nq_FlpX.html",
-            "source": "boss"
-          },
-          {
-            "job_id": 852,
-            "url": "https://www.zhipin.com/job_detail/77c6963e058297070n1_0ty5FFJV.html",
-            "source": "boss"
-          },
-          {
-            "job_id": 853,
-            "url": "https://www.zhipin.com/job_detail/7e092bf831520c350n1_3di9E1RU.html",
-            "source": "boss"
-          },
-          {
-            "job_id": 854,
-            "url": "https://www.zhipin.com/job_detail/71ae91708474693d0nN609S6GVRY.html",
-            "source": "boss"
-          },
-          {
-            "job_id": 855,
-            "url": "https://www.zhipin.com/job_detail/6d557a6642841ddc0nV42di8F1ZZ.html",
-            "source": "boss"
-          },
-          {
-            "job_id": 856,
-            "url": "https://www.zhipin.com/job_detail/bdd5a993a04aa0750n153Nu0GFJS.html",
-            "source": "boss"
-          },
-          {
-            "job_id": 857,
-            "url": "https://www.zhipin.com/job_detail/88f95f3b6eaafff50nN909u5GVZU.html",
-            "source": "boss"
-          },
-          {
-            "job_id": 858,
-            "url": "https://www.zhipin.com/job_detail/da02a568e5645a0e0n163t61ElNV.html",
-            "source": "boss"
-          },
-          {
-            "job_id": 859,
-            "url": "https://www.zhipin.com/job_detail/20280ed5731914e30ndy3t26FltV.html",
-            "source": "boss"
-          },
-          {
-            "job_id": 860,
-            "url": "https://www.zhipin.com/job_detail/8dec16cfc6456f830n1409S4ElFU.html",
-            "source": "boss"
-          },
-          {
-            "job_id": 861,
-            "url": "https://www.zhipin.com/job_detail/9bb99077bf00b62b0n142t2-FFFV.html",
-            "source": "boss"
-          }
-        ],
-        "preview": [
-          {
-            "mission_id": 1,
-            "job_id": 618,
-            "url": "https://www.zhipin.com/job_detail/c0718d47d20dfd370n1_3dW0F1pV.html",
-            "title": "ai应用实习生",
-            "company": "仟极科技",
-            "fit": 68.0,
-            "reason": "具备Agent和知识库开发经验，与AI应用高度契合",
-            "message": "您好，我对AI应用实习生岗位很感兴趣。我主导过求职决策智能体项目，并有工作流整理与知识库构建的实践经验。期待能与您进一步沟通。"
-          },
-          {
-            "mission_id": 1,
-            "job_id": 650,
-            "url": "https://www.zhipin.com/job_detail/663a861936fbf8ac0nV92dW6ElVT.html",
-            "title": "计算机实习生（AI工具应用与全栈开发方向）",
-            "company": "贝朗卫浴",
-            "fit": 68.0,
-            "reason": "兼具AI应用项目经历与后端开发技能，高度符合方向",
-            "message": "您好，我对计算机实习生岗位很感兴趣。我做过智能体项目，并具备后端服务与数据库开发的实战经历。期待能与您交流。"
-          },
-          {
-            "mission_id": 1,
-            "job_id": 199,
-            "url": "https://www.zhipin.com/job_detail/b883d4eec1513a651XV_2ti0FVNQ.html",
-            "title": "测试实习生",
-            "company": "清能互联科技",
-            "fit": 64.0,
-            "reason": "具备测试用例编写与功能验证经验，学历时间匹配",
-            "message": "您好，我对测试实习生岗位很感兴趣。我曾参与需求分析并编写测试用例、完成功能验证，熟悉测试流程。希望能有机会与您进一步沟通。"
-          }
-        ],
-        "rejected_by_model": [
-          {
-            "title": "软件测试（实习转正）",
-            "fit": 60.0,
-            "reason": "具备测试实践经验，但转正岗对28届毕业年限可能存在时间顾虑",
-            "seniority_mismatch": false
-          },
-          {
-            "title": "IT硬件测试实习生",
-            "fit": 45.0,
-            "reason": "纯硬件测试偏离计算机软件与后端技术主线，仅有部分软硬件对接经历",
-            "seniority_mismatch": false
-          },
-          {
-            "title": "软件测试实习生",
-            "fit": 50.0,
-            "reason": "岗位要求2027届且周期1年，候选人为2028届",
-            "seniority_mismatch": false
-          },
-          {
-            "title": "27届软件测试实习生（可转正职）",
-            "fit": 45.0,
-            "reason": "岗位面向27届转正，候选人为2028届存在届别差距",
-            "seniority_mismatch": false
-          },
-          {
-            "title": "测试工程师（智慧能源部）实习生",
-            "fit": 65.0,
-            "reason": "测试实习岗，有系统功能测试与软硬件协同经历",
-            "seniority_mismatch": false
-          },
-          {
-            "title": "硬件测试实习生",
-            "fit": 72.0,
-            "reason": "硬件测试实习，有汽车电子软硬件对接与信号观察经验",
-            "seniority_mismatch": false
-          },
-          {
-            "title": "硬件测试实习生",
-            "fit": 35.0,
-            "reason": "岗位偏硬件电路测试，候选人为纯软件开发背景，技术不符",
-            "seniority_mismatch": false
-          },
-          {
-            "title": "软件测试实习生",
-            "fit": 60.0,
-            "reason": "具备测试用例设计与功能验证实习经验，能胜任软件测试",
-            "seniority_mismatch": false
-          },
-          {
-            "title": "初级测试工程师",
-            "fit": 45.0,
-            "reason": "有基础测试用例编写经验，但岗位疑似正职且信息过少",
-            "seniority_mismatch": false
-          },
-          {
-            "title": "初级全栈开发工程师",
-            "fit": 30.0,
-            "reason": "岗位要求全栈开发且招正职，候选人无前端技能且仍在读",
-            "seniority_mismatch": false
-          }
-        ],
-        "run_id": 28
+        "elapsed_s": 0.2,
+        "enrich": [],
+        "preview": [],
+        "rejected_by_model": [],
+        "run_id": 37
       }
     }
   }
