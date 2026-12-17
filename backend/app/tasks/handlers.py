@@ -160,8 +160,49 @@ async def _agent_run_handler(task: dict, progress: ProgressFn) -> dict:
     return await runtime.execute(trigger=(task.get("payload") or {}).get("trigger", "queue"))
 
 
+async def _agent_plan_execute_handler(task: dict, progress: ProgressFn) -> dict:
+    """执行已确认的多步计划：调用统一 ChatAgent 执行器并回写 agent_plan 状态。"""
+    import psycopg
+    from psycopg.types.json import Jsonb
+    from ..db.pool import get_pool
+    from ..chat.agent import handle_message
+
+    payload = task.get("payload") or {}
+    plan_id = int(payload.get("plan_id") or 0)
+    if not plan_id:
+        raise ValueError("payload 缺少 plan_id")
+    with get_pool().connection() as conn:
+        row = conn.execute("SELECT message, status FROM agent_plan WHERE id=%s", (plan_id,)).fetchone()
+        if not row:
+            raise ValueError(f"计划 #{plan_id} 不存在")
+        message = row[0]
+        conn.execute("UPDATE agent_plan SET status='running', started_at=now(), updated_at=now() WHERE id=%s", (plan_id,))
+        conn.commit()
+    try:
+        result = await handle_message(message, None, progress)
+        if isinstance(result, dict) and result.get("error"):
+            raise RuntimeError(str(result["error"]))
+        with get_pool().connection() as conn:
+            conn.execute(
+                "UPDATE agent_plan SET status='done', result=%s, error=NULL, finished_at=now(), updated_at=now() WHERE id=%s",
+                (Jsonb(result), plan_id),
+            )
+            conn.commit()
+        return {"plan_id": plan_id, "reply": result.get("reply") if isinstance(result, dict) else None,
+                "result_keys": sorted(result.keys()) if isinstance(result, dict) else []}
+    except Exception as exc:  # noqa: BLE001
+        with get_pool().connection() as conn:
+            conn.execute(
+                "UPDATE agent_plan SET status='failed', error=%s, finished_at=now(), updated_at=now() WHERE id=%s",
+                (str(exc)[:1000], plan_id),
+            )
+            conn.commit()
+        raise
+
+
 TASK_HANDLERS: dict[str, Callable[[dict, ProgressFn], Awaitable[dict]]] = {
     "agent_run": _agent_run_handler,
+    "agent_plan_execute": _agent_plan_execute_handler,
     "autopilot_cycle": _autopilot_cycle_handler,
     "parse_resume": _parse_resume_handler,
     "discover_run": _discover_run_handler,
