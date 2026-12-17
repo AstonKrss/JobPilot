@@ -96,9 +96,26 @@ async def gap_priority(resume_id: int | None = None, limit: int = 30) -> dict:
 
             rid = repo.get_default_resume_id(conn)
         if not rid:
-            return {"resume_id": None, "count": 0, "items": [],
+            return {"resume_id": None, "count": 0, "items": [], "interview_actions": [],
                     "note": "还没有可用的简历，先上传一份再做技能自查。"}
         items = assess.priority(conn, rid, limit)
+        interview_actions = []
+        try:
+            rows = conn.execute(
+                "SELECT id, job_title, summary, created_at FROM interview_review ORDER BY id DESC LIMIT 20"
+            ).fetchall()
+            seen = set()
+            for r in rows:
+                summary = r[2] or {}
+                for action in (summary.get("next_actions") or []):
+                    action = str(action or "").strip()
+                    if action and action not in seen:
+                        seen.add(action)
+                        interview_actions.append({"item": action, "job_title": r[1] or "",
+                                                  "review_id": r[0],
+                                                  "created_at": r[3].isoformat() if r[3] else None})
+        except Exception:
+            logger.debug("读取面试复盘联动失败（忽略）", exc_info=True)
     labeled = [
         {**it, "status_label": assess.STATUS_LABEL.get(it["status"], it["status"])}
         for it in items
@@ -107,5 +124,6 @@ async def gap_priority(resume_id: int | None = None, limit: int = 30) -> dict:
         "resume_id": rid,
         "count": len(labeled),
         "items": labeled,
+        "interview_actions": interview_actions[:12],
         "note": "按「要求这些能力的在架岗位数」排序；自评状态只存在本机。",
     }

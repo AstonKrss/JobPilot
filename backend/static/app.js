@@ -2173,6 +2173,8 @@ async function loadPrepCard(jobId, resumeId) {
   if (!body) return;
   try {
     const d = await api(`/api/workbench/prep-card?job_id=${jobId}${resumeId ? '&resume_id=' + resumeId : ''}`);
+    let why = null;
+    try { why = await api(`/api/autopilot/agent/why/${jobId}${resumeId ? '?resume_id=' + resumeId : ''}`); } catch (e) { /* 解释失败不影响确认卡 */ }
     const old = document.getElementById('wb-prep-card'); if (old) old.remove();
     const div = document.createElement('div'); div.className = 'panel'; div.id = 'wb-prep-card';
     const t = d.tailored || {};
@@ -2180,7 +2182,8 @@ async function loadPrepCard(jobId, resumeId) {
       ? `<a class="btn" href="${esc(t.file_url)}" target="_blank" rel="noopener">下载定制简历</a> <span class="hint">已生成，下载后由你本人确认是否上传平台</span>`
       : (t.create_url ? `<button class="primary" data-wb-tailor="1">生成定制简历</button> <span class="hint">只生成 Word，不自动上传平台；可能需 20–150 秒</span>` : '<span class="hint">没有可用简历</span>');
     const warn = (d.warnings || []).length ? `<div class="hint" style="color:var(--warn)">注意：${esc(d.warnings.join('；'))}</div>` : '';
-    div.innerHTML = `<h3>投递前确认卡</h3><p>${esc(d.summary || '')}</p>${warn}
+    const whyHtml = why && why.observation ? `<div class="hint" style="margin:4px 0">为什么推荐/没投：${esc(why.observation)}</div>` : '';
+    div.innerHTML = `<h3>投递前确认卡</h3><p>${esc(d.summary || '')}</p>${whyHtml}${warn}
       <div class="row wrap" style="gap:8px;align-items:center">${actions}</div>
       <p class="hint" style="margin-top:8px">${esc(d.note || '')}</p>`;
     const btn = div.querySelector('[data-wb-tailor]');
@@ -2255,14 +2258,15 @@ function bindGapSave(box, resumeId) {
 function loadGapPriority() {
   const box = document.getElementById('gap-priority-box');
   if (!box) return;
+  loadMemoryPanel();
   api('/api/gap/priority').then((d) => {
+    const acts = (d.interview_actions || []).map((a) => `<div class="gap-row"><span class="gap-dot partial"></span><div class="gap-body"><div class="gap-item">${esc(a.item)}</div><div class="gap-meta">面试复盘${a.job_title ? ' · ' + esc(a.job_title) : ''}</div></div></div>`).join('');
+    const actHtml = acts ? `<div class="panel" style="margin-bottom:10px"><h4>来自面试复盘的下一步</h4>${acts}</div>` : '';
     if (!d.items || !d.items.length) {
-      box.innerHTML = '<div class="empty">还没有可排的条目：先在工作台「展开为具体能力」里自评几条。</div>';
+      box.innerHTML = actHtml + '<div class="empty">还没有可排的条目：先在工作台「展开为具体能力」里自评几条。</div>';
       return;
     }
-    // 一行一条：左侧状态点 + 能力描述，右侧岗位数。
-    // 原来每条是两行文字 + 两个 badge，21 条排下来像日志。
-    box.innerHTML = d.items.map((it) => `
+    box.innerHTML = actHtml + d.items.map((it) => `
       <div class="gap-row">
         <span class="gap-dot ${it.status === 'never' ? 'never' : 'partial'}"></span>
         <div class="gap-body">
@@ -2271,13 +2275,22 @@ function loadGapPriority() {
             ? ` · ${esc(it.sample_jobs.slice(0, 2).join('、'))}${it.sample_jobs.length > 2 ? ' 等' : ''}`
             : ''}</div>
         </div>
-        <div class="gap-count">
-          <b>${it.jobs_n}</b><span>岗</span>
-        </div>
+        <div class="gap-count"><b>${it.jobs_n}</b><span>岗</span></div>
       </div>`).join('');
   }).catch((e) => {
     box.innerHTML = `<div class="empty">${esc(e.message || '加载失败')}</div>`;
   });
+}
+async function loadMemoryPanel() {
+  const box = document.getElementById('memory-box');
+  if (!box) return;
+  try {
+    const d = await api('/api/memory/overview');
+    const prof = Object.entries(d.profile || {}).map(([k, v]) => `<span class="badge">${esc(k)}: ${esc(typeof v === 'number' || typeof v === 'boolean' ? String(v) : JSON.stringify(v))}</span>`).join(' ') || '<span class="hint">暂无画像偏好</span>';
+    const eps = (d.episodes || []).map((e) => `<div class="item" style="padding:8px 0;border-bottom:1px dashed var(--line)"><div><b>${esc(e.topic || '未命名')}</b> <span class="item-meta">${esc(formatWhen(e.created_at) || '')} · 命中 ${e.hit_count || 0}</span></div><div class="item-meta">${esc(e.summary || '')}</div><button class="link-btn" data-del-ep="${e.id}">删除</button></div>`).join('') || '<div class="empty">暂无情节记忆</div>';
+    box.innerHTML = `<div style="margin-bottom:8px"><b>画像已记住：</b> ${prof}</div>${eps}`;
+    box.querySelectorAll('[data-del-ep]').forEach((b) => { b.onclick = async () => { if (!confirm('删除这条情节记忆？')) return; try { await api('/api/memory/episodes/' + b.dataset.delEp, { method: 'DELETE' }); await loadMemoryPanel(); } catch (e) { alert('删除失败：' + e.message); } }; });
+  } catch (e) { box.innerHTML = `<div class="empty">${esc(e.message || '加载失败')}</div>`; }
 }
 
 function renderWorkbench(jobId, job, matches, appRes, chatlogs, nextStep, similar) {

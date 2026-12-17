@@ -61,6 +61,16 @@ async def recall(q: str, top_k: int = 3) -> dict:
     }
 
 
+@router.delete("/episodes/{episode_id}")
+def delete_episode(episode_id: int) -> dict:
+    with get_pool().connection() as conn:
+        cur = conn.execute("DELETE FROM episode WHERE id=%s", (episode_id,))
+        conn.commit()
+    if not cur.rowcount:
+        raise HTTPException(status_code=404, detail="情节记忆不存在")
+    return {"deleted": True, "id": episode_id}
+
+
 @router.get("/overview")
 async def overview() -> dict:
     """记忆总览：画像条数、情节条数、最近几条情节。"""

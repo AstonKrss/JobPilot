@@ -1,6 +1,6 @@
 {
   "summary": {
-    "generated_at": "2026-12-17T00:34:27+0800",
+    "generated_at": "2026-12-17T13:52:02+0800",
     "total": 220,
     "passed": 220,
     "failed": 0,
@@ -89,12 +89,12 @@
       "group": "00-setup",
       "name": "读取初始画像",
       "passed": true,
-      "detail": "{\"count\":4,\"profile\":{\"accept_outsourcing\":{\"value\":false,\"evidence\":\"不投外包\",\"modality\":\"exclusive\",\"updated_at\":\"2026-12-17T00:33:30.663366+08:00\"},\"cities\":{\"value\":[\"深圳\",\"广州\",\"佛山\"],\"evidence\":\"用户手动设置\",\"modality\":\"exclusive\",\"updated_at\":\"2026-12-17T00:33:30.654374+08:00\"},\"edu_level\":{\"value\":\"本科\",\"evidence\":\"计算机本科2028届\",\"modality\":\"exclusive\",\"updated_at\":\"2026-12-16T14:59:28.682613+08:00\"},\"work_auth\":{\"value\":\"2028届\",\"evidence\":\"计算机本科2028届\",\"modality\":\"exclusive\",\"updated_at\":\"2026-12-16T14:59:28.662442+08:00\"}},\"history\":[{\"key\":\"accept_outsourcing\",\"old_value\":null,\"new_value\":false,\"ev",
+      "detail": "{\"count\":5,\"profile\":{\"accept_outsourcing\":{\"value\":false,\"evidence\":\"不投外包\",\"modality\":\"exclusive\",\"updated_at\":\"2026-12-17T13:50:25.638197+08:00\"},\"cities\":{\"value\":[\"广州\",\"深圳\",\"佛山\"],\"evidence\":\"QA 测试环境重置\",\"modality\":\"exclusive\",\"updated_at\":\"2026-12-17T13:51:31.196678+08:00\"},\"edu_level\":{\"value\":\"本科\",\"evidence\":\"计算机本科2028届\",\"modality\":\"exclusive\",\"updated_at\":\"2026-12-16T14:59:28.682613+08:00\"},\"job_nature\":{\"value\":[\"实习\"],\"evidence\":\"实习岗位\",\"modality\":\"additive\",\"updated_at\":\"2026-12-17T00:52:13.675570+08:00\"},\"work_auth\":{\"value\":\"2028届\",\"evidence\":\"计算机本科2028届\",\"modality\":\"exclusive\",\"updat",
       "status": 200,
       "expected": [
         200
       ],
-      "ms": 4.4
+      "ms": 26.0
     },
     {
       "id": "FN-002",
@@ -106,43 +106,43 @@
       "expected": [
         200
       ],
-      "ms": 2.8
+      "ms": 2.3
     },
     {
       "id": "FN-003",
       "group": "00-setup",
       "name": "读取初始 Autopilot 目标",
       "passed": true,
-      "detail": "{\"enabled\":true,\"require_approval\":false,\"max_keywords\":8,\"pages_per_keyword\":3,\"resume_id\":null,\"keywords\":[\"AI Agent 实习\",\"智能体开发 实习\",\"大模型应用开发 实习\",\"全栈开发 实习\",\"软件测试 实习\",\"测试开发 实习\",\"AI应用开发 实习\",\"全栈工程师 实习\"],\"cities\":[\"广州\",\"深圳\",\"佛山\"],\"daily_greet\":30,\"min_fit\":55.0,\"accept_internship\":true,\"accept_outsourcing\":false,\"exclude_title_words\":[],\"exclude_companies\":[],\"greet_style\":\"简洁真诚，突出与岗位最相关的 1-2 项经历，不超过 80 字\",\"interval_min\":120,\"updated_at\":\"2026-12-17T00:33:32.998415+08:00\"}",
+      "detail": "{\"enabled\":true,\"require_approval\":false,\"max_keywords\":8,\"pages_per_keyword\":3,\"resume_id\":null,\"keywords\":[\"AI Agent 实习\",\"智能体开发 实习\",\"大模型应用开发 实习\",\"全栈开发 实习\",\"软件测试 实习\",\"测试开发 实习\",\"AI应用开发 实习\",\"全栈工程师 实习\"],\"cities\":[\"广州\",\"深圳\",\"佛山\"],\"daily_greet\":30,\"min_fit\":55.0,\"accept_internship\":true,\"accept_outsourcing\":false,\"exclude_title_words\":[],\"exclude_companies\":[],\"greet_style\":\"简洁真诚，突出与岗位最相关的 1-2 项经历，不超过 80 字\",\"interval_min\":120,\"updated_at\":\"2026-12-17T13:50:36.744544+08:00\"}",
       "status": 200,
       "expected": [
         200
       ],
-      "ms": 1.5
+      "ms": 2.3
     },
     {
       "id": "FN-004",
       "group": "00-setup",
       "name": "读取初始设置",
       "passed": true,
-      "detail": "{\"goal\":{\"enabled\":true,\"require_approval\":false,\"max_keywords\":8,\"pages_per_keyword\":3,\"resume_id\":null,\"keywords\":[\"AI Agent 实习\",\"智能体开发 实习\",\"大模型应用开发 实习\",\"全栈开发 实习\",\"软件测试 实习\",\"测试开发 实习\",\"AI应用开发 实习\",\"全栈工程师 实习\"],\"cities\":[\"广州\",\"深圳\",\"佛山\"],\"daily_greet\":30,\"min_fit\":55.0,\"accept_internship\":true,\"accept_outsourcing\":false,\"exclude_title_words\":[],\"exclude_companies\":[],\"greet_style\":\"简洁真诚，突出与岗位最相关的 1-2 项经历，不超过 80 字\",\"interval_min\":120,\"updated_at\":\"2026-12-17T00:33:32.998415+08:00\"},\"today\":{},\"effective\":{\"enabled\":true,\"daily_greet\":30,\"daily_greet_unlimited\":false,\"min_fit\":55.0,\"interval_min\":1",
+      "detail": "{\"goal\":{\"enabled\":true,\"require_approval\":false,\"max_keywords\":8,\"pages_per_keyword\":3,\"resume_id\":null,\"keywords\":[\"AI Agent 实习\",\"智能体开发 实习\",\"大模型应用开发 实习\",\"全栈开发 实习\",\"软件测试 实习\",\"测试开发 实习\",\"AI应用开发 实习\",\"全栈工程师 实习\"],\"cities\":[\"广州\",\"深圳\",\"佛山\"],\"daily_greet\":30,\"min_fit\":55.0,\"accept_internship\":true,\"accept_outsourcing\":false,\"exclude_title_words\":[],\"exclude_companies\":[],\"greet_style\":\"简洁真诚，突出与岗位最相关的 1-2 项经历，不超过 80 字\",\"interval_min\":120,\"updated_at\":\"2026-12-17T13:50:36.744544+08:00\"},\"today\":{},\"effective\":{\"enabled\":true,\"daily_greet\":30,\"daily_greet_unlimited\":false,\"min_fit\":55.0,\"interval_min\":1",
       "status": 200,
       "expected": [
         200
       ],
-      "ms": 3.0
+      "ms": 2.2
     },
     {
       "id": "FN-005",
       "group": "00-setup",
       "name": "读取初始雷达",
       "passed": true,
-      "detail": "{\"pref\":{\"cities\":[\"深圳\",\"广州\",\"佛山\"],\"nearby_cities\":[\"广州\"],\"graduation_year\":2028,\"edu_level\":\"本科\",\"stage\":\"internship\",\"accept_outsourcing\":false,\"weight_company\":0.45,\"weight_match\":0.35,\"weight_distance\":0.2,\"cities_source\":\"profile\"},\"resume_id\":42,\"total_jobs\":710,\"returned\":5,\"grade_counts\":{\"reachable\":281,\"blocked\":391,\"stretch\":11,\"unknown\":27},\"offtopic\":255,\"blocked_hidden\":391,\"blocked_in_page\":0,\"verdict\":{\"level\":\"ok\",\"text\":\"能投 292 个（达标 281 + 够一够 11），其中 3 个来自你设为优先梯队的公司。另有 391 个已排除（255 个方向不对口），不会占用你的注意力。\"},\"data_gaps\":{\"no_company\":55,\"digest_only\":555},\"items\":[{\"job_id\":382,\"tit",
+      "detail": "{\"pref\":{\"cities\":[\"广州\",\"深圳\",\"佛山\"],\"nearby_cities\":[\"广州\"],\"graduation_year\":2028,\"edu_level\":\"本科\",\"stage\":\"internship\",\"accept_outsourcing\":false,\"weight_company\":0.45,\"weight_match\":0.35,\"weight_distance\":0.2,\"cities_source\":\"profile\"},\"resume_id\":42,\"total_jobs\":711,\"returned\":5,\"grade_counts\":{\"reachable\":282,\"blocked\":391,\"stretch\":11,\"unknown\":27},\"offtopic\":255,\"blocked_hidden\":391,\"blocked_in_page\":0,\"verdict\":{\"level\":\"ok\",\"text\":\"能投 293 个（达标 282 + 够一够 11），其中 3 个来自你设为优先梯队的公司。另有 391 个已排除（255 个方向不对口），不会占用你的注意力。\"},\"data_gaps\":{\"no_company\":56,\"digest_only\":555},\"items\":[{\"job_id\":382,\"tit",
       "status": 200,
       "expected": [
         200
       ],
-      "ms": 168.7
+      "ms": 173.0
     },
     {
       "id": "FN-006",
@@ -156,28 +156,28 @@
         400,
         422
       ],
-      "ms": 1.5
+      "ms": 1.7
     },
     {
       "id": "FN-007",
       "group": "01-boundary",
       "name": "profile history_limit=0 不 500",
       "passed": true,
-      "detail": "{\"count\":4,\"profile\":{\"accept_outsourcing\":{\"value\":false,\"evidence\":\"不投外包\",\"modality\":\"exclusive\",\"updated_at\":\"2026-12-17T00:33:30.663366+08:00\"},\"cities\":{\"value\":[\"深圳\",\"广州\",\"佛山\"],\"evidence\":\"用户手动设置\",\"modality\":\"exclusive\",\"updated_at\":\"2026-12-17T00:33:30.654374+08:00\"},\"edu_level\":{\"value\":\"本科\",\"evidence\":\"计算机本科2028届\",\"modality\":\"exclusive\",\"updated_at\":\"2026-12-16T14:59:28.682613+08:00\"},\"work_auth\":{\"value\":\"2028届\",\"evidence\":\"计算机本科2028届\",\"modality\":\"exclusive\",\"updated_at\":\"2026-12-16T14:59:28.662442+08:00\"}},\"history\":[]}",
+      "detail": "{\"count\":5,\"profile\":{\"accept_outsourcing\":{\"value\":false,\"evidence\":\"不投外包\",\"modality\":\"exclusive\",\"updated_at\":\"2026-12-17T13:50:25.638197+08:00\"},\"cities\":{\"value\":[\"广州\",\"深圳\",\"佛山\"],\"evidence\":\"QA 测试环境重置\",\"modality\":\"exclusive\",\"updated_at\":\"2026-12-17T13:51:31.196678+08:00\"},\"edu_level\":{\"value\":\"本科\",\"evidence\":\"计算机本科2028届\",\"modality\":\"exclusive\",\"updated_at\":\"2026-12-16T14:59:28.682613+08:00\"},\"job_nature\":{\"value\":[\"实习\"],\"evidence\":\"实习岗位\",\"modality\":\"additive\",\"updated_at\":\"2026-12-17T00:52:13.675570+08:00\"},\"work_auth\":{\"value\":\"2028届\",\"evidence\":\"计算机本科2028届\",\"modality\":\"exclusive\",\"updat",
       "status": 200,
       "expected": [
         200,
         400,
         422
       ],
-      "ms": 1.8
+      "ms": 2.3
     },
     {
       "id": "FN-008",
       "group": "01-boundary",
       "name": "profile history_limit=0 不泄露堆栈",
       "passed": true,
-      "detail": "{\"count\":4,\"profile\":{\"accept_outsourcing\":{\"value\":false,\"evidence\":\"不投外包\",\"modality\":\"exclusive\",\"updated_at\":\"2026-12-17T00:33:30.663366+08:00\"},\"cities\":{\"value\":[\"深圳\",\"广州\",\"佛山\"],\"evidence\":\"用户手动设",
+      "detail": "{\"count\":5,\"profile\":{\"accept_outsourcing\":{\"value\":false,\"evidence\":\"不投外包\",\"modality\":\"exclusive\",\"updated_at\":\"2026-12-17T13:50:25.638197+08:00\"},\"cities\":{\"value\":[\"广州\",\"深圳\",\"佛山\"],\"evidence\":\"QA 测试",
       "status": 200,
       "ms": null
     },
@@ -186,14 +186,14 @@
       "group": "01-boundary",
       "name": "gap priority limit=-1 不 500",
       "passed": true,
-      "detail": "{\"resume_id\":42,\"count\":1,\"items\":[{\"item\":\"能独立搭建一个 SpringBoot 工程并跑通 REST 接口，说明自动配置和 starter 依赖是怎么生效的\",\"skill\":\"SpringBoot\",\"skill_norm\":\"springboot\",\"status\":\"never\",\"jobs_n\":16,\"sample_jobs\":[\"后端开发工程师（外包驻场）\",\"Java（港企/粤语精通）\",\"渠道-南海农商-中级Java-7963\"],\"item_hash\":\"03f20f56d3458a875bfa22af69ec7b7312ff0a9902cba82474458b910c758f88\",\"status_label\":\"没接触\"}],\"note\":\"按「要求这些能力的在架岗位数」排序；自评状态只存在本机。\"}",
+      "detail": "{\"resume_id\":42,\"count\":1,\"items\":[{\"item\":\"能独立搭建一个 SpringBoot 工程并跑通 REST 接口，说明自动配置和 starter 依赖是怎么生效的\",\"skill\":\"SpringBoot\",\"skill_norm\":\"springboot\",\"status\":\"never\",\"jobs_n\":16,\"sample_jobs\":[\"后端开发工程师（外包驻场）\",\"Java（港企/粤语精通）\",\"渠道-南海农商-中级Java-7963\"],\"item_hash\":\"03f20f56d3458a875bfa22af69ec7b7312ff0a9902cba82474458b910c758f88\",\"status_label\":\"没接触\"}],\"interview_actions\":[{\"item\":\"复盘并重答：被问 Redis 缓存穿透，答得不够具体；项目指标没说清\",\"job_title\":\"AI应用开发实习生\",\"review_id\":1,\"created_at\":\"2026-12-17T10:35:59.417853+08:00\"}],\"note\":\"按「要求这些能力的在架岗位数」排序；自评状态只存在本机。\"}",
       "status": 200,
       "expected": [
         200,
         400,
         422
       ],
-      "ms": 6.1
+      "ms": 6.9
     },
     {
       "id": "FN-010",
@@ -216,28 +216,28 @@
         400,
         422
       ],
-      "ms": 1.5
+      "ms": 1.2
     },
     {
       "id": "FN-012",
       "group": "01-boundary",
       "name": "tasks limit=-1 不 500",
       "passed": true,
-      "detail": "{\"count\":1,\"running\":0,\"pending\":0,\"items\":[{\"id\":319,\"type\":\"match_rebuild\",\"status\":\"failed\",\"progress\":\"失败\",\"error\":\"404: 简历不存在\",\"attempts\":2,\"max_attempts\":2,\"created_at\":\"2026-12-17 00:33:32.485485+08:00\",\"started_at\":\"2026-12-17 00:33:32.863872+08:00\",\"finished_at\":\"2026-12-17 00:33:32.866609+08:00\",\"payload\":{\"resume_id\":999999}}]}",
+      "detail": "{\"count\":1,\"running\":0,\"pending\":0,\"items\":[{\"id\":356,\"type\":\"match_rebuild\",\"status\":\"failed\",\"progress\":\"失败\",\"error\":\"404: 简历不存在\",\"attempts\":2,\"max_attempts\":2,\"created_at\":\"2026-12-17 13:50:35.725719+08:00\",\"started_at\":\"2026-12-17 13:50:36.351444+08:00\",\"finished_at\":\"2026-12-17 13:50:36.354195+08:00\",\"payload\":{\"resume_id\":999999}}]}",
       "status": 200,
       "expected": [
         200,
         400,
         422
       ],
-      "ms": 1.7
+      "ms": 1.6
     },
     {
       "id": "FN-013",
       "group": "01-boundary",
       "name": "tasks limit=-1 不泄露堆栈",
       "passed": true,
-      "detail": "{\"count\":1,\"running\":0,\"pending\":0,\"items\":[{\"id\":319,\"type\":\"match_rebuild\",\"status\":\"failed\",\"progress\":\"失败\",\"error\":\"404: 简历不存在\",\"attempts\":2,\"max_attempts\":2,\"created_at\":\"2026-12-17 00:33:32.4854",
+      "detail": "{\"count\":1,\"running\":0,\"pending\":0,\"items\":[{\"id\":356,\"type\":\"match_rebuild\",\"status\":\"failed\",\"progress\":\"失败\",\"error\":\"404: 简历不存在\",\"attempts\":2,\"max_attempts\":2,\"created_at\":\"2026-12-17 13:50:35.7257",
       "status": 200,
       "ms": null
     },
@@ -253,7 +253,7 @@
         400,
         422
       ],
-      "ms": 2.0
+      "ms": 2.2
     },
     {
       "id": "FN-015",
@@ -274,26 +274,26 @@
       "expected": [
         200
       ],
-      "ms": 4.3
+      "ms": 3.9
     },
     {
       "id": "FN-017",
       "group": "02-profile",
       "name": "回读画像",
       "passed": true,
-      "detail": "{\"count\":4,\"profile\":{\"accept_outsourcing\":{\"value\":true,\"evidence\":\"QA 自动化测试\",\"modality\":\"exclusive\",\"updated_at\":\"2026-12-17T00:34:24.427404+08:00\"},\"cities\":{\"value\":[\"深圳\",\"广州\",\"佛山\"],\"evidence\":\"用户手动设置\",\"modality\":\"exclusive\",\"updated_at\":\"2026-12-17T00:33:30.654374+08:00\"},\"edu_level\":{\"value\":\"本科\",\"evidence\":\"计算机本科2028届\",\"modality\":\"exclusive\",\"updated_at\":\"2026-12-16T14:59:28.682613+08:00\"},\"work_auth\":{\"value\":\"2028届\",\"evidence\":\"计算机本科2028届\",\"modality\":\"exclusive\",\"updated_at\":\"2026-12-16T14:59:28.662442+08:00\"}},\"history\":[{\"key\":\"accept_outsourcing\",\"old_value\":false,\"new_value\":true,",
+      "detail": "{\"count\":5,\"profile\":{\"accept_outsourcing\":{\"value\":true,\"evidence\":\"QA 自动化测试\",\"modality\":\"exclusive\",\"updated_at\":\"2026-12-17T13:51:48.822486+08:00\"},\"cities\":{\"value\":[\"广州\",\"深圳\",\"佛山\"],\"evidence\":\"QA 测试环境重置\",\"modality\":\"exclusive\",\"updated_at\":\"2026-12-17T13:51:31.196678+08:00\"},\"edu_level\":{\"value\":\"本科\",\"evidence\":\"计算机本科2028届\",\"modality\":\"exclusive\",\"updated_at\":\"2026-12-16T14:59:28.682613+08:00\"},\"job_nature\":{\"value\":[\"实习\"],\"evidence\":\"实习岗位\",\"modality\":\"additive\",\"updated_at\":\"2026-12-17T00:52:13.675570+08:00\"},\"work_auth\":{\"value\":\"2028届\",\"evidence\":\"计算机本科2028届\",\"modality\":\"exclusive\",\"up",
       "status": 200,
       "expected": [
         200
       ],
-      "ms": 2.2
+      "ms": 1.9
     },
     {
       "id": "FN-018",
       "group": "02-profile",
       "name": "写入后画像值已更新",
       "passed": true,
-      "detail": "{'value': True, 'evidence': 'QA 自动化测试', 'modality': 'exclusive', 'updated_at': '2026-12-17T00:34:24.427404+08:00'}",
+      "detail": "{'value': True, 'evidence': 'QA 自动化测试', 'modality': 'exclusive', 'updated_at': '2026-12-17T13:51:48.822486+08:00'}",
       "status": null,
       "ms": null
     },
@@ -302,7 +302,7 @@
       "group": "02-profile",
       "name": "画像更新生成历史记录",
       "passed": true,
-      "detail": "history 36 -> 37",
+      "detail": "history 60 -> 61",
       "status": null,
       "ms": null
     },
@@ -316,38 +316,38 @@
       "expected": [
         200
       ],
-      "ms": 2.7
+      "ms": 2.4
     },
     {
       "id": "FN-021",
       "group": "02-profile",
       "name": "画像写入 cities=[广州,深圳]",
       "passed": true,
-      "detail": "{\"key\":\"cities\",\"old_value\":[\"深圳\",\"广州\",\"佛山\"],\"new_value\":[\"广州\",\"深圳\"]}",
+      "detail": "{\"key\":\"cities\",\"old_value\":[\"广州\",\"深圳\",\"佛山\"],\"new_value\":[\"广州\",\"深圳\"]}",
       "status": 200,
       "expected": [
         200
       ],
-      "ms": 2.0
+      "ms": 2.5
     },
     {
       "id": "FN-022",
       "group": "02-profile",
       "name": "回读 cities",
       "passed": true,
-      "detail": "{\"count\":4,\"profile\":{\"accept_outsourcing\":{\"value\":false,\"evidence\":\"不投外包\",\"modality\":\"exclusive\",\"updated_at\":\"2026-12-17T00:34:24.434245+08:00\"},\"cities\":{\"value\":[\"广州\",\"深圳\"],\"evidence\":\"QA测试\",\"modality\":\"exclusive\",\"updated_at\":\"2026-12-17T00:34:24.436825+08:00\"},\"edu_level\":{\"value\":\"本科\",\"evidence\":\"计算机本科2028届\",\"modality\":\"exclusive\",\"updated_at\":\"2026-12-16T14:59:28.682613+08:00\"},\"work_auth\":{\"value\":\"2028届\",\"evidence\":\"计算机本科2028届\",\"modality\":\"exclusive\",\"updated_at\":\"2026-12-16T14:59:28.662442+08:00\"}},\"history\":[{\"key\":\"cities\",\"old_value\":[\"深圳\",\"广州\",\"佛山\"],\"new_value\":[\"广州\",\"深圳\"],\"evi",
+      "detail": "{\"count\":5,\"profile\":{\"accept_outsourcing\":{\"value\":false,\"evidence\":\"不投外包\",\"modality\":\"exclusive\",\"updated_at\":\"2026-12-17T13:51:48.828723+08:00\"},\"cities\":{\"value\":[\"广州\",\"深圳\"],\"evidence\":\"QA测试\",\"modality\":\"exclusive\",\"updated_at\":\"2026-12-17T13:51:48.831093+08:00\"},\"edu_level\":{\"value\":\"本科\",\"evidence\":\"计算机本科2028届\",\"modality\":\"exclusive\",\"updated_at\":\"2026-12-16T14:59:28.682613+08:00\"},\"job_nature\":{\"value\":[\"实习\"],\"evidence\":\"实习岗位\",\"modality\":\"additive\",\"updated_at\":\"2026-12-17T00:52:13.675570+08:00\"},\"work_auth\":{\"value\":\"2028届\",\"evidence\":\"计算机本科2028届\",\"modality\":\"exclusive\",\"updated_at\":\"20",
       "status": 200,
       "expected": [
         200
       ],
-      "ms": 1.6
+      "ms": 1.7
     },
     {
       "id": "FN-023",
       "group": "02-profile",
       "name": "cities 写入生效",
       "passed": true,
-      "detail": "{'value': ['广州', '深圳'], 'evidence': 'QA测试', 'modality': 'exclusive', 'updated_at': '2026-12-17T00:34:24.436825+08:00'}",
+      "detail": "{'value': ['广州', '深圳'], 'evidence': 'QA测试', 'modality': 'exclusive', 'updated_at': '2026-12-17T13:51:48.831093+08:00'}",
       "status": null,
       "ms": null
     },
@@ -362,14 +362,26 @@
         400,
         422
       ],
-      "ms": 0.9
+      "ms": 1.0
     },
     {
       "id": "FN-025",
       "group": "02-profile",
       "name": "恢复 cities 原值",
       "passed": true,
-      "detail": "{\"key\":\"cities\",\"old_value\":[\"广州\",\"深圳\"],\"new_value\":[\"深圳\",\"广州\",\"佛山\"]}",
+      "detail": "{\"key\":\"cities\",\"old_value\":[\"广州\",\"深圳\"],\"new_value\":[\"广州\",\"深圳\",\"佛山\"]}",
+      "status": 200,
+      "expected": [
+        200
+      ],
+      "ms": 2.8
+    },
+    {
+      "id": "FN-026",
+      "group": "02-profile",
+      "name": "回读恢复后的 cities",
+      "passed": true,
+      "detail": "{\"count\":5,\"profile\":{\"accept_outsourcing\":{\"value\":false,\"evidence\":\"不投外包\",\"modality\":\"exclusive\",\"updated_at\":\"2026-12-17T13:51:48.828723+08:00\"},\"cities\":{\"value\":[\"广州\",\"深圳\",\"佛山\"],\"evidence\":\"QA 测试环境重置\",\"modality\":\"exclusive\",\"updated_at\":\"2026-12-17T13:51:48.836780+08:00\"},\"edu_level\":{\"value\":\"本科\",\"evidence\":\"计算机本科2028届\",\"modality\":\"exclusive\",\"updated_at\":\"2026-12-16T14:59:28.682613+08:00\"},\"job_nature\":{\"value\":[\"实习\"],\"evidence\":\"实习岗位\",\"modality\":\"additive\",\"updated_at\":\"2026-12-17T00:52:13.675570+08:00\"},\"work_auth\":{\"value\":\"2028届\",\"evidence\":\"计算机本科2028届\",\"modality\":\"exclusive\",\"updat",
       "status": 200,
       "expected": [
         200
@@ -377,23 +389,11 @@
       "ms": 1.8
     },
     {
-      "id": "FN-026",
-      "group": "02-profile",
-      "name": "回读恢复后的 cities",
-      "passed": true,
-      "detail": "{\"count\":4,\"profile\":{\"accept_outsourcing\":{\"value\":false,\"evidence\":\"不投外包\",\"modality\":\"exclusive\",\"updated_at\":\"2026-12-17T00:34:24.434245+08:00\"},\"cities\":{\"value\":[\"深圳\",\"广州\",\"佛山\"],\"evidence\":\"用户手动设置\",\"modality\":\"exclusive\",\"updated_at\":\"2026-12-17T00:34:24.441394+08:00\"},\"edu_level\":{\"value\":\"本科\",\"evidence\":\"计算机本科2028届\",\"modality\":\"exclusive\",\"updated_at\":\"2026-12-16T14:59:28.682613+08:00\"},\"work_auth\":{\"value\":\"2028届\",\"evidence\":\"计算机本科2028届\",\"modality\":\"exclusive\",\"updated_at\":\"2026-12-16T14:59:28.662442+08:00\"}},\"history\":[{\"key\":\"cities\",\"old_value\":[\"广州\",\"深圳\"],\"new_value\":[\"深圳\",\"广州\",\"佛山",
-      "status": 200,
-      "expected": [
-        200
-      ],
-      "ms": 1.5
-    },
-    {
       "id": "FN-027",
       "group": "02-profile",
       "name": "cities 恢复为数组",
       "passed": true,
-      "detail": "{'value': ['深圳', '广州', '佛山'], 'evidence': '用户手动设置', 'modality': 'exclusive', 'updated_at': '2026-12-17T00:34:24.441394+08:00'}",
+      "detail": "{'value': ['广州', '深圳', '佛山'], 'evidence': 'QA 测试环境重置', 'modality': 'exclusive', 'updated_at': '2026-12-17T13:51:48.836780+08:00'}",
       "status": null,
       "ms": null
     },
@@ -407,26 +407,26 @@
       "expected": [
         200
       ],
-      "ms": 1.1
+      "ms": 1.3
     },
     {
       "id": "FN-029",
       "group": "02-profile",
       "name": "回读删除后的画像",
       "passed": true,
-      "detail": "{\"count\":3,\"profile\":{\"cities\":{\"value\":[\"深圳\",\"广州\",\"佛山\"],\"evidence\":\"用户手动设置\",\"modality\":\"exclusive\",\"updated_at\":\"2026-12-17T00:34:24.441394+08:00\"},\"edu_level\":{\"value\":\"本科\",\"evidence\":\"计算机本科2028届\",\"modality\":\"exclusive\",\"updated_at\":\"2026-12-16T14:59:28.682613+08:00\"},\"work_auth\":{\"value\":\"2028届\",\"evidence\":\"计算机本科2028届\",\"modality\":\"exclusive\",\"updated_at\":\"2026-12-16T14:59:28.662442+08:00\"}},\"history\":[{\"key\":\"cities\",\"old_value\":[\"广州\",\"深圳\"],\"new_value\":[\"深圳\",\"广州\",\"佛山\"],\"evidence\":\"用户手动设置\",\"modality\":\"exclusive\",\"changed_at\":\"2026-12-17T00:34:24.441394+08:00\"},{\"key\":\"cities\",\"old_value\":[\"深",
+      "detail": "{\"count\":4,\"profile\":{\"cities\":{\"value\":[\"广州\",\"深圳\",\"佛山\"],\"evidence\":\"QA 测试环境重置\",\"modality\":\"exclusive\",\"updated_at\":\"2026-12-17T13:51:48.836780+08:00\"},\"edu_level\":{\"value\":\"本科\",\"evidence\":\"计算机本科2028届\",\"modality\":\"exclusive\",\"updated_at\":\"2026-12-16T14:59:28.682613+08:00\"},\"job_nature\":{\"value\":[\"实习\"],\"evidence\":\"实习岗位\",\"modality\":\"additive\",\"updated_at\":\"2026-12-17T00:52:13.675570+08:00\"},\"work_auth\":{\"value\":\"2028届\",\"evidence\":\"计算机本科2028届\",\"modality\":\"exclusive\",\"updated_at\":\"2026-12-16T14:59:28.662442+08:00\"}},\"history\":[{\"key\":\"cities\",\"old_value\":[\"广州\",\"深圳\"],\"new_value\":[\"广州\",\"深圳\",\"佛山\"],\"e",
       "status": 200,
       "expected": [
         200
       ],
-      "ms": 1.7
+      "ms": 1.6
     },
     {
       "id": "FN-030",
       "group": "02-profile",
       "name": "删除后槽位不存在",
       "passed": true,
-      "detail": "['cities', 'edu_level', 'work_auth']",
+      "detail": "['cities', 'edu_level', 'job_nature', 'work_auth']",
       "status": null,
       "ms": null
     },
@@ -440,7 +440,7 @@
       "expected": [
         200
       ],
-      "ms": 2.2
+      "ms": 2.4
     },
     {
       "id": "FN-032",
@@ -452,7 +452,7 @@
       "expected": [
         200
       ],
-      "ms": 1.0
+      "ms": 0.9
     },
     {
       "id": "FN-033",
@@ -468,7 +468,7 @@
       "group": "02-profile",
       "name": "L0 预筛跳过耗时 < 2s",
       "passed": true,
-      "detail": "1.0ms",
+      "detail": "0.9ms",
       "status": null,
       "ms": null
     },
@@ -477,12 +477,12 @@
       "group": "03-application",
       "name": "取岗位全表",
       "passed": true,
-      "detail": "{\"count\":710,\"items\":[{\"id\":871,\"source\":\"boss\",\"url\":\"https://www.zhipin.com/job_detail/5803f1c4c539c81e0n150tW_FVFQ.html\",\"title\":\"前端开发工程师（实习）\",\"company\":\"精宇创\",\"city\":\"佛山\",\"job_nature\":\"实习\",\"edu_level\":\"大专\",\"exp_min\":0,\"exp_max\":null,\"must_have_skills\":[],\"nice_to_have_skills\":[],\"created_at\":\"2026-12-16T23:10:32.304606+08:00\",\"detail_level\":\"digest\",\"graduate_years\":[],\"integrity\":null,\"has_profile\":true},{\"id\":870,\"source\":\"boss\",\"url\":\"https://www.zhipin.com/job_detail/13107378da6077d10n1839S5E1BX.html\",\"title\":\"软件开发测试工程师\",\"company\":\"恒鉴\",\"city\":\"佛山\",\"job_nature\":null,\"edu_level\":null,\"exp",
+      "detail": "{\"count\":711,\"items\":[{\"id\":881,\"source\":\"manual\",\"url\":\"https://example.test/jobs/qa-1797440181\",\"title\":\"AI应用开发实习生（广州）\",\"company\":null,\"city\":\"广州\",\"job_nature\":\"实习\",\"edu_level\":\"本科\",\"exp_min\":null,\"exp_max\":null,\"must_have_skills\":[\"Python\"],\"nice_to_have_skills\":[\"FastAPI或Flask\",\"SQL与向量检索\",\"LLM应用项目经验\"],\"created_at\":\"2026-12-17T00:56:29.964800+08:00\",\"detail_level\":\"full\",\"graduate_years\":[2028],\"integrity\":null,\"has_profile\":true},{\"id\":871,\"source\":\"boss\",\"url\":\"https://www.zhipin.com/job_detail/5803f1c4c539c81e0n150tW_FVFQ.html\",\"title\":\"前端开发工程师（实习）\",\"company\":\"精宇创\",\"city\":\"佛山\",\"job_natur",
       "status": 200,
       "expected": [
         200
       ],
-      "ms": 17.0
+      "ms": 39.1
     },
     {
       "id": "FN-036",
@@ -494,38 +494,38 @@
       "expected": [
         200
       ],
-      "ms": 2.7
+      "ms": 3.4
     },
     {
       "id": "FN-037",
       "group": "03-application",
       "name": "创建投递记录",
       "passed": true,
-      "detail": "{\"id\":28,\"job_id\":871,\"status\":\"applied\",\"status_label\":\"已投\",\"created\":true}",
+      "detail": "{\"id\":30,\"job_id\":881,\"status\":\"applied\",\"status_label\":\"已投\",\"created\":true}",
       "status": 200,
       "expected": [
         200
       ],
-      "ms": 3.6
+      "ms": 3.9
     },
     {
       "id": "FN-038",
       "group": "03-application",
       "name": "重复创建幂等",
       "passed": true,
-      "detail": "{\"id\":28,\"job_id\":871,\"status\":\"applied\",\"status_label\":\"已投\",\"created\":true}",
+      "detail": "{\"id\":30,\"job_id\":881,\"status\":\"applied\",\"status_label\":\"已投\",\"created\":true}",
       "status": 200,
       "expected": [
         200
       ],
-      "ms": 2.9
+      "ms": 3.5
     },
     {
       "id": "FN-039",
       "group": "03-application",
       "name": "同岗位重复创建返回同一 id",
       "passed": true,
-      "detail": "{'id': 28, 'job_id': 871, 'status': 'applied', 'status_label': '已投', 'created': True}",
+      "detail": "{'id': 30, 'job_id': 881, 'status': 'applied', 'status_label': '已投', 'created': True}",
       "status": null,
       "ms": null
     },
@@ -534,19 +534,19 @@
       "group": "03-application",
       "name": "读取投递详情",
       "passed": true,
-      "detail": "{\"id\":28,\"job_id\":871,\"status\":\"applied\",\"note\":\"QA生命周期测试\",\"created_at\":\"2026-12-17T00:34:24.474117+08:00\",\"updated_at\":\"2026-12-17T00:34:24.474117+08:00\",\"title\":\"前端开发工程师（实习）\",\"company\":\"精宇创\",\"city\":\"佛山\",\"salary_raw\":null,\"source\":\"boss\",\"url\":\"https://www.zhipin.com/job_detail/5803f1c4c539c81e0n150tW_FVFQ.html\",\"timeline\":[{\"status\":\"applied\",\"status_label\":\"已投\",\"note\":\"QA生命周期测试\",\"created_at\":\"2026-12-17T00:34:24.474117+08:00\"}],\"status_label\":\"已投\"}",
+      "detail": "{\"id\":30,\"job_id\":881,\"status\":\"applied\",\"note\":\"QA生命周期测试\",\"created_at\":\"2026-12-17T13:51:48.894062+08:00\",\"updated_at\":\"2026-12-17T13:51:48.894062+08:00\",\"title\":\"AI应用开发实习生（广州）\",\"company\":null,\"city\":\"广州\",\"salary_raw\":null,\"source\":\"manual\",\"url\":\"https://example.test/jobs/qa-1797440181\",\"timeline\":[{\"status\":\"applied\",\"status_label\":\"已投\",\"note\":\"QA生命周期测试\",\"created_at\":\"2026-12-17T13:51:48.894062+08:00\"}],\"status_label\":\"已投\"}",
       "status": 200,
       "expected": [
         200
       ],
-      "ms": 2.3
+      "ms": 2.6
     },
     {
       "id": "FN-041",
       "group": "03-application",
       "name": "投递详情含岗位与时间线",
       "passed": true,
-      "detail": "{'id': 28, 'job_id': 871, 'status': 'applied', 'note': 'QA生命周期测试', 'created_at': '2026-12-17T00:34:24.474117+08:00', 'updated_at': '2026-12-17T00:34:24.474117+08:00', 'title': '前端开发工程师（实习）', 'company': '精宇创', 'city': '佛山', 'salary_raw': None, 'source",
+      "detail": "{'id': 30, 'job_id': 881, 'status': 'applied', 'note': 'QA生命周期测试', 'created_at': '2026-12-17T13:51:48.894062+08:00', 'updated_at': '2026-12-17T13:51:48.894062+08:00', 'title': 'AI应用开发实习生（广州）', 'company': None, 'city': '广州', 'salary_raw': None, 'sourc",
       "status": null,
       "ms": null
     },
@@ -555,19 +555,19 @@
       "group": "03-application",
       "name": "按岗位查投递",
       "passed": true,
-      "detail": "{\"exists\":true,\"id\":28,\"status\":\"applied\",\"status_label\":\"已投\",\"note\":\"QA生命周期测试\",\"updated_at\":\"2026-12-17T00:34:24.474117+08:00\"}",
+      "detail": "{\"exists\":true,\"id\":30,\"status\":\"applied\",\"status_label\":\"已投\",\"note\":\"QA生命周期测试\",\"updated_at\":\"2026-12-17T13:51:48.894062+08:00\"}",
       "status": 200,
       "expected": [
         200
       ],
-      "ms": 1.2
+      "ms": 1.4
     },
     {
       "id": "FN-043",
       "group": "03-application",
       "name": "by-job 返回 exists=true",
       "passed": true,
-      "detail": "{'exists': True, 'id': 28, 'status': 'applied', 'status_label': '已投', 'note': 'QA生命周期测试', 'updated_at': '2026-12-17T00:34:24.474117+08:00'}",
+      "detail": "{'exists': True, 'id': 30, 'status': 'applied', 'status_label': '已投', 'note': 'QA生命周期测试', 'updated_at': '2026-12-17T13:51:48.894062+08:00'}",
       "status": null,
       "ms": null
     },
@@ -576,12 +576,12 @@
       "group": "03-application",
       "name": "创建后 stats",
       "passed": true,
-      "detail": "{\"tracked\":23,\"applied\":23,\"replied\":0,\"status_counts\":{\"applied\":23},\"by_source\":[{\"source\":\"boss\",\"total\":23,\"replied\":0,\"label\":\"BOSS直聘\"}],\"status_labels\":{\"candidate\":\"未投\",\"applied\":\"已投\"}}",
+      "detail": "{\"tracked\":23,\"applied\":23,\"replied\":0,\"status_counts\":{\"applied\":23},\"by_source\":[{\"source\":\"boss\",\"total\":22,\"replied\":0,\"label\":\"BOSS直聘\"},{\"source\":\"manual\",\"total\":1,\"replied\":0,\"label\":\"手动添加\"}],\"status_labels\":{\"candidate\":\"未投\",\"applied\":\"已投\"}}",
       "status": 200,
       "expected": [
         200
       ],
-      "ms": 1.6
+      "ms": 2.3
     },
     {
       "id": "FN-045",
@@ -597,24 +597,24 @@
       "group": "03-application",
       "name": "更新投递状态为 candidate",
       "passed": true,
-      "detail": "{\"id\":28,\"status\":\"candidate\",\"status_label\":\"未投\"}",
+      "detail": "{\"id\":30,\"status\":\"candidate\",\"status_label\":\"未投\"}",
       "status": 200,
       "expected": [
         200
       ],
-      "ms": 1.8
+      "ms": 2.8
     },
     {
       "id": "FN-047",
       "group": "03-application",
       "name": "读取时间线",
       "passed": true,
-      "detail": "{\"id\":28,\"job_id\":871,\"status\":\"candidate\",\"note\":\"先收藏\",\"created_at\":\"2026-12-17T00:34:24.474117+08:00\",\"updated_at\":\"2026-12-17T00:34:24.485937+08:00\",\"title\":\"前端开发工程师（实习）\",\"company\":\"精宇创\",\"city\":\"佛山\",\"salary_raw\":null,\"source\":\"boss\",\"url\":\"https://www.zhipin.com/job_detail/5803f1c4c539c81e0n150tW_FVFQ.html\",\"timeline\":[{\"status\":\"applied\",\"status_label\":\"已投\",\"note\":\"QA生命周期测试\",\"created_at\":\"2026-12-17T00:34:24.474117+08:00\"},{\"status\":\"candidate\",\"status_label\":\"未投\",\"note\":\"先收藏\",\"created_at\":\"2026-12-17T00:34:24.485937+08:00\"}],\"status_label\":\"未投\"}",
+      "detail": "{\"id\":30,\"job_id\":881,\"status\":\"candidate\",\"note\":\"先收藏\",\"created_at\":\"2026-12-17T13:51:48.894062+08:00\",\"updated_at\":\"2026-12-17T13:51:48.908382+08:00\",\"title\":\"AI应用开发实习生（广州）\",\"company\":null,\"city\":\"广州\",\"salary_raw\":null,\"source\":\"manual\",\"url\":\"https://example.test/jobs/qa-1797440181\",\"timeline\":[{\"status\":\"applied\",\"status_label\":\"已投\",\"note\":\"QA生命周期测试\",\"created_at\":\"2026-12-17T13:51:48.894062+08:00\"},{\"status\":\"candidate\",\"status_label\":\"未投\",\"note\":\"先收藏\",\"created_at\":\"2026-12-17T13:51:48.908382+08:00\"}],\"status_label\":\"未投\"}",
       "status": 200,
       "expected": [
         200
       ],
-      "ms": 1.6
+      "ms": 1.5
     },
     {
       "id": "FN-048",
@@ -630,24 +630,24 @@
       "group": "03-application",
       "name": "删除测试投递",
       "passed": true,
-      "detail": "{\"deleted\":true,\"id\":28}",
+      "detail": "{\"deleted\":true,\"id\":30}",
       "status": 200,
       "expected": [
         200
       ],
-      "ms": 1.6
+      "ms": 1.9
     },
     {
       "id": "FN-050",
       "group": "03-application",
       "name": "删除后读取 404",
       "passed": true,
-      "detail": "{\"detail\":\"跟踪记录 28 不存在\"}",
+      "detail": "{\"detail\":\"跟踪记录 30 不存在\"}",
       "status": 404,
       "expected": [
         404
       ],
-      "ms": 1.2
+      "ms": 1.5
     },
     {
       "id": "FN-051",
@@ -659,7 +659,7 @@
       "expected": [
         200
       ],
-      "ms": 1.6
+      "ms": 1.7
     },
     {
       "id": "FN-052",
@@ -675,19 +675,19 @@
       "group": "04-chatlog",
       "name": "聊天记录首次同步",
       "passed": true,
-      "detail": "{\"saved\":3,\"total\":3,\"added_hr\":2,\"added_me\":1,\"last_hr\":\"收到，明天下午方便面试吗？\",\"job_title\":\"QA测试岗位-1797438864\"}",
+      "detail": "{\"saved\":3,\"total\":3,\"added_hr\":2,\"added_me\":1,\"last_hr\":\"收到，明天下午方便面试吗？\",\"job_title\":\"QA测试岗位-1797486708\"}",
       "status": 200,
       "expected": [
         200
       ],
-      "ms": 5.2
+      "ms": 6.0
     },
     {
       "id": "FN-054",
       "group": "04-chatlog",
       "name": "首次同步 saved=3",
       "passed": true,
-      "detail": "{'saved': 3, 'total': 3, 'added_hr': 2, 'added_me': 1, 'last_hr': '收到，明天下午方便面试吗？', 'job_title': 'QA测试岗位-1797438864'}",
+      "detail": "{'saved': 3, 'total': 3, 'added_hr': 2, 'added_me': 1, 'last_hr': '收到，明天下午方便面试吗？', 'job_title': 'QA测试岗位-1797486708'}",
       "status": null,
       "ms": null
     },
@@ -696,7 +696,7 @@
       "group": "04-chatlog",
       "name": "HR/我 新增数分开计数",
       "passed": true,
-      "detail": "{'saved': 3, 'total': 3, 'added_hr': 2, 'added_me': 1, 'last_hr': '收到，明天下午方便面试吗？', 'job_title': 'QA测试岗位-1797438864'}",
+      "detail": "{'saved': 3, 'total': 3, 'added_hr': 2, 'added_me': 1, 'last_hr': '收到，明天下午方便面试吗？', 'job_title': 'QA测试岗位-1797486708'}",
       "status": null,
       "ms": null
     },
@@ -714,19 +714,19 @@
       "group": "04-chatlog",
       "name": "相同消息重复同步",
       "passed": true,
-      "detail": "{\"saved\":0,\"total\":3,\"added_hr\":0,\"added_me\":0,\"last_hr\":\"\",\"job_title\":\"QA测试岗位-1797438864\"}",
+      "detail": "{\"saved\":0,\"total\":3,\"added_hr\":0,\"added_me\":0,\"last_hr\":\"\",\"job_title\":\"QA测试岗位-1797486708\"}",
       "status": 200,
       "expected": [
         200
       ],
-      "ms": 3.5
+      "ms": 3.4
     },
     {
       "id": "FN-058",
       "group": "04-chatlog",
       "name": "重复同步 saved=0（去重）",
       "passed": true,
-      "detail": "{'saved': 0, 'total': 3, 'added_hr': 0, 'added_me': 0, 'last_hr': '', 'job_title': 'QA测试岗位-1797438864'}",
+      "detail": "{'saved': 0, 'total': 3, 'added_hr': 0, 'added_me': 0, 'last_hr': '', 'job_title': 'QA测试岗位-1797486708'}",
       "status": null,
       "ms": null
     },
@@ -735,7 +735,7 @@
       "group": "04-chatlog",
       "name": "按骨架岗位读取聊天",
       "passed": true,
-      "detail": "{\"count\":3,\"items\":[{\"role\":\"HR\",\"content\":\"你好，方便发一份简历吗？\",\"synced_at\":\"2026-12-17T00:34:24.494152+08:00\"},{\"role\":\"我\",\"content\":\"好的，我马上发您。\",\"synced_at\":\"2026-12-17T00:34:24.496071+08:00\"},{\"role\":\"HR\",\"content\":\"收到，明天下午方便面试吗？\",\"synced_at\":\"2026-12-17T00:34:24.496071+08:00\"}]}",
+      "detail": "{\"count\":3,\"items\":[{\"role\":\"HR\",\"content\":\"你好，方便发一份简历吗？\",\"synced_at\":\"2026-12-17T13:51:48.917821+08:00\"},{\"role\":\"我\",\"content\":\"好的，我马上发您。\",\"synced_at\":\"2026-12-17T13:51:48.920548+08:00\"},{\"role\":\"HR\",\"content\":\"收到，明天下午方便面试吗？\",\"synced_at\":\"2026-12-17T13:51:48.920548+08:00\"}]}",
       "status": 200,
       "expected": [
         200
@@ -747,7 +747,7 @@
       "group": "04-chatlog",
       "name": "聊天记录 3 条且角色顺序正确",
       "passed": true,
-      "detail": "{'count': 3, 'items': [{'role': 'HR', 'content': '你好，方便发一份简历吗？', 'synced_at': '2026-12-17T00:34:24.494152+08:00'}, {'role': '我', 'content': '好的，我马上发您。', 'synced_at': '2026-12-17T00:34:24.496071+08:00'}, {'role': 'HR', 'content': '收到，明天下午方便面试吗？', 'synced_at': '",
+      "detail": "{'count': 3, 'items': [{'role': 'HR', 'content': '你好，方便发一份简历吗？', 'synced_at': '2026-12-17T13:51:48.917821+08:00'}, {'role': '我', 'content': '好的，我马上发您。', 'synced_at': '2026-12-17T13:51:48.920548+08:00'}, {'role': 'HR', 'content': '收到，明天下午方便面试吗？', 'synced_at': '",
       "status": null,
       "ms": null
     },
@@ -756,19 +756,19 @@
       "group": "04-chatlog",
       "name": "读取 dashboard 查 HR 请求",
       "passed": true,
-      "detail": "{\"goal\":{\"enabled\":true,\"require_approval\":false,\"max_keywords\":8,\"pages_per_keyword\":3,\"resume_id\":null,\"keywords\":[\"AI Agent 实习\",\"智能体开发 实习\",\"大模型应用开发 实习\",\"全栈开发 实习\",\"软件测试 实习\",\"测试开发 实习\",\"AI应用开发 实习\",\"全栈工程师 实习\"],\"cities\":[\"广州\",\"深圳\",\"佛山\"],\"daily_greet\":30,\"min_fit\":55.0,\"accept_internship\":true,\"accept_outsourcing\":false,\"exclude_title_words\":[],\"exclude_companies\":[],\"greet_style\":\"简洁真诚，突出与岗位最相关的 1-2 项经历，不超过 80 字\",\"interval_min\":120,\"updated_at\":\"2026-12-17T00:33:32.998415+08:00\"},\"effective\":{\"daily_greet\":30,\"unlimited\":false,\"enabled\":true,\"min_fit\":55.0,\"today\":{}},\"stats\":{\"by_status\":{\"sent",
+      "detail": "{\"goal\":{\"enabled\":true,\"require_approval\":false,\"max_keywords\":8,\"pages_per_keyword\":3,\"resume_id\":null,\"keywords\":[\"AI Agent 实习\",\"智能体开发 实习\",\"大模型应用开发 实习\",\"全栈开发 实习\",\"软件测试 实习\",\"测试开发 实习\",\"AI应用开发 实习\",\"全栈工程师 实习\"],\"cities\":[\"广州\",\"深圳\",\"佛山\"],\"daily_greet\":30,\"min_fit\":55.0,\"accept_internship\":true,\"accept_outsourcing\":false,\"exclude_title_words\":[],\"exclude_companies\":[],\"greet_style\":\"简洁真诚，突出与岗位最相关的 1-2 项经历，不超过 80 字\",\"interval_min\":120,\"updated_at\":\"2026-12-17T13:50:36.744544+08:00\"},\"effective\":{\"daily_greet\":30,\"unlimited\":false,\"enabled\":true,\"min_fit\":55.0,\"today\":{}},\"stats\":{\"by_status\":{\"sent",
       "status": 200,
       "expected": [
         200
       ],
-      "ms": 7.6
+      "ms": 7.5
     },
     {
       "id": "FN-062",
       "group": "04-chatlog",
       "name": "HR 请求（要简历/约面试）自动进入确认队列",
       "passed": true,
-      "detail": "matched=2 total=7",
+      "detail": "matched=2 total=13",
       "status": null,
       "ms": null
     },
@@ -803,26 +803,26 @@
       "expected": [
         409
       ],
-      "ms": 2.4
+      "ms": 1.7
     },
     {
       "id": "FN-066",
       "group": "04-chatlog",
       "name": "领取已批准 HR 请求",
       "passed": true,
-      "detail": "{\"items\":[{\"id\":7,\"job_title\":\"QA测试岗位-1797438864\",\"kind\":\"interview\",\"reply\":\"可以，我的简历已投递，明天下午方便。\",\"page_url\":\"https://example.test/chat\"}]}",
+      "detail": "{\"items\":[{\"id\":13,\"job_title\":\"QA测试岗位-1797486708\",\"kind\":\"interview\",\"reply\":\"可以，我的简历已投递，明天下午方便。\",\"page_url\":\"https://example.test/chat\"}]}",
       "status": 200,
       "expected": [
         200
       ],
-      "ms": 2.1
+      "ms": 1.9
     },
     {
       "id": "FN-067",
       "group": "04-chatlog",
       "name": "claim 返回 items 列表",
       "passed": true,
-      "detail": "{'items': [{'id': 7, 'job_title': 'QA测试岗位-1797438864', 'kind': 'interview', 'reply': '可以，我的简历已投递，明天下午方便。', 'page_url': 'https://example.test/chat'}]}",
+      "detail": "{'items': [{'id': 13, 'job_title': 'QA测试岗位-1797486708', 'kind': 'interview', 'reply': '可以，我的简历已投递，明天下午方便。', 'page_url': 'https://example.test/chat'}]}",
       "status": null,
       "ms": null
     },
@@ -836,7 +836,7 @@
       "expected": [
         200
       ],
-      "ms": 1.8
+      "ms": 1.9
     },
     {
       "id": "FN-069",
@@ -860,7 +860,7 @@
       "expected": [
         422
       ],
-      "ms": 0.7
+      "ms": 0.9
     },
     {
       "id": "FN-071",
@@ -872,7 +872,7 @@
       "expected": [
         200
       ],
-      "ms": 1.8
+      "ms": 2.6
     },
     {
       "id": "FN-072",
@@ -902,7 +902,7 @@
       "expected": [
         200
       ],
-      "ms": 3.9
+      "ms": 4.6
     },
     {
       "id": "FN-075",
@@ -923,7 +923,7 @@
       "expected": [
         200
       ],
-      "ms": 1.7
+      "ms": 1.9
     },
     {
       "id": "FN-077",
@@ -935,7 +935,7 @@
       "expected": [
         200
       ],
-      "ms": 1.6
+      "ms": 2.3
     },
     {
       "id": "FN-078",
@@ -956,7 +956,7 @@
       "expected": [
         200
       ],
-      "ms": 1.8
+      "ms": 1.7
     },
     {
       "id": "FN-080",
@@ -968,7 +968,7 @@
       "expected": [
         200
       ],
-      "ms": 1.5
+      "ms": 1.2
     },
     {
       "id": "FN-081",
@@ -989,7 +989,7 @@
       "expected": [
         404
       ],
-      "ms": 1.2
+      "ms": 1.3
     },
     {
       "id": "FN-083",
@@ -1001,26 +1001,26 @@
       "expected": [
         404
       ],
-      "ms": 1.1
+      "ms": 2.2
     },
     {
       "id": "FN-084",
       "group": "06-match",
       "name": "读取匹配（缓存/首次）",
       "passed": true,
-      "detail": "{\"items\":[{\"url\":\"https://www.zhipin.com/job_detail/1dd308e4ed7b98a10nxz3d6_FVJS.html\",\"city\":\"广州\",\"score\":91.4,\"title\":\"AI应用开发实习生\",\"checks\":[{\"rule\":\"education\",\"label\":\"学历\",\"detail\":\"学历符合（要求本科，你是本科）\",\"decision\":\"pass\",\"jd_evidence\":\"本科及以上在校生\"},{\"rule\":\"city\",\"label\":\"城市\",\"detail\":\"城市符合你的期望（广州）\",\"decision\":\"pass\",\"jd_evidence\":null},{\"rule\":\"job_nature\",\"label\":\"工作性质\",\"detail\":\"工作性质：实习\",\"decision\":\"pass\",\"jd_evidence\":\"5天/周 3个月\"},{\"rule\":\"must_skills\",\"label\":\"必备技能\",\"detail\":\"必备技能命中 6/7（2 项由语义判定补上）\",\"decision\":\"pass\",\"jd_evidence\":null}],\"job_id\":301,\"company\":null,\"reasons\":[\"学历符合（要求本科，你是本科）",
+      "detail": "{\"resume_id\":42,\"total_jobs\":711,\"counts\":{\"pass\":28,\"confirm\":453,\"reject\":230},\"reject_breakdown\":{\"city\":104,\"education\":29,\"must_skills\":104,\"job_nature\":4},\"items\":[{\"job_id\":301,\"title\":\"AI应用开发实习生\",\"company\":null,\"city\":\"广州\",\"url\":\"https://www.zhipin.com/job_detail/1dd308e4ed7b98a10nxz3d6_FVJS.html\",\"salary_raw\":null,\"decision\":\"pass\",\"score\":91.4,\"confidence\":0.83,\"info_missing\":[\"exp_min\"],\"score_note\":null,\"detail_level\":\"full\",\"reasons\":[\"学历符合（要求本科，你是本科）\",\"城市符合你的期望（广州）\",\"工作性质：实习\",\"必备技能 51.4/60 — 必备技能命中 6/7（其中 2 项由语义判定补上）\",\"加分技能 20.0/20 — 加分项命中 4/14\",\"经验年限 20.0/20 — 实习岗不要求经验（年限项满分）\",\"",
       "status": 200,
       "expected": [
         200
       ],
-      "ms": 26.8
+      "ms": 325.4
     },
     {
       "id": "FN-085",
       "group": "06-match",
       "name": "pass+confirm+reject = total_jobs",
       "passed": true,
-      "detail": "counts={'pass': 27, 'reject': 230, 'confirm': 453} total=710",
+      "detail": "counts={'pass': 28, 'confirm': 453, 'reject': 230} total=711",
       "status": null,
       "ms": null
     },
@@ -1029,7 +1029,7 @@
       "group": "06-match",
       "name": "默认列表不含 reject",
       "passed": true,
-      "detail": "items=480",
+      "detail": "items=481",
       "status": null,
       "ms": null
     },
@@ -1038,7 +1038,7 @@
       "group": "06-match",
       "name": "默认列表数量=pass+confirm",
       "passed": true,
-      "detail": "items=480 pass+confirm=480",
+      "detail": "items=481 pass+confirm=481",
       "status": null,
       "ms": null
     },
@@ -1047,7 +1047,7 @@
       "group": "06-match",
       "name": "匹配返回 cached 标志",
       "passed": true,
-      "detail": "cached=True",
+      "detail": "cached=False",
       "status": null,
       "ms": null
     },
@@ -1061,14 +1061,14 @@
       "expected": [
         200
       ],
-      "ms": 28.4
+      "ms": 39.2
     },
     {
       "id": "FN-090",
       "group": "06-match",
       "name": "include_rejected=true 含 reject 条目",
       "passed": true,
-      "detail": "items=710",
+      "detail": "items=711",
       "status": null,
       "ms": null
     },
@@ -1077,7 +1077,7 @@
       "group": "06-match",
       "name": "含否决列表总数=total_jobs",
       "passed": true,
-      "detail": "items=710 total=710",
+      "detail": "items=711 total=711",
       "status": null,
       "ms": null
     },
@@ -1100,7 +1100,7 @@
       "expected": [
         200
       ],
-      "ms": 26.3
+      "ms": 28.0
     },
     {
       "id": "FN-094",
@@ -1121,14 +1121,14 @@
       "expected": [
         200
       ],
-      "ms": 24.1
+      "ms": 26.6
     },
     {
       "id": "FN-096",
       "group": "06-match",
       "name": "指定城市影响 counts",
       "passed": true,
-      "detail": "guangzhou={'pass': 14, 'reject': 545, 'confirm': 151} default={'pass': 27, 'reject': 230, 'confirm': 453}",
+      "detail": "guangzhou={'pass': 15, 'reject': 545, 'confirm': 151} default={'pass': 28, 'confirm': 453, 'reject': 230}",
       "status": null,
       "ms": null
     },
@@ -1137,12 +1137,12 @@
       "group": "06-match",
       "name": "放宽约束探索",
       "passed": true,
-      "detail": "{\"base\":{\"total\":710,\"pass\":27,\"confirm\":453,\"reject\":230},\"variants\":[{\"dimension\":\"city\",\"label\":\"接受异地\",\"pass_count\":29,\"confirm_count\":551,\"base_pass_count\":27,\"opened\":[{\"job_id\":4,\"title\":\"后端开发工程师（外包驻场）\",\"company\":null,\"city\":\"北京\",\"score\":70.0,\"decision\":\"pass\",\"was_blocked_by\":[\"城市：岗位在北京，你的期望城市是深圳、广州、佛山\"],\"missed_skills\":[]},{\"job_id\":5,\"title\":\"后端开发实习生\",\"company\":null,\"city\":\"杭州\",\"score\":62.0,\"decision\":\"pass\",\"was_blocked_by\":[\"城市：岗位在杭州，你的期望城市是深圳、广州、佛山\"],\"missed_skills\":[]},{\"job_id\":2,\"title\":\"高级后端工程师\",\"company\":null,\"city\":\"北京\",\"score\":55.0,\"decision\":\"confirm\",\"was_blocked_by\":[\"城市：",
+      "detail": "{\"base\":{\"total\":711,\"pass\":28,\"confirm\":453,\"reject\":230},\"variants\":[{\"dimension\":\"city\",\"label\":\"接受异地\",\"pass_count\":30,\"confirm_count\":551,\"base_pass_count\":28,\"opened\":[{\"job_id\":4,\"title\":\"后端开发工程师（外包驻场）\",\"company\":null,\"city\":\"北京\",\"score\":70.0,\"decision\":\"pass\",\"was_blocked_by\":[\"城市：岗位在北京，你的期望城市是广州、深圳、佛山\"],\"missed_skills\":[]},{\"job_id\":5,\"title\":\"后端开发实习生\",\"company\":null,\"city\":\"杭州\",\"score\":62.0,\"decision\":\"pass\",\"was_blocked_by\":[\"城市：岗位在杭州，你的期望城市是广州、深圳、佛山\"],\"missed_skills\":[]},{\"job_id\":2,\"title\":\"高级后端工程师\",\"company\":null,\"city\":\"北京\",\"score\":55.0,\"decision\":\"confirm\",\"was_blocked_by\":[\"城市：",
       "status": 200,
       "expected": [
         200
       ],
-      "ms": 803.8
+      "ms": 11271.7
     },
     {
       "id": "FN-098",
@@ -1158,7 +1158,7 @@
       "group": "06-match",
       "name": "放宽 base 与匹配 pass 一致",
       "passed": true,
-      "detail": "base=27 matches=27",
+      "detail": "base=28 matches=28",
       "status": null,
       "ms": null
     },
@@ -1167,7 +1167,7 @@
       "group": "06-match",
       "name": "每个放宽方案 pass_count >= base_pass",
       "passed": true,
-      "detail": "[('city', 29), ('exp', 30), ('nature', 27), ('edu', 30)]",
+      "detail": "[('city', 30), ('exp', 31), ('nature', 28), ('edu', 31)]",
       "status": null,
       "ms": null
     },
@@ -1176,19 +1176,19 @@
       "group": "06-radar",
       "name": "雷达列表",
       "passed": true,
-      "detail": "{\"pref\":{\"cities\":[\"深圳\",\"广州\",\"佛山\"],\"nearby_cities\":[\"广州\"],\"graduation_year\":2028,\"edu_level\":\"本科\",\"stage\":\"internship\",\"accept_outsourcing\":false,\"weight_company\":0.45,\"weight_match\":0.35,\"weight_distance\":0.2,\"cities_source\":\"profile\"},\"resume_id\":42,\"total_jobs\":710,\"returned\":15,\"grade_counts\":{\"reachable\":281,\"blocked\":391,\"stretch\":11,\"unknown\":27},\"offtopic\":255,\"blocked_hidden\":391,\"blocked_in_page\":0,\"verdict\":{\"level\":\"ok\",\"text\":\"能投 292 个（达标 281 + 够一够 11），其中 3 个来自你设为优先梯队的公司。另有 391 个已排除（255 个方向不对口），不会占用你的注意力。\"},\"data_gaps\":{\"no_company\":55,\"digest_only\":555},\"items\":[{\"job_id\":382,\"ti",
+      "detail": "{\"pref\":{\"cities\":[\"广州\",\"深圳\",\"佛山\"],\"nearby_cities\":[\"广州\"],\"graduation_year\":2028,\"edu_level\":\"本科\",\"stage\":\"internship\",\"accept_outsourcing\":false,\"weight_company\":0.45,\"weight_match\":0.35,\"weight_distance\":0.2,\"cities_source\":\"profile\"},\"resume_id\":42,\"total_jobs\":711,\"returned\":15,\"grade_counts\":{\"reachable\":282,\"blocked\":391,\"stretch\":11,\"unknown\":27},\"offtopic\":255,\"blocked_hidden\":391,\"blocked_in_page\":0,\"verdict\":{\"level\":\"ok\",\"text\":\"能投 293 个（达标 282 + 够一够 11），其中 3 个来自你设为优先梯队的公司。另有 391 个已排除（255 个方向不对口），不会占用你的注意力。\"},\"data_gaps\":{\"no_company\":56,\"digest_only\":555},\"items\":[{\"job_id\":382,\"ti",
       "status": 200,
       "expected": [
         200
       ],
-      "ms": 193.2
+      "ms": 198.5
     },
     {
       "id": "FN-102",
       "group": "06-radar",
       "name": "grade_counts 四项之和=total_jobs",
       "passed": true,
-      "detail": "grade={'reachable': 281, 'blocked': 391, 'stretch': 11, 'unknown': 27} total=710",
+      "detail": "grade={'reachable': 282, 'blocked': 391, 'stretch': 11, 'unknown': 27} total=711",
       "status": null,
       "ms": null
     },
@@ -1211,7 +1211,7 @@
       "expected": [
         200
       ],
-      "ms": 17.6
+      "ms": 23.0
     },
     {
       "id": "FN-105",
@@ -1236,12 +1236,12 @@
       "group": "06-radar",
       "name": "雷达显示已排除",
       "passed": true,
-      "detail": "{\"pref\":{\"cities\":[\"深圳\",\"广州\",\"佛山\"],\"nearby_cities\":[\"广州\"],\"graduation_year\":2028,\"edu_level\":\"本科\",\"stage\":\"internship\",\"accept_outsourcing\":false,\"weight_company\":0.45,\"weight_match\":0.35,\"weight_distance\":0.2,\"cities_source\":\"profile\"},\"resume_id\":42,\"total_jobs\":710,\"returned\":10,\"grade_counts\":{\"reachable\":281,\"blocked\":391,\"stretch\":11,\"unknown\":27},\"offtopic\":255,\"blocked_hidden\":0,\"blocked_in_page\":5,\"verdict\":{\"level\":\"ok\",\"text\":\"能投 292 个（达标 281 + 够一够 11），其中 3 个来自你设为优先梯队的公司。另有 391 个已排除（255 个方向不对口），不会占用你的注意力。\"},\"data_gaps\":{\"no_company\":55,\"digest_only\":555},\"items\":[{\"job_id\":382,\"titl",
+      "detail": "{\"pref\":{\"cities\":[\"广州\",\"深圳\",\"佛山\"],\"nearby_cities\":[\"广州\"],\"graduation_year\":2028,\"edu_level\":\"本科\",\"stage\":\"internship\",\"accept_outsourcing\":false,\"weight_company\":0.45,\"weight_match\":0.35,\"weight_distance\":0.2,\"cities_source\":\"profile\"},\"resume_id\":42,\"total_jobs\":711,\"returned\":10,\"grade_counts\":{\"reachable\":282,\"blocked\":391,\"stretch\":11,\"unknown\":27},\"offtopic\":255,\"blocked_hidden\":0,\"blocked_in_page\":5,\"verdict\":{\"level\":\"ok\",\"text\":\"能投 293 个（达标 282 + 够一够 11），其中 3 个来自你设为优先梯队的公司。另有 391 个已排除（255 个方向不对口），不会占用你的注意力。\"},\"data_gaps\":{\"no_company\":56,\"digest_only\":555},\"items\":[{\"job_id\":382,\"titl",
       "status": 200,
       "expected": [
         200
       ],
-      "ms": 172.5
+      "ms": 206.8
     },
     {
       "id": "FN-108",
@@ -1257,19 +1257,19 @@
       "group": "06-radar",
       "name": "搜索计划",
       "passed": true,
-      "detail": "{\"stage\":\"internship\",\"cities\":[\"深圳\",\"广州\",\"佛山\"],\"cities_source\":\"profile\",\"nearby_cities\":[\"广州\"],\"keywords\":[{\"q\":\"Java 实习生\",\"why\":\"简历方向是 Java，实习岗标题多写「Java 实习生」\",\"priority\":1},{\"q\":\"Python 实习生\",\"why\":\"简历方向是 Python，实习岗标题多写「Python 实习生」\",\"priority\":1},{\"q\":\"后端开发实习生\",\"why\":\"方向词比框架名命中多，且不限定语言\",\"priority\":2},{\"q\":\"软件开发实习生\",\"why\":\"制造业公司常用这个写法，不写具体技术栈\",\"priority\":3},{\"q\":\"软件测试实习生\",\"why\":\"门槛通常低于开发岗，可作为保底通道\",\"priority\":4}],\"seed_urls\":[{\"platform\":\"boss\",\"label\":\"BOSS直聘\",\"city\":\"深圳\",\"url\":\"https://www.zhipin.com/web/geek/job?city=101280600\"},{\"platform\":\"boss\",\"label\":\"BOSS直聘\",\"city\":\"广州\",\"url\":\"https:/",
+      "detail": "{\"stage\":\"internship\",\"cities\":[\"广州\",\"深圳\",\"佛山\"],\"cities_source\":\"profile\",\"nearby_cities\":[\"广州\"],\"keywords\":[{\"q\":\"Java 实习生\",\"why\":\"简历方向是 Java，实习岗标题多写「Java 实习生」\",\"priority\":1},{\"q\":\"Python 实习生\",\"why\":\"简历方向是 Python，实习岗标题多写「Python 实习生」\",\"priority\":1},{\"q\":\"后端开发实习生\",\"why\":\"方向词比框架名命中多，且不限定语言\",\"priority\":2},{\"q\":\"软件开发实习生\",\"why\":\"制造业公司常用这个写法，不写具体技术栈\",\"priority\":3},{\"q\":\"软件测试实习生\",\"why\":\"门槛通常低于开发岗，可作为保底通道\",\"priority\":4}],\"seed_urls\":[{\"platform\":\"boss\",\"label\":\"BOSS直聘\",\"city\":\"广州\",\"url\":\"https://www.zhipin.com/web/geek/job?city=101280100\"},{\"platform\":\"boss\",\"label\":\"BOSS直聘\",\"city\":\"深圳\",\"url\":\"https:/",
       "status": 200,
       "expected": [
         200
       ],
-      "ms": 9.7
+      "ms": 8.9
     },
     {
       "id": "FN-110",
       "group": "06-radar",
       "name": "搜索计划城市来自画像",
       "passed": true,
-      "detail": "cities=['深圳', '广州', '佛山'] profile=['深圳', '广州', '佛山']",
+      "detail": "cities=['广州', '深圳', '佛山'] profile=['广州', '深圳', '佛山']",
       "status": null,
       "ms": null
     },
@@ -1292,7 +1292,7 @@
       "expected": [
         404
       ],
-      "ms": 2.1
+      "ms": 2.6
     },
     {
       "id": "FN-113",
@@ -1304,7 +1304,7 @@
       "expected": [
         200
       ],
-      "ms": 8.4
+      "ms": 9.9
     },
     {
       "id": "FN-114",
@@ -1316,7 +1316,7 @@
       "expected": [
         400
       ],
-      "ms": 1.8
+      "ms": 2.2
     },
     {
       "id": "FN-115",
@@ -1328,7 +1328,7 @@
       "expected": [
         200
       ],
-      "ms": 1.5
+      "ms": 2.0
     },
     {
       "id": "FN-116",
@@ -1349,7 +1349,7 @@
       "expected": [
         200
       ],
-      "ms": 1.2
+      "ms": 2.0
     },
     {
       "id": "FN-118",
@@ -1370,7 +1370,7 @@
       "expected": [
         200
       ],
-      "ms": 1.2
+      "ms": 2.3
     },
     {
       "id": "FN-120",
@@ -1391,7 +1391,7 @@
       "expected": [
         200
       ],
-      "ms": 1.2
+      "ms": 2.2
     },
     {
       "id": "FN-122",
@@ -1412,7 +1412,7 @@
       "expected": [
         200
       ],
-      "ms": 1.2
+      "ms": 1.5
     },
     {
       "id": "FN-124",
@@ -1433,7 +1433,7 @@
       "expected": [
         200
       ],
-      "ms": 1.2
+      "ms": 1.6
     },
     {
       "id": "FN-126",
@@ -1454,7 +1454,7 @@
       "expected": [
         200
       ],
-      "ms": 1.3
+      "ms": 1.8
     },
     {
       "id": "FN-128",
@@ -1475,7 +1475,7 @@
       "expected": [
         200
       ],
-      "ms": 1.3
+      "ms": 1.8
     },
     {
       "id": "FN-130",
@@ -1496,7 +1496,7 @@
       "expected": [
         200
       ],
-      "ms": 1.8
+      "ms": 2.3
     },
     {
       "id": "FN-132",
@@ -1526,7 +1526,7 @@
       "expected": [
         200
       ],
-      "ms": 3.3
+      "ms": 4.2
     },
     {
       "id": "FN-135",
@@ -1547,7 +1547,7 @@
       "expected": [
         200
       ],
-      "ms": 1.6
+      "ms": 2.2
     },
     {
       "id": "FN-137",
@@ -1572,19 +1572,19 @@
       "group": "08-gap",
       "name": "学习优先级聚合",
       "passed": true,
-      "detail": "{\"resume_id\":42,\"count\":21,\"items\":[{\"item\":\"能独立搭建一个 SpringBoot 工程并跑通 REST 接口，说明自动配置和 starter 依赖是怎么生效的\",\"skill\":\"SpringBoot\",\"skill_norm\":\"springboot\",\"status\":\"never\",\"jobs_n\":16,\"sample_jobs\":[\"后端开发工程师（外包驻场）\",\"Java（港企/粤语精通）\",\"渠道-南海农商-中级Java-7963\"],\"item_hash\":\"03f20f56d3458a875bfa22af69ec7b7312ff0a9902cba82474458b910c758f88\",\"status_label\":\"没接触\"},{\"item\":\"能讲清 @SpringBootApplication 组合了哪些注解、各自作用是什么\",\"skill\":\"SpringBoot\",\"skill_norm\":\"springboot\",\"status\":\"never\",\"jobs_n\":16,\"sample_jobs\":[\"后端开发工程师（外包驻场）\",\"Java（港企/粤语精通）\",\"渠道-南海农商-中级Java-7963\"],\"item_hash\":\"d058f57580160f1d85abbc3be2ee6aaafed7c",
+      "detail": "{\"resume_id\":42,\"count\":30,\"items\":[{\"item\":\"能独立搭建一个 SpringBoot 工程并跑通 REST 接口，说明自动配置和 starter 依赖是怎么生效的\",\"skill\":\"SpringBoot\",\"skill_norm\":\"springboot\",\"status\":\"never\",\"jobs_n\":16,\"sample_jobs\":[\"后端开发工程师（外包驻场）\",\"Java（港企/粤语精通）\",\"渠道-南海农商-中级Java-7963\"],\"item_hash\":\"03f20f56d3458a875bfa22af69ec7b7312ff0a9902cba82474458b910c758f88\",\"status_label\":\"没接触\"},{\"item\":\"能讲清 @SpringBootApplication 组合了哪些注解、各自作用是什么\",\"skill\":\"SpringBoot\",\"skill_norm\":\"springboot\",\"status\":\"never\",\"jobs_n\":16,\"sample_jobs\":[\"后端开发工程师（外包驻场）\",\"Java（港企/粤语精通）\",\"渠道-南海农商-中级Java-7963\"],\"item_hash\":\"d058f57580160f1d85abbc3be2ee6aaafed7c",
       "status": 200,
       "expected": [
         200
       ],
-      "ms": 5.9
+      "ms": 8.2
     },
     {
       "id": "FN-140",
       "group": "08-gap",
       "name": "优先级列表有排序与状态标签",
       "passed": true,
-      "detail": "{'resume_id': 42, 'count': 21, 'items': [{'item': '能独立搭建一个 SpringBoot 工程并跑通 REST 接口，说明自动配置和 starter 依赖是怎么生效的', 'skill': 'SpringBoot', 'skill_norm': 'springboot', 'status': 'never', 'jobs_n': 16, 'samp",
+      "detail": "{'resume_id': 42, 'count': 30, 'items': [{'item': '能独立搭建一个 SpringBoot 工程并跑通 REST 接口，说明自动配置和 starter 依赖是怎么生效的', 'skill': 'SpringBoot', 'skill_norm': 'springboot', 'status': 'never', 'jobs_n': 16, 'samp",
       "status": null,
       "ms": null
     },
@@ -1593,12 +1593,12 @@
       "group": "09-discover",
       "name": "新建发现来源",
       "passed": true,
-      "detail": "{\"id\":430,\"name\":\"QA测试来源\",\"url\":\"https://example.com/qa-jobs-1797438866\",\"adapter\":\"html\",\"adapter_note\":null}",
+      "detail": "{\"id\":525,\"name\":\"QA测试来源\",\"url\":\"https://example.com/qa-jobs-1797486721\",\"adapter\":\"html\",\"adapter_note\":null}",
       "status": 200,
       "expected": [
         200
       ],
-      "ms": 3.2
+      "ms": 2.7
     },
     {
       "id": "FN-142",
@@ -1610,38 +1610,38 @@
       "expected": [
         409
       ],
-      "ms": 1.8
+      "ms": 2.2
     },
     {
       "id": "FN-143",
       "group": "09-discover",
       "name": "停用来源并更新备注",
       "passed": true,
-      "detail": "{\"id\":430,\"updated\":true}",
+      "detail": "{\"id\":525,\"updated\":true}",
       "status": 200,
       "expected": [
         200
       ],
-      "ms": 2.0
+      "ms": 2.6
     },
     {
       "id": "FN-144",
       "group": "09-discover",
       "name": "回读来源列表",
       "passed": true,
-      "detail": "{\"count\":29,\"items\":[{\"id\":402,\"company_key\":null,\"name\":\"第四范式\",\"url\":\"https://app.mokahr.com/apply/4paradigm/5072\",\"adapter\":\"moka\",\"enabled\":true,\"last_run_at\":null,\"last_status\":null,\"last_error\":null,\"last_found\":null,\"note\":\"Autopilot 2026-12-15：外企/小众科技，含大湾区或远程岗位\"},{\"id\":403,\"company_key\":null,\"name\":\"大疆 DJI\",\"url\":\"https://app.mokahr.com/apply/dji/170070\",\"adapter\":\"moka\",\"enabled\":true,\"last_run_at\":null,\"last_status\":null,\"last_error\":null,\"last_found\":null,\"note\":\"Moka ATS；2026-12-15 Autopilot 加入（外企/小众科技，大湾区或远程），入口 HTTP 200 已验证\"},{\"id\":404,\"company_key\":null,\"name\":\"SHEIN\",\"url\":\"http",
+      "detail": "{\"count\":31,\"items\":[{\"id\":495,\"company_key\":null,\"name\":\"第四范式\",\"url\":\"https://app.mokahr.com/apply/4paradigm/5072\",\"adapter\":\"moka\",\"enabled\":true,\"last_run_at\":null,\"last_status\":null,\"last_error\":null,\"last_found\":null,\"note\":\"Autopilot 2026-12-15：外企/小众科技，含大湾区或远程岗位\"},{\"id\":496,\"company_key\":null,\"name\":\"大疆 DJI\",\"url\":\"https://app.mokahr.com/apply/dji/170070\",\"adapter\":\"moka\",\"enabled\":true,\"last_run_at\":null,\"last_status\":null,\"last_error\":null,\"last_found\":null,\"note\":\"Moka ATS；2026-12-15 Autopilot 加入（外企/小众科技，大湾区或远程），入口 HTTP 200 已验证\"},{\"id\":497,\"company_key\":null,\"name\":\"SHEIN\",\"url\":\"http",
       "status": 200,
       "expected": [
         200
       ],
-      "ms": 5.8
+      "ms": 5.6
     },
     {
       "id": "FN-145",
       "group": "09-discover",
       "name": "来源更新已反映到列表",
       "passed": true,
-      "detail": "{'id': 430, 'company_key': None, 'name': 'QA测试来源', 'url': 'https://example.com/qa-jobs-1797438866', 'adapter': 'html', 'enabled': False, 'last_run_at': None, 'last_status': None, 'last_error': None, 'last_found': None, 'note': 'QA测试已停用'}",
+      "detail": "{'id': 525, 'company_key': None, 'name': 'QA测试来源', 'url': 'https://example.com/qa-jobs-1797486721', 'adapter': 'html', 'enabled': False, 'last_run_at': None, 'last_status': None, 'last_error': None, 'last_found': None, 'note': 'QA测试已停用'}",
       "status": null,
       "ms": null
     },
@@ -1650,31 +1650,31 @@
       "group": "10-tasks",
       "name": "入队 match_rebuild（不存在简历，预期快速失败）",
       "passed": true,
-      "detail": "{\"id\":320,\"type\":\"match_rebuild\",\"status\":\"pending\"}",
+      "detail": "{\"id\":357,\"type\":\"match_rebuild\",\"status\":\"pending\"}",
       "status": 200,
       "expected": [
         200
       ],
-      "ms": 2.8
+      "ms": 2.3
     },
     {
       "id": "FN-147",
       "group": "10-tasks",
       "name": "轮询任务状态",
       "passed": true,
-      "detail": "{\"id\":320,\"type\":\"match_rebuild\",\"status\":\"failed\",\"progress\":\"失败\",\"error\":\"404: 简历不存在\",\"result\":{},\"attempts\":2,\"max_attempts\":2,\"created_at\":\"2026-12-17 00:34:26.104806+08:00\",\"started_at\":\"2026-12-17 00:34:26.589376+08:00\",\"finished_at\":\"2026-12-17 00:34:26.592671+08:00\",\"payload\":{\"resume_id\":999999},\"worker_id\":\"worker-main\"}",
+      "detail": "{\"id\":357,\"type\":\"match_rebuild\",\"status\":\"failed\",\"progress\":\"失败\",\"error\":\"404: 简历不存在\",\"result\":{},\"attempts\":2,\"max_attempts\":2,\"created_at\":\"2026-12-17 13:52:01.398907+08:00\",\"started_at\":\"2026-12-17 13:52:01.520415+08:00\",\"finished_at\":\"2026-12-17 13:52:01.523600+08:00\",\"payload\":{\"resume_id\":999999},\"worker_id\":\"worker-main\"}",
       "status": 200,
       "expected": [
         200
       ],
-      "ms": 2.4
+      "ms": 2.5
     },
     {
       "id": "FN-148",
       "group": "10-tasks",
       "name": "坏 payload 任务进入终态 failed 且记录 error",
       "passed": true,
-      "detail": "{'id': 320, 'type': 'match_rebuild', 'status': 'failed', 'progress': '失败', 'error': '404: 简历不存在', 'result': {}, 'attempts': 2, 'max_attempts': 2, 'created_at': '2026-12-17 00:34:26.104806+08:00', 'started_at': '2026-12-17 00:34:26.589376+08:00', 'finished_at': '2026-12-17 00:34:26.592671+08:00', 'pa",
+      "detail": "{'id': 357, 'type': 'match_rebuild', 'status': 'failed', 'progress': '失败', 'error': '404: 简历不存在', 'result': {}, 'attempts': 2, 'max_attempts': 2, 'created_at': '2026-12-17 13:52:01.398907+08:00', 'started_at': '2026-12-17 13:52:01.520415+08:00', 'finished_at': '2026-12-17 13:52:01.523600+08:00', 'pa",
       "status": null,
       "ms": null
     },
@@ -1697,7 +1697,7 @@
       "expected": [
         200
       ],
-      "ms": 1.5
+      "ms": 1.7
     },
     {
       "id": "FN-151",
@@ -1718,7 +1718,7 @@
       "expected": [
         400
       ],
-      "ms": 1.1
+      "ms": 1.8
     },
     {
       "id": "FN-153",
@@ -1730,19 +1730,19 @@
       "expected": [
         400
       ],
-      "ms": 1.1
+      "ms": 1.2
     },
     {
       "id": "FN-154",
       "group": "11-autopilot",
       "name": "更新 min_fit=56",
       "passed": true,
-      "detail": "{\"enabled\":true,\"require_approval\":false,\"max_keywords\":8,\"pages_per_keyword\":3,\"resume_id\":null,\"keywords\":[\"AI Agent 实习\",\"智能体开发 实习\",\"大模型应用开发 实习\",\"全栈开发 实习\",\"软件测试 实习\",\"测试开发 实习\",\"AI应用开发 实习\",\"全栈工程师 实习\"],\"cities\":[\"广州\",\"深圳\",\"佛山\"],\"daily_greet\":30,\"min_fit\":56.0,\"accept_internship\":true,\"accept_outsourcing\":false,\"exclude_title_words\":[],\"exclude_companies\":[],\"greet_style\":\"简洁真诚，突出与岗位最相关的 1-2 项经历，不超过 80 字\",\"interval_min\":120,\"updated_at\":\"2026-12-17T00:34:26.614157+08:00\"}",
+      "detail": "{\"enabled\":true,\"require_approval\":false,\"max_keywords\":8,\"pages_per_keyword\":3,\"resume_id\":null,\"keywords\":[\"AI Agent 实习\",\"智能体开发 实习\",\"大模型应用开发 实习\",\"全栈开发 实习\",\"软件测试 实习\",\"测试开发 实习\",\"AI应用开发 实习\",\"全栈工程师 实习\"],\"cities\":[\"广州\",\"深圳\",\"佛山\"],\"daily_greet\":30,\"min_fit\":56.0,\"accept_internship\":true,\"accept_outsourcing\":false,\"exclude_title_words\":[],\"exclude_companies\":[],\"greet_style\":\"简洁真诚，突出与岗位最相关的 1-2 项经历，不超过 80 字\",\"interval_min\":120,\"updated_at\":\"2026-12-17T13:52:01.909291+08:00\"}",
       "status": 200,
       "expected": [
         200
       ],
-      "ms": 2.7
+      "ms": 2.8
     },
     {
       "id": "FN-155",
@@ -1758,24 +1758,24 @@
       "group": "11-autopilot",
       "name": "恢复 min_fit",
       "passed": true,
-      "detail": "{\"enabled\":true,\"require_approval\":false,\"max_keywords\":8,\"pages_per_keyword\":3,\"resume_id\":null,\"keywords\":[\"AI Agent 实习\",\"智能体开发 实习\",\"大模型应用开发 实习\",\"全栈开发 实习\",\"软件测试 实习\",\"测试开发 实习\",\"AI应用开发 实习\",\"全栈工程师 实习\"],\"cities\":[\"广州\",\"深圳\",\"佛山\"],\"daily_greet\":30,\"min_fit\":55.0,\"accept_internship\":true,\"accept_outsourcing\":false,\"exclude_title_words\":[],\"exclude_companies\":[],\"greet_style\":\"简洁真诚，突出与岗位最相关的 1-2 项经历，不超过 80 字\",\"interval_min\":120,\"updated_at\":\"2026-12-17T00:34:26.616798+08:00\"}",
+      "detail": "{\"enabled\":true,\"require_approval\":false,\"max_keywords\":8,\"pages_per_keyword\":3,\"resume_id\":null,\"keywords\":[\"AI Agent 实习\",\"智能体开发 实习\",\"大模型应用开发 实习\",\"全栈开发 实习\",\"软件测试 实习\",\"测试开发 实习\",\"AI应用开发 实习\",\"全栈工程师 实习\"],\"cities\":[\"广州\",\"深圳\",\"佛山\"],\"daily_greet\":30,\"min_fit\":55.0,\"accept_internship\":true,\"accept_outsourcing\":false,\"exclude_title_words\":[],\"exclude_companies\":[],\"greet_style\":\"简洁真诚，突出与岗位最相关的 1-2 项经历，不超过 80 字\",\"interval_min\":120,\"updated_at\":\"2026-12-17T13:52:01.912113+08:00\"}",
       "status": 200,
       "expected": [
         200
       ],
-      "ms": 2.1
+      "ms": 2.7
     },
     {
       "id": "FN-157",
       "group": "11-autopilot",
       "name": "回读 goal",
       "passed": true,
-      "detail": "{\"enabled\":true,\"require_approval\":false,\"max_keywords\":8,\"pages_per_keyword\":3,\"resume_id\":null,\"keywords\":[\"AI Agent 实习\",\"智能体开发 实习\",\"大模型应用开发 实习\",\"全栈开发 实习\",\"软件测试 实习\",\"测试开发 实习\",\"AI应用开发 实习\",\"全栈工程师 实习\"],\"cities\":[\"广州\",\"深圳\",\"佛山\"],\"daily_greet\":30,\"min_fit\":55.0,\"accept_internship\":true,\"accept_outsourcing\":false,\"exclude_title_words\":[],\"exclude_companies\":[],\"greet_style\":\"简洁真诚，突出与岗位最相关的 1-2 项经历，不超过 80 字\",\"interval_min\":120,\"updated_at\":\"2026-12-17T00:34:26.616798+08:00\"}",
+      "detail": "{\"enabled\":true,\"require_approval\":false,\"max_keywords\":8,\"pages_per_keyword\":3,\"resume_id\":null,\"keywords\":[\"AI Agent 实习\",\"智能体开发 实习\",\"大模型应用开发 实习\",\"全栈开发 实习\",\"软件测试 实习\",\"测试开发 实习\",\"AI应用开发 实习\",\"全栈工程师 实习\"],\"cities\":[\"广州\",\"深圳\",\"佛山\"],\"daily_greet\":30,\"min_fit\":55.0,\"accept_internship\":true,\"accept_outsourcing\":false,\"exclude_title_words\":[],\"exclude_companies\":[],\"greet_style\":\"简洁真诚，突出与岗位最相关的 1-2 项经历，不超过 80 字\",\"interval_min\":120,\"updated_at\":\"2026-12-17T13:52:01.912113+08:00\"}",
       "status": 200,
       "expected": [
         200
       ],
-      "ms": 1.3
+      "ms": 2.0
     },
     {
       "id": "FN-158",
@@ -1791,12 +1791,12 @@
       "group": "11-autopilot",
       "name": "今日临时设置 daily_greet=5",
       "passed": true,
-      "detail": "{\"ok\":true,\"scope\":\"today\",\"changes\":{\"daily_greet\":5},\"message\":\"好的，只对今天生效，明天自动恢复。今天打招呼上限：5 个，已发 0 个（今天临时设置，明天恢复）\",\"goal\":{\"enabled\":true,\"require_approval\":false,\"max_keywords\":8,\"pages_per_keyword\":3,\"resume_id\":null,\"keywords\":[\"AI Agent 实习\",\"智能体开发 实习\",\"大模型应用开发 实习\",\"全栈开发 实习\",\"软件测试 实习\",\"测试开发 实习\",\"AI应用开发 实习\",\"全栈工程师 实习\"],\"cities\":[\"广州\",\"深圳\",\"佛山\"],\"daily_greet\":30,\"min_fit\":55.0,\"accept_internship\":true,\"accept_outsourcing\":false,\"exclude_title_words\":[],\"exclude_companies\":[],\"greet_style\":\"简洁真诚，突出与岗位最相关的 1-2 项经历，不超过 80 字\",\"interval_min\":120,\"updated_at\":\"2026-12-17T00:34:26.616798+08:00\"},\"t",
+      "detail": "{\"ok\":true,\"scope\":\"today\",\"changes\":{\"daily_greet\":5},\"message\":\"好的，只对今天生效，明天自动恢复。今天打招呼上限：5 个，已发 0 个（今天临时设置，明天恢复）\",\"goal\":{\"enabled\":true,\"require_approval\":false,\"max_keywords\":8,\"pages_per_keyword\":3,\"resume_id\":null,\"keywords\":[\"AI Agent 实习\",\"智能体开发 实习\",\"大模型应用开发 实习\",\"全栈开发 实习\",\"软件测试 实习\",\"测试开发 实习\",\"AI应用开发 实习\",\"全栈工程师 实习\"],\"cities\":[\"广州\",\"深圳\",\"佛山\"],\"daily_greet\":30,\"min_fit\":55.0,\"accept_internship\":true,\"accept_outsourcing\":false,\"exclude_title_words\":[],\"exclude_companies\":[],\"greet_style\":\"简洁真诚，突出与岗位最相关的 1-2 项经历，不超过 80 字\",\"interval_min\":120,\"updated_at\":\"2026-12-17T13:52:01.912113+08:00\"},\"t",
       "status": 200,
       "expected": [
         200
       ],
-      "ms": 4.0
+      "ms": 4.9
     },
     {
       "id": "FN-160",
@@ -1812,12 +1812,12 @@
       "group": "11-autopilot",
       "name": "清除今日临时设置",
       "passed": true,
-      "detail": "{\"cleared\":1,\"goal\":{\"enabled\":true,\"require_approval\":false,\"max_keywords\":8,\"pages_per_keyword\":3,\"resume_id\":null,\"keywords\":[\"AI Agent 实习\",\"智能体开发 实习\",\"大模型应用开发 实习\",\"全栈开发 实习\",\"软件测试 实习\",\"测试开发 实习\",\"AI应用开发 实习\",\"全栈工程师 实习\"],\"cities\":[\"广州\",\"深圳\",\"佛山\"],\"daily_greet\":30,\"min_fit\":55.0,\"accept_internship\":true,\"accept_outsourcing\":false,\"exclude_title_words\":[],\"exclude_companies\":[],\"greet_style\":\"简洁真诚，突出与岗位最相关的 1-2 项经历，不超过 80 字\",\"interval_min\":120,\"updated_at\":\"2026-12-17T00:34:26.616798+08:00\"},\"today\":{},\"effective\":{\"enabled\":true,\"daily_greet\":30,\"daily_greet_unlimited\":false,\"min_fit\":55.0,\"int",
+      "detail": "{\"cleared\":1,\"goal\":{\"enabled\":true,\"require_approval\":false,\"max_keywords\":8,\"pages_per_keyword\":3,\"resume_id\":null,\"keywords\":[\"AI Agent 实习\",\"智能体开发 实习\",\"大模型应用开发 实习\",\"全栈开发 实习\",\"软件测试 实习\",\"测试开发 实习\",\"AI应用开发 实习\",\"全栈工程师 实习\"],\"cities\":[\"广州\",\"深圳\",\"佛山\"],\"daily_greet\":30,\"min_fit\":55.0,\"accept_internship\":true,\"accept_outsourcing\":false,\"exclude_title_words\":[],\"exclude_companies\":[],\"greet_style\":\"简洁真诚，突出与岗位最相关的 1-2 项经历，不超过 80 字\",\"interval_min\":120,\"updated_at\":\"2026-12-17T13:52:01.912113+08:00\"},\"today\":{},\"effective\":{\"enabled\":true,\"daily_greet\":30,\"daily_greet_unlimited\":false,\"min_fit\":55.0,\"int",
       "status": 200,
       "expected": [
         200
       ],
-      "ms": 2.8
+      "ms": 3.6
     },
     {
       "id": "FN-162",
@@ -1838,7 +1838,7 @@
       "expected": [
         400
       ],
-      "ms": 1.4
+      "ms": 2.1
     },
     {
       "id": "FN-164",
@@ -1850,7 +1850,7 @@
       "expected": [
         200
       ],
-      "ms": 1.1
+      "ms": 1.5
     },
     {
       "id": "FN-165",
@@ -1866,19 +1866,19 @@
       "group": "11-autopilot",
       "name": "创建投递任务（规则解析）",
       "passed": true,
-      "detail": "{\"missions\":[{\"city\":\"广州\",\"direction\":\"AI Agent\",\"count\":10,\"match_terms\":[\"agent\",\"智能体\",\"ai应用\",\"大模型\",\"llm\",\"aigc\",\"ai开发\",\"ai工程\",\"rag\"],\"search_terms\":[\"AI Agent 实习\",\"大模型应用开发 实习\",\"AI应用开发 实习\",\"智能体 实习\"]}],\"ids\":[6]}",
+      "detail": "{\"missions\":[{\"city\":\"广州\",\"direction\":\"AI Agent\",\"count\":10,\"match_terms\":[\"agent\",\"智能体\",\"ai应用\",\"大模型\",\"llm\",\"aigc\",\"ai开发\",\"ai工程\",\"rag\"],\"search_terms\":[\"AI Agent 实习\",\"大模型应用开发 实习\",\"AI应用开发 实习\",\"智能体 实习\"]}],\"ids\":[8]}",
       "status": 200,
       "expected": [
         200
       ],
-      "ms": 3.4
+      "ms": 3.5
     },
     {
       "id": "FN-167",
       "group": "11-autopilot",
       "name": "任务解析出 1 个广州 agent 任务",
       "passed": true,
-      "detail": "{'missions': [{'city': '广州', 'direction': 'AI Agent', 'count': 10, 'match_terms': ['agent', '智能体', 'ai应用', '大模型', 'llm', 'aigc', 'ai开发', 'ai工程', 'rag'], 'search_terms': ['AI Agent 实习', '大模型应用开发 实习', 'AI应用开发 实习', '智能体 实习']}], 'ids': [6]}",
+      "detail": "{'missions': [{'city': '广州', 'direction': 'AI Agent', 'count': 10, 'match_terms': ['agent', '智能体', 'ai应用', '大模型', 'llm', 'aigc', 'ai开发', 'ai工程', 'rag'], 'search_terms': ['AI Agent 实习', '大模型应用开发 实习', 'AI应用开发 实习', '智能体 实习']}], 'ids': [8]}",
       "status": null,
       "ms": null
     },
@@ -1892,19 +1892,19 @@
       "expected": [
         200
       ],
-      "ms": 2.0
+      "ms": 2.8
     },
     {
       "id": "FN-169",
       "group": "11-autopilot",
       "name": "回读任务状态",
       "passed": true,
-      "detail": "{\"items\":[{\"id\":3,\"text\":\"在boss上面帮我找agent 或者全栈开发 智能体开发 软件测试的实习 打招呼30个 三个城市都可以 广州 深圳 佛山\",\"city\":\"佛山\",\"direction\":\"AI Agent/软件测试/全栈开发/智\",\"match_terms\":[\"agent\",\"智能体\",\"ai应用\",\"大模型\",\"llm\",\"aigc\",\"ai开发\",\"ai工程\",\"rag\",\"测试\",\"qa\",\"质量\",\"测开\",\"全栈\",\"前后端\",\"full stack\"],\"search_terms\":[\"AI Agent 实习\",\"大模型应用开发 实习\",\"软件测试 实习\",\"测试工程师 实习\",\"全栈开发 实习\",\"全栈工程师 实习\"],\"target\":10,\"status\":\"active\",\"rounds\":19,\"last_round_at\":\"2026-12-16T21:02:26.963806+08:00\",\"note\":\"本轮从库里选出 0 个；还差 9 个\",\"created_at\":\"2026-12-15T22:29:25.881074+08:00\",\"sent\":1,\"queued\":0,\"replied\":0,\"remaining\":9},{\"id\":2,\"text\":\"在boss上面帮我找agent 或者全栈开发 智能体开",
+      "detail": "{\"items\":[{\"id\":3,\"text\":\"在boss上面帮我找agent 或者全栈开发 智能体开发 软件测试的实习 打招呼30个 三个城市都可以 广州 深圳 佛山\",\"city\":\"佛山\",\"direction\":\"AI Agent/软件测试/全栈开发/智\",\"match_terms\":[\"agent\",\"智能体\",\"ai应用\",\"大模型\",\"llm\",\"aigc\",\"ai开发\",\"ai工程\",\"rag\",\"测试\",\"qa\",\"质量\",\"测开\",\"全栈\",\"前后端\",\"full stack\"],\"search_terms\":[\"AI Agent 实习\",\"大模型应用开发 实习\",\"软件测试 实习\",\"测试工程师 实习\",\"全栈开发 实习\",\"全栈工程师 实习\"],\"target\":10,\"status\":\"active\",\"rounds\":22,\"last_round_at\":\"2026-12-17T13:01:35.263476+08:00\",\"note\":\"本轮从库里选出 0 个；还差 9 个\",\"created_at\":\"2026-12-15T22:29:25.881074+08:00\",\"sent\":1,\"queued\":0,\"replied\":0,\"remaining\":9},{\"id\":2,\"text\":\"在boss上面帮我找agent 或者全栈开发 智能体开",
       "status": 200,
       "expected": [
         200
       ],
-      "ms": 3.9
+      "ms": 3.7
     },
     {
       "id": "FN-170",
@@ -1925,19 +1925,19 @@
       "expected": [
         200
       ],
-      "ms": 2.6
+      "ms": 3.0
     },
     {
       "id": "FN-172",
       "group": "11-autopilot",
       "name": "回读任务状态",
       "passed": true,
-      "detail": "{\"items\":[{\"id\":6,\"text\":\"帮我投十个广州agent\",\"city\":\"广州\",\"direction\":\"AI Agent\",\"match_terms\":[\"agent\",\"智能体\",\"ai应用\",\"大模型\",\"llm\",\"aigc\",\"ai开发\",\"ai工程\",\"rag\"],\"search_terms\":[\"AI Agent 实习\",\"大模型应用开发 实习\",\"AI应用开发 实习\",\"智能体 实习\"],\"target\":10,\"status\":\"active\",\"rounds\":0,\"last_round_at\":null,\"note\":null,\"created_at\":\"2026-12-17T00:34:26.631621+08:00\",\"sent\":0,\"queued\":0,\"replied\":0,\"remaining\":10},{\"id\":3,\"text\":\"在boss上面帮我找agent 或者全栈开发 智能体开发 软件测试的实习 打招呼30个 三个城市都可以 广州 深圳 佛山\",\"city\":\"佛山\",\"direction\":\"AI Agent/软件测试/全栈开发/智\",\"match_terms\":[\"agent\",\"智能体\",\"ai应用\",\"大模型\",\"llm\",\"aigc\",\"ai开发\",\"ai工程\",\"rag\",\"测试\",\"qa\",\"质量\"",
+      "detail": "{\"items\":[{\"id\":8,\"text\":\"帮我投十个广州agent\",\"city\":\"广州\",\"direction\":\"AI Agent\",\"match_terms\":[\"agent\",\"智能体\",\"ai应用\",\"大模型\",\"llm\",\"aigc\",\"ai开发\",\"ai工程\",\"rag\"],\"search_terms\":[\"AI Agent 实习\",\"大模型应用开发 实习\",\"AI应用开发 实习\",\"智能体 实习\"],\"target\":10,\"status\":\"active\",\"rounds\":0,\"last_round_at\":null,\"note\":null,\"created_at\":\"2026-12-17T13:52:01.930974+08:00\",\"sent\":0,\"queued\":0,\"replied\":0,\"remaining\":10},{\"id\":3,\"text\":\"在boss上面帮我找agent 或者全栈开发 智能体开发 软件测试的实习 打招呼30个 三个城市都可以 广州 深圳 佛山\",\"city\":\"佛山\",\"direction\":\"AI Agent/软件测试/全栈开发/智\",\"match_terms\":[\"agent\",\"智能体\",\"ai应用\",\"大模型\",\"llm\",\"aigc\",\"ai开发\",\"ai工程\",\"rag\",\"测试\",\"qa\",\"质量\"",
       "status": 200,
       "expected": [
         200
       ],
-      "ms": 4.0
+      "ms": 3.7
     },
     {
       "id": "FN-173",
@@ -1979,7 +1979,7 @@
       "expected": [
         400
       ],
-      "ms": 2.3
+      "ms": 1.9
     },
     {
       "id": "FN-177",
@@ -1998,12 +1998,12 @@
       "group": "11-autopilot",
       "name": "今日暂停 Autopilot",
       "passed": true,
-      "detail": "{\"ok\":true,\"scope\":\"today\",\"changes\":{\"enabled\":false},\"message\":\"好的，只对今天生效，明天自动恢复。今天打招呼上限：30 个，已发 0 个；Autopilot 当前暂停\",\"goal\":{\"enabled\":true,\"require_approval\":false,\"max_keywords\":8,\"pages_per_keyword\":3,\"resume_id\":null,\"keywords\":[\"AI Agent 实习\",\"智能体开发 实习\",\"大模型应用开发 实习\",\"全栈开发 实习\",\"软件测试 实习\",\"测试开发 实习\",\"AI应用开发 实习\",\"全栈工程师 实习\"],\"cities\":[\"广州\",\"深圳\",\"佛山\"],\"daily_greet\":30,\"min_fit\":55.0,\"accept_internship\":true,\"accept_outsourcing\":false,\"exclude_title_words\":[],\"exclude_companies\":[],\"greet_style\":\"简洁真诚，突出与岗位最相关的 1-2 项经历，不超过 80 字\",\"interval_min\":120,\"updated_at\":\"2026-12-17T00:34:26.616798+08:00\"}",
+      "detail": "{\"ok\":true,\"scope\":\"today\",\"changes\":{\"enabled\":false},\"message\":\"好的，只对今天生效，明天自动恢复。今天打招呼上限：30 个，已发 0 个；Autopilot 当前暂停\",\"goal\":{\"enabled\":true,\"require_approval\":false,\"max_keywords\":8,\"pages_per_keyword\":3,\"resume_id\":null,\"keywords\":[\"AI Agent 实习\",\"智能体开发 实习\",\"大模型应用开发 实习\",\"全栈开发 实习\",\"软件测试 实习\",\"测试开发 实习\",\"AI应用开发 实习\",\"全栈工程师 实习\"],\"cities\":[\"广州\",\"深圳\",\"佛山\"],\"daily_greet\":30,\"min_fit\":55.0,\"accept_internship\":true,\"accept_outsourcing\":false,\"exclude_title_words\":[],\"exclude_companies\":[],\"greet_style\":\"简洁真诚，突出与岗位最相关的 1-2 项经历，不超过 80 字\",\"interval_min\":120,\"updated_at\":\"2026-12-17T13:52:01.912113+08:00\"}",
       "status": 200,
       "expected": [
         200
       ],
-      "ms": 5.5
+      "ms": 5.9
     },
     {
       "id": "FN-179",
@@ -2015,7 +2015,7 @@
       "expected": [
         200
       ],
-      "ms": 2.1
+      "ms": 2.5
     },
     {
       "id": "FN-180",
@@ -2031,12 +2031,12 @@
       "group": "11-autopilot",
       "name": "恢复 Autopilot 启用",
       "passed": true,
-      "detail": "{\"cleared\":1,\"goal\":{\"enabled\":true,\"require_approval\":false,\"max_keywords\":8,\"pages_per_keyword\":3,\"resume_id\":null,\"keywords\":[\"AI Agent 实习\",\"智能体开发 实习\",\"大模型应用开发 实习\",\"全栈开发 实习\",\"软件测试 实习\",\"测试开发 实习\",\"AI应用开发 实习\",\"全栈工程师 实习\"],\"cities\":[\"广州\",\"深圳\",\"佛山\"],\"daily_greet\":30,\"min_fit\":55.0,\"accept_internship\":true,\"accept_outsourcing\":false,\"exclude_title_words\":[],\"exclude_companies\":[],\"greet_style\":\"简洁真诚，突出与岗位最相关的 1-2 项经历，不超过 80 字\",\"interval_min\":120,\"updated_at\":\"2026-12-17T00:34:26.616798+08:00\"},\"today\":{},\"effective\":{\"enabled\":true,\"daily_greet\":30,\"daily_greet_unlimited\":false,\"min_fit\":55.0,\"int",
+      "detail": "{\"cleared\":1,\"goal\":{\"enabled\":true,\"require_approval\":false,\"max_keywords\":8,\"pages_per_keyword\":3,\"resume_id\":null,\"keywords\":[\"AI Agent 实习\",\"智能体开发 实习\",\"大模型应用开发 实习\",\"全栈开发 实习\",\"软件测试 实习\",\"测试开发 实习\",\"AI应用开发 实习\",\"全栈工程师 实习\"],\"cities\":[\"广州\",\"深圳\",\"佛山\"],\"daily_greet\":30,\"min_fit\":55.0,\"accept_internship\":true,\"accept_outsourcing\":false,\"exclude_title_words\":[],\"exclude_companies\":[],\"greet_style\":\"简洁真诚，突出与岗位最相关的 1-2 项经历，不超过 80 字\",\"interval_min\":120,\"updated_at\":\"2026-12-17T13:52:01.912113+08:00\"},\"today\":{},\"effective\":{\"enabled\":true,\"daily_greet\":30,\"daily_greet_unlimited\":false,\"min_fit\":55.0,\"int",
       "status": 200,
       "expected": [
         200
       ],
-      "ms": 3.7
+      "ms": 3.1
     },
     {
       "id": "FN-182",
@@ -2048,7 +2048,7 @@
       "expected": [
         400
       ],
-      "ms": 1.6
+      "ms": 1.3
     },
     {
       "id": "FN-183",
@@ -2060,7 +2060,7 @@
       "expected": [
         400
       ],
-      "ms": 1.8
+      "ms": 1.6
     },
     {
       "id": "FN-184",
@@ -2084,7 +2084,7 @@
       "expected": [
         404
       ],
-      "ms": 2.3
+      "ms": 2.5
     },
     {
       "id": "FN-186",
@@ -2096,7 +2096,7 @@
       "expected": [
         200
       ],
-      "ms": 2.0
+      "ms": 2.1
     },
     {
       "id": "FN-187",
@@ -2108,19 +2108,19 @@
       "expected": [
         200
       ],
-      "ms": 2.2
+      "ms": 2.5
     },
     {
       "id": "FN-188",
       "group": "11-autopilot",
       "name": "读取实时流",
       "passed": true,
-      "detail": "{\"events\":[{\"id\":270,\"at\":\"2026-12-16T19:09:24.293884+08:00\",\"source\":\"backend\",\"stage\":\"判断岗位\",\"level\":\"info\",\"text\":\"0 个达标，今日剩余额度 15，新加入打招呼队列 0 个\",\"data\":{}},{\"id\":271,\"at\":\"2026-12-16T19:09:24.298833+08:00\",\"source\":\"agent\",\"stage\":\"搜索岗位\",\"level\":\"info\",\"text\":\"搜索岗位\",\"data\":{\"run\":\"r1797419364-b2f2\"}},{\"id\":272,\"at\":\"2026-12-16T19:10:28.484629+08:00\",\"source\":\"agent\",\"stage\":null,\"level\":\"info\",\"text\":\"佛山「AI Agent 实习」新增 0/15（页面在后台被隐藏，BOSS 不会加载更多岗位（需要可见窗口））\",\"data\":{\"run\":\"r1797419364-b2f2\"}},{\"id\":273,\"at\":\"2026-12-16T19:10:39.401839+08:00\",\"source\":\"agent\",\"stage\":null,\"level\":\"info\",\"text\"",
+      "detail": "{\"events\":[{\"id\":295,\"at\":\"2026-12-16T21:00:12.472198+08:00\",\"source\":\"extension\",\"stage\":null,\"level\":\"info\",\"text\":\"深圳「测试工程师 实习」新增 0/15（页面在后台被隐藏，BOSS 不会加载更多岗位（需要可见窗口））\",\"data\":{}},{\"id\":296,\"at\":\"2026-12-16T21:00:24.808055+08:00\",\"source\":\"extension\",\"stage\":null,\"level\":\"info\",\"text\":\"深圳「全栈开发 实习」新增 0/15（页面在后台被隐藏，BOSS 不会加载更多岗位（需要可见窗口））\",\"data\":{}},{\"id\":297,\"at\":\"2026-12-16T21:00:40.152202+08:00\",\"source\":\"extension\",\"stage\":null,\"level\":\"info\",\"text\":\"深圳「全栈工程师 实习」新增 0/15（页面在后台被隐藏，BOSS 不会加载更多岗位（需要可见窗口））\",\"data\":{}},{\"id\":298,\"at\":\"2026-12-16T21:01:01.481744+08:00\",\"source\":\"extension\",\"stage",
       "status": 200,
       "expected": [
         200
       ],
-      "ms": 4.7
+      "ms": 4.6
     },
     {
       "id": "FN-189",
@@ -2145,19 +2145,19 @@
       "group": "11-autopilot",
       "name": "live 增量游标",
       "passed": true,
-      "detail": "{\"events\":[],\"running\":false,\"stage\":null,\"extension\":{\"online\":true,\"running\":false,\"seen_at\":\"2026-12-17T00:33:33.351644+08:00\",\"requested_at\":null},\"quota\":{\"sent\":0,\"cap\":30,\"unlimited\":false},\"enabled\":true,\"last_run\":{\"id\":27,\"trigger\":\"extension\",\"started_at\":\"2026-12-16T21:02:26.798990+08:00\",\"finished_at\":\"2026-12-16T21:02:26.966180+08:00\",\"status\":\"done\",\"summary\":{\"top\":[],\"gated\":{\"city\":215,\"no_url\":38,\"silent\":0,\"settled\":52,\"excluded\":0,\"rejected\":249,\"contacted\":36,\"seniority\":11,\"constraint\":0,\"off_mission\":104},\"quota\":15,\"cities\":[\"广州\",\"深圳\",\"佛山\"],\"judged\":0,\"queued\":0,\"dry_r",
+      "detail": "{\"events\":[],\"running\":false,\"stage\":null,\"extension\":{\"online\":true,\"running\":false,\"seen_at\":\"2026-12-17T13:50:37.120666+08:00\",\"requested_at\":null},\"quota\":{\"sent\":0,\"cap\":30,\"unlimited\":false},\"enabled\":true,\"last_run\":{\"id\":31,\"trigger\":\"agent:inventory\",\"started_at\":\"2026-12-17T13:01:35.069002+08:00\",\"finished_at\":\"2026-12-17T13:01:35.265318+08:00\",\"status\":\"done\",\"summary\":{\"top\":[],\"gated\":{\"city\":236,\"no_url\":39,\"silent\":0,\"settled\":62,\"excluded\":0,\"rejected\":248,\"contacted\":39,\"seniority\":4,\"constraint\":0,\"off_mission\":83},\"quota\":27,\"cities\":[\"广州\",\"深圳\",\"佛山\"],\"judged\":0,\"queued\":0,\"d",
       "status": 200,
       "expected": [
         200
       ],
-      "ms": 4.1
+      "ms": 4.4
     },
     {
       "id": "FN-192",
       "group": "11-autopilot",
       "name": "after 大于最大 id 返回空事件",
       "passed": true,
-      "detail": "{'events': [], 'running': False, 'stage': None, 'extension': {'online': True, 'running': False, 'seen_at': '2026-12-17T00:33:33.351644+08:00', 'requested_at': N",
+      "detail": "{'events': [], 'running': False, 'stage': None, 'extension': {'online': True, 'running': False, 'seen_at': '2026-12-17T13:50:37.120666+08:00', 'requested_at': N",
       "status": null,
       "ms": null
     },
@@ -2166,12 +2166,12 @@
       "group": "11-autopilot",
       "name": "Dashboard",
       "passed": true,
-      "detail": "{\"goal\":{\"enabled\":true,\"require_approval\":false,\"max_keywords\":8,\"pages_per_keyword\":3,\"resume_id\":null,\"keywords\":[\"AI Agent 实习\",\"智能体开发 实习\",\"大模型应用开发 实习\",\"全栈开发 实习\",\"软件测试 实习\",\"测试开发 实习\",\"AI应用开发 实习\",\"全栈工程师 实习\"],\"cities\":[\"广州\",\"深圳\",\"佛山\"],\"daily_greet\":30,\"min_fit\":55.0,\"accept_internship\":true,\"accept_outsourcing\":false,\"exclude_title_words\":[],\"exclude_companies\":[],\"greet_style\":\"简洁真诚，突出与岗位最相关的 1-2 项经历，不超过 80 字\",\"interval_min\":120,\"updated_at\":\"2026-12-17T00:34:26.616798+08:00\"},\"effective\":{\"daily_greet\":30,\"unlimited\":false,\"enabled\":true,\"min_fit\":55.0,\"today\":{}},\"stats\":{\"by_status\":{\"sent",
+      "detail": "{\"goal\":{\"enabled\":true,\"require_approval\":false,\"max_keywords\":8,\"pages_per_keyword\":3,\"resume_id\":null,\"keywords\":[\"AI Agent 实习\",\"智能体开发 实习\",\"大模型应用开发 实习\",\"全栈开发 实习\",\"软件测试 实习\",\"测试开发 实习\",\"AI应用开发 实习\",\"全栈工程师 实习\"],\"cities\":[\"广州\",\"深圳\",\"佛山\"],\"daily_greet\":30,\"min_fit\":55.0,\"accept_internship\":true,\"accept_outsourcing\":false,\"exclude_title_words\":[],\"exclude_companies\":[],\"greet_style\":\"简洁真诚，突出与岗位最相关的 1-2 项经历，不超过 80 字\",\"interval_min\":120,\"updated_at\":\"2026-12-17T13:52:01.912113+08:00\"},\"effective\":{\"daily_greet\":30,\"unlimited\":false,\"enabled\":true,\"min_fit\":55.0,\"today\":{}},\"stats\":{\"by_status\":{\"sent",
       "status": 200,
       "expected": [
         200
       ],
-      "ms": 6.1
+      "ms": 6.8
     },
     {
       "id": "FN-194",
@@ -2192,7 +2192,7 @@
       "expected": [
         200
       ],
-      "ms": 2.4
+      "ms": 1.5
     },
     {
       "id": "FN-196",
@@ -2222,7 +2222,7 @@
       "expected": [
         200
       ],
-      "ms": 2.4
+      "ms": 2.3
     },
     {
       "id": "FN-199",
@@ -2243,7 +2243,7 @@
       "expected": [
         200
       ],
-      "ms": 2.2
+      "ms": 4.8
     },
     {
       "id": "FN-201",
@@ -2259,19 +2259,19 @@
       "group": "11-autopilot",
       "name": "非 boss 平台风险上报",
       "passed": true,
-      "detail": "{\"ok\":true,\"cooldown_until\":\"2026-12-16T19:34:26.967554+00:00\"}",
+      "detail": "{\"ok\":true,\"cooldown_until\":\"2026-12-17T08:52:02.288356+00:00\"}",
       "status": 200,
       "expected": [
         200
       ],
-      "ms": 2.4
+      "ms": 2.9
     },
     {
       "id": "FN-203",
       "group": "11-autopilot",
       "name": "风险上报返回 ok",
       "passed": true,
-      "detail": "{'ok': True, 'cooldown_until': '2026-12-16T19:34:26.967554+00:00'}",
+      "detail": "{'ok': True, 'cooldown_until': '2026-12-17T08:52:02.288356+00:00'}",
       "status": null,
       "ms": null
     },
@@ -2285,7 +2285,7 @@
       "expected": [
         200
       ],
-      "ms": 3.0
+      "ms": 2.8
     },
     {
       "id": "FN-205",
@@ -2315,7 +2315,7 @@
       "expected": [
         200
       ],
-      "ms": 44.3
+      "ms": 35.1
     },
     {
       "id": "FN-208",
@@ -2348,7 +2348,7 @@
       "expected": [
         404
       ],
-      "ms": 1.3
+      "ms": 0.9
     },
     {
       "id": "FN-211",
@@ -2381,7 +2381,7 @@
       "expected": [
         200
       ],
-      "ms": 1.3
+      "ms": 1.2
     },
     {
       "id": "FN-214",
@@ -2397,12 +2397,12 @@
       "group": "13-misc",
       "name": "搜索策略建议",
       "passed": true,
-      "detail": "{\"resume_id\":42,\"matched_at\":\"2026-12-17T00:27:49.443559+08:00\",\"diagnosis\":{\"verdict\":\"方向偏了，补技能解决不了\",\"reason\":\"545 个否决里 108 个卡在必备技能；而能投的 165 个岗位，缺口分散在 8 项不同技能上，没有一项被重复要求 —— 说明你抓来的岗位要求偏高或方向分散，补任何一项都只会改善一两个岗位\"},\"summary\":{\"total\":710,\"pass\":14,\"confirm\":151,\"reject\":545},\"reject_by_rule\":[{\"rule\":\"city\",\"label\":\"城市\",\"count\":484},{\"rule\":\"must_skills\",\"label\":\"必备技能\",\"count\":108},{\"rule\":\"education\",\"label\":\"学历\",\"count\":29},{\"rule\":\"job_nature\",\"label\":\"工作性质\",\"count\":4}],\"fill_resume\":[],\"change_direction\":[{\"skill\":\"Golang\",\"asked_by\":1,\"hint\":\"1 个岗位要求「Golang」，简历里找不到相关经历。要么补这一项，要么避开以它为主要门槛的岗位\"},",
+      "detail": "{\"resume_id\":42,\"matched_at\":\"2026-12-17T13:51:49.339925+08:00\",\"diagnosis\":{\"verdict\":\"有共性缺口，值得补\",\"reason\":\"「Golang」被多个能投的岗位要求，补上这几项能同时改善多个岗位的匹配\"},\"summary\":{\"total\":711,\"pass\":28,\"confirm\":453,\"reject\":230},\"reject_by_rule\":[{\"rule\":\"city\",\"label\":\"城市\",\"count\":104},{\"rule\":\"must_skills\",\"label\":\"必备技能\",\"count\":104},{\"rule\":\"education\",\"label\":\"学历\",\"count\":29},{\"rule\":\"job_nature\",\"label\":\"工作性质\",\"count\":4}],\"fill_resume\":[{\"skill\":\"熟练使用 SQLAlchemy、…\",\"asked_by\":1,\"related\":[{\"name\":\"MySQL\",\"similarity\":0.649},{\"name\":\"Python\",\"similarity\":0.623}],\"hint\":\"1 个岗位要求「熟练使用 SQLAlchemy、…」，而你简历里有 「MySQ",
       "status": 200,
       "expected": [
         200
       ],
-      "ms": 24.0
+      "ms": 35.7
     },
     {
       "id": "FN-216",
@@ -2418,12 +2418,12 @@
       "group": "13-misc",
       "name": "打分校准",
       "passed": true,
-      "detail": "{\"resume_id\":42,\"buckets\":[{\"key\":\"lt60\",\"label\":\"60 分以下\",\"lo\":0,\"hi\":60,\"applied\":0,\"replied\":0,\"rate\":null,\"enough\":false},{\"key\":\"60s\",\"label\":\"60–69\",\"lo\":60,\"hi\":70,\"applied\":0,\"replied\":0,\"rate\":null,\"enough\":false},{\"key\":\"70s\",\"label\":\"70–79\",\"lo\":70,\"hi\":80,\"applied\":1,\"replied\":0,\"rate\":null,\"enough\":false},{\"key\":\"80p\",\"label\":\"80 分以上\",\"lo\":80,\"hi\":101,\"applied\":3,\"replied\":0,\"rate\":0.0,\"enough\":true}],\"total_applied\":22,\"matched\":4,\"verdict\":{\"level\":\"unknown\",\"text\":\"只有 4 个岗位同时有分数记录和投递记录，样本太少，现在还看不出分数准不准。继续投、继续用扩展同步回音，这个数字才有意义\"},\"note\":\"只统计有匹配分数记录的岗位。分数取自最近一次匹配快照 —— 拿现在的分数去解释过去的决定",
+      "detail": "{\"resume_id\":42,\"buckets\":[{\"key\":\"lt60\",\"label\":\"60 分以下\",\"lo\":0,\"hi\":60,\"applied\":0,\"replied\":0,\"rate\":null,\"enough\":false},{\"key\":\"60s\",\"label\":\"60–69\",\"lo\":60,\"hi\":70,\"applied\":3,\"replied\":0,\"rate\":0.0,\"enough\":true},{\"key\":\"70s\",\"label\":\"70–79\",\"lo\":70,\"hi\":80,\"applied\":2,\"replied\":0,\"rate\":null,\"enough\":false},{\"key\":\"80p\",\"label\":\"80 分以上\",\"lo\":80,\"hi\":101,\"applied\":3,\"replied\":0,\"rate\":0.0,\"enough\":true}],\"total_applied\":22,\"matched\":8,\"verdict\":{\"level\":\"unknown\",\"text\":\"样本还不够分档看趋势（每档至少 3 个才给结论），再投几家\"},\"note\":\"只统计有匹配分数记录的岗位。分数取自最近一次匹配快照 —— 拿现在的分数去解释过去的决定是不成立的。\"}",
       "status": 200,
       "expected": [
         200
       ],
-      "ms": 15.6
+      "ms": 17.7
     },
     {
       "id": "FN-218",
@@ -2439,19 +2439,19 @@
       "group": "13-misc",
       "name": "跟进提醒 days=1",
       "passed": true,
-      "detail": "{\"days\":1,\"count\":7,\"items\":[{\"job_id\":14,\"title\":\"AI应用研发实习生（后端/数据方向）\",\"company\":\"虎一科技 Typhur\",\"source\":\"boss\",\"url\":\"https://www.zhipin.com/job_detail/7f074da2ac2a48a60nJ72t66GFFZ.html?pk=cpc_job_index_foshan&ka=rcmd_list_job_4&lid=41a75071-f04a-4c8f-bd27-8f1ecd1333df.f1:common.eyJzZXNzaW9uSWQiOiJhNGZmYjE2Ny00NTBiLTQzM2UtOWRjMi1iOTFiNmQzZWNkZDQiLCJyY2RCelR5cGUiOiJmMV9ncmNkIn0.5&sessionId=a4ffb167-450b-433e-9dc2-b91b6d3ecdd4\",\"applied_at\":\"2026-10-29T22:40:28.504333+08:00\",\"last_hr_at\":null,\"quiet_days\":48,\"never_replied\":true},{\"job_id\":348,\"title\":\"java实习生（AI方向 有转正）\",\"company\":null,\"source\":",
+      "detail": "{\"days\":1,\"count\":17,\"items\":[{\"job_id\":14,\"title\":\"AI应用研发实习生（后端/数据方向）\",\"company\":\"虎一科技 Typhur\",\"source\":\"boss\",\"url\":\"https://www.zhipin.com/job_detail/7f074da2ac2a48a60nJ72t66GFFZ.html?pk=cpc_job_index_foshan&ka=rcmd_list_job_4&lid=41a75071-f04a-4c8f-bd27-8f1ecd1333df.f1:common.eyJzZXNzaW9uSWQiOiJhNGZmYjE2Ny00NTBiLTQzM2UtOWRjMi1iOTFiNmQzZWNkZDQiLCJyY2RCelR5cGUiOiJmMV9ncmNkIn0.5&sessionId=a4ffb167-450b-433e-9dc2-b91b6d3ecdd4\",\"applied_at\":\"2026-10-29T22:40:28.504333+08:00\",\"last_hr_at\":null,\"quiet_days\":48,\"never_replied\":true},{\"job_id\":348,\"title\":\"java实习生（AI方向 有转正）\",\"company\":null,\"source\"",
       "status": 200,
       "expected": [
         200
       ],
-      "ms": 2.1
+      "ms": 2.3
     },
     {
       "id": "FN-220",
       "group": "13-misc",
       "name": "followups 返回 days/count/items",
       "passed": true,
-      "detail": "{'days': 1, 'count': 7, 'items': [{'job_id': 14, 'title': 'AI应用研发实习生（后端/数据方向）', 'company': '虎一科技 Typhur', 'source': 'boss', 'url': 'https://www.zhipin.com/job_d",
+      "detail": "{'days': 1, 'count': 17, 'items': [{'job_id': 14, 'title': 'AI应用研发实习生（后端/数据方向）', 'company': '虎一科技 Typhur', 'source': 'boss', 'url': 'https://www.zhipin.com/job_",
       "status": null,
       "ms": null
     }

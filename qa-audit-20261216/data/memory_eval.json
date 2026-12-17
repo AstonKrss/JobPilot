@@ -1,6 +1,6 @@
 {
   "summary": {
-    "generated_at": "2026-12-17T00:24:34+0800",
+    "generated_at": "2026-12-17T13:50:38+0800",
     "fresh_subset": {
       "n": 10,
       "recall@1": 1.0,
@@ -15,18 +15,18 @@
     "irrelevant_queries": 6,
     "irrelevant_injected": 0,
     "noise_injection_rate": 0.0,
-    "latency_ms_p50": 9.9,
-    "latency_ms_max": 255.3,
+    "latency_ms_p50": 5.6,
+    "latency_ms_max": 10.7,
     "new_vs_old": {
       "new_rank": 1,
       "old_rank": 2,
       "returned_ids": [
-        16,
-        15
+        42,
+        41
       ],
       "expected_ids": {
-        "q_cd_old": 15,
-        "q_cd_new": 16
+        "q_cd_old": 41,
+        "q_cd_new": 42
       }
     },
     "repeat_stability_ranks": [
@@ -42,16 +42,16 @@
     {
       "query": "广州AI应用开发实习面试都问什么",
       "expected": "q_ai_gz",
-      "expected_id": 3,
+      "expected_id": 29,
       "returned_ids": [
-        3,
-        14,
-        9
+        29,
+        28,
+        27
       ],
       "returned_topics": [
         "广州AI应用开发实习面试复盘",
-        "技术面项目深挖高频问题",
-        "RAG项目面试高频问题"
+        "广深AI应用开发实习岗位推荐评估",
+        "检索广深AI应用开发实习岗"
       ],
       "rank": 1,
       "recall@1": true,
@@ -62,30 +62,30 @@
           0.819
         ],
         [
-          0.6104,
-          0.608
+          0.768,
+          0.779
         ],
         [
-          0.6081,
-          0.602
+          0.7533,
+          0.753
         ]
       ],
-      "ms": 255.3,
+      "ms": 10.7,
       "status": 200
     },
     {
       "query": "深圳后端实习生offer薪资怎么谈",
       "expected": "q_sz_backend",
-      "expected_id": 4,
+      "expected_id": 30,
       "returned_ids": [
-        4,
-        1,
-        12
+        30,
+        28,
+        1
       ],
       "returned_topics": [
         "深圳后端实习Offer薪资谈判",
-        "评估深圳AI Agent后端岗位匹配",
-        "实习到岗时间与HR沟通"
+        "广深AI应用开发实习岗位推荐评估",
+        "评估深圳AI Agent后端岗位匹配"
       ],
       "rank": 1,
       "recall@1": true,
@@ -96,25 +96,25 @@
           0.879
         ],
         [
-          0.6151,
-          0.65
+          0.6164,
+          0.603
         ],
         [
-          0.5625,
-          0.584
+          0.6144,
+          0.65
         ]
       ],
-      "ms": 13.5,
+      "ms": 8.9,
       "status": 200
     },
     {
       "query": "简历项目经历怎么量化",
       "expected": "q_resume_star",
-      "expected_id": 5,
+      "expected_id": 31,
       "returned_ids": [
-        5,
-        3,
-        14
+        31,
+        29,
+        40
       ],
       "returned_topics": [
         "简历项目经历STAR量化改写",
@@ -138,16 +138,16 @@
           0.529
         ]
       ],
-      "ms": 9.8,
+      "ms": 6.1,
       "status": 200
     },
     {
       "query": "算法笔试怎么准备刷题",
       "expected": "q_algorithm",
-      "expected_id": 6,
+      "expected_id": 32,
       "returned_ids": [
-        6,
-        3
+        32,
+        29
       ],
       "returned_topics": [
         "算法笔试刷题计划",
@@ -166,22 +166,22 @@
           0.54
         ]
       ],
-      "ms": 8.6,
+      "ms": 7.4,
       "status": 200
     },
     {
       "query": "产品经理实习岗位有哪些坑",
       "expected": "q_pm",
-      "expected_id": 7,
+      "expected_id": 33,
       "returned_ids": [
-        7,
-        4,
-        12
+        33,
+        30,
+        28
       ],
       "returned_topics": [
         "产品经理实习岗位避坑",
         "深圳后端实习Offer薪资谈判",
-        "实习到岗时间与HR沟通"
+        "广深AI应用开发实习岗位推荐评估"
       ],
       "rank": 1,
       "recall@1": true,
@@ -196,20 +196,20 @@
           0.564
         ],
         [
-          0.57,
-          0.592
+          0.5762,
+          0.556
         ]
       ],
-      "ms": 9.9,
+      "ms": 5.4,
       "status": 200
     },
     {
       "query": "国企校招时间线是什么时候",
       "expected": "q_soe",
-      "expected_id": 8,
+      "expected_id": 34,
       "returned_ids": [
-        8,
-        12
+        34,
+        38
       ],
       "returned_topics": [
         "国企校招时间线与批次",
@@ -228,17 +228,17 @@
           0.543
         ]
       ],
-      "ms": 9.9,
+      "ms": 5.2,
       "status": 200
     },
     {
       "query": "RAG项目面试会问哪些问题",
       "expected": "q_rag_interview",
-      "expected_id": 9,
+      "expected_id": 35,
       "returned_ids": [
-        9,
-        3,
-        14
+        35,
+        29,
+        40
       ],
       "returned_topics": [
         "RAG项目面试高频问题",
@@ -262,15 +262,15 @@
           0.643
         ]
       ],
-      "ms": 9.8,
+      "ms": 5.6,
       "status": 200
     },
     {
       "query": "怎么识别外包岗位",
       "expected": "q_outsourcing",
-      "expected_id": 10,
+      "expected_id": 36,
       "returned_ids": [
-        10,
+        36,
         2
       ],
       "returned_topics": [
@@ -286,24 +286,26 @@
           0.756
         ],
         [
-          0.5281,
+          0.5275,
           0.544
         ]
       ],
-      "ms": 9.7,
+      "ms": 5.4,
       "status": 200
     },
     {
       "query": "佛山制造业IT岗位怎么样",
       "expected": "q_foshan_manufacturing",
-      "expected_id": 11,
+      "expected_id": 37,
       "returned_ids": [
-        11,
-        1
+        37,
+        28,
+        27
       ],
       "returned_topics": [
         "佛山制造业IT岗位对比",
-        "评估深圳AI Agent后端岗位匹配"
+        "广深AI应用开发实习岗位推荐评估",
+        "检索广深AI应用开发实习岗"
       ],
       "rank": 1,
       "recall@1": true,
@@ -314,26 +316,30 @@
           0.821
         ],
         [
-          0.5474,
-          0.571
+          0.607,
+          0.592
+        ],
+        [
+          0.5867,
+          0.559
         ]
       ],
-      "ms": 10.2,
+      "ms": 5.1,
       "status": 200
     },
     {
       "query": "实习到岗时间怎么和HR沟通",
       "expected": "q_onboard",
-      "expected_id": 12,
+      "expected_id": 38,
       "returned_ids": [
-        12,
-        4,
-        7
+        38,
+        30,
+        28
       ],
       "returned_topics": [
         "实习到岗时间与HR沟通",
         "深圳后端实习Offer薪资谈判",
-        "产品经理实习岗位避坑"
+        "广深AI应用开发实习岗位推荐评估"
       ],
       "rank": 1,
       "recall@1": true,
@@ -348,20 +354,20 @@
           0.657
         ],
         [
-          0.5869,
-          0.623
+          0.629,
+          0.617
         ]
       ],
-      "ms": 10.1,
+      "ms": 6.0,
       "status": 200
     },
     {
       "query": "群面有什么技巧",
       "expected": "q_group_interview",
-      "expected_id": 13,
+      "expected_id": 39,
       "returned_ids": [
-        13,
-        14
+        39,
+        40
       ],
       "returned_topics": [
         "群面无领导小组讨论技巧",
@@ -380,17 +386,17 @@
           0.537
         ]
       ],
-      "ms": 9.5,
+      "ms": 5.6,
       "status": 200
     },
     {
       "query": "技术面项目深挖会问什么",
       "expected": "q_tech_deep_dive",
-      "expected_id": 14,
+      "expected_id": 40,
       "returned_ids": [
-        14,
-        9,
-        3
+        40,
+        35,
+        29
       ],
       "returned_topics": [
         "技术面项目深挖高频问题",
@@ -414,16 +420,16 @@
           0.59
         ]
       ],
-      "ms": 10.4,
+      "ms": 5.2,
       "status": 200
     },
     {
       "query": "成都嵌入式实习通勤住哪里",
       "expected": "q_cd_new",
-      "expected_id": 16,
+      "expected_id": 42,
       "returned_ids": [
-        16,
-        15
+        42,
+        41
       ],
       "returned_topics": [
         "成都嵌入式实习通勤与住宿(新)",
@@ -442,7 +448,7 @@
           0.886
         ]
       ],
-      "ms": 10.7,
+      "ms": 5.9,
       "status": 200,
       "old_rank": 2
     }

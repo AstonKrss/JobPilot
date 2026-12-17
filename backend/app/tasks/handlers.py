@@ -176,7 +176,7 @@ async def _agent_plan_execute_handler(task: dict, progress: ProgressFn) -> dict:
         if not row:
             raise ValueError(f"计划 #{plan_id} 不存在")
         message = row[0]
-        conn.execute("UPDATE agent_plan SET status='running', started_at=now(), updated_at=now() WHERE id=%s", (plan_id,))
+        conn.execute("UPDATE agent_plan SET status='running', attempts=attempts+1, started_at=now(), updated_at=now() WHERE id=%s", (plan_id,))
         conn.commit()
     try:
         result = await handle_message(message, None, progress)

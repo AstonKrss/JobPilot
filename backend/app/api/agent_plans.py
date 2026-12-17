@@ -34,12 +34,14 @@ CREATE TABLE IF NOT EXISTS agent_plan (
     error TEXT,
     task_id BIGINT,
     idempotency_key TEXT UNIQUE,
+    attempts INT NOT NULL DEFAULT 0,
     created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
     updated_at TIMESTAMPTZ NOT NULL DEFAULT now(),
     started_at TIMESTAMPTZ,
     finished_at TIMESTAMPTZ
 );
 CREATE INDEX IF NOT EXISTS idx_agent_plan_status ON agent_plan (status, id DESC);
+ALTER TABLE agent_plan ADD COLUMN IF NOT EXISTS attempts INT NOT NULL DEFAULT 0;
 """
 
 _ALLOWED_TYPES = {"search", "discover", "tailor", "update_profile", "reply"}
@@ -67,6 +69,7 @@ class ExecuteReq(BaseModel):
 
 
 def _serialize(plan_id: int, row) -> dict:
+    steps = row[2] or []
     return {
         "id": plan_id,
         "status": row[0],
@@ -78,6 +81,8 @@ def _serialize(plan_id: int, row) -> dict:
         "created_at": row[6].isoformat() if row[6] else None,
         "started_at": row[7].isoformat() if row[7] else None,
         "finished_at": row[8].isoformat() if row[8] else None,
+        "retry_policy": "auto" if steps and all(s.get("risk") == "read" for s in steps) else "manual",
+        "attempts": row[9] if len(row) > 9 else 0,
     }
 
 
@@ -119,6 +124,7 @@ async def preview_plan(req: PlanReq) -> dict:
             "args": s.args or {}, "run_if": s.run_if or "always",
             "depends_on": s.depends_on,
             "risk": "write" if s.type in _WRITE_TYPES else "read",
+            "retryable": s.type not in _WRITE_TYPES,
             "needs_confirm": s.type in _WRITE_TYPES,
         })
     if not plan.steps or not steps:
@@ -199,14 +205,17 @@ def execute_plan(plan_id: int, req: ExecuteReq) -> dict:
         if not row:
             raise HTTPException(status_code=404, detail="计划不存在")
         status, steps = row[0], row[1] or []
-        if status != "preview":
-            raise HTTPException(status_code=409, detail=f"当前状态 {status} 不可执行（只允许 preview）")
+        if status not in ("preview", "failed"):
+            raise HTTPException(status_code=409, detail=f"当前状态 {status} 不可执行（只允许 preview 或 failed 人工重试）")
         if not steps:
             raise HTTPException(status_code=409, detail="计划没有可执行步骤")
+        all_read = all(s.get("risk") == "read" for s in steps)
         try:
-            task_id = queue.enqueue(conn, "agent_plan_execute", {"plan_id": plan_id}, max_attempts=1)
+            task_id = queue.enqueue(conn, "agent_plan_execute", {"plan_id": plan_id},
+                                    max_attempts=2 if all_read else 1)
             conn.execute(
-                "UPDATE agent_plan SET status='approved', task_id=%s, updated_at=now() WHERE id=%s",
+                "UPDATE agent_plan SET status='approved', task_id=%s, error=NULL, started_at=NULL, "
+                "finished_at=NULL, updated_at=now() WHERE id=%s",
                 (task_id, plan_id),
             )
             conn.commit()
@@ -215,4 +224,6 @@ def execute_plan(plan_id: int, req: ExecuteReq) -> dict:
             logger.exception("计划入队失败")
             raise HTTPException(status_code=500, detail="计划入队失败，请稍后重试") from exc
     return {"ok": True, "plan_id": plan_id, "task_id": task_id, "status": "approved",
+            "retry_policy": "auto" if all_read else "manual",
+            "max_attempts": 2 if all_read else 1,
             "note": "已入队，后台按计划执行；可通过 GET /api/agent/plans/{id} 查看状态与结果。"}

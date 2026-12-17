@@ -7,6 +7,8 @@
 
 from __future__ import annotations
 
+import asyncio
+import hashlib
 import logging
 
 from fastapi import APIRouter, Query
@@ -72,6 +74,44 @@ def _ensure_skeleton_job(conn, job_title: str) -> int:
         (idempotent_key, job_title),
     )
     return int(cur.fetchone()[0])
+
+
+
+_CLASSIFY_CACHE: dict[str, str | None] = {}
+_AMBIGUOUS_TOKENS = ("合适", "匹配", "考虑", "招满", "岗位", "机会", "抱歉", "遗憾", "谢谢", "录用", "名额")
+
+
+async def _classify_hr_reply(text: str) -> str | None:
+    """规则优先；只在可能涉及拒绝/模糊语义时用一次短超时模型判别，失败按 reply 兜底。"""
+    from ..autopilot import store as ap_store
+
+    kind = await _classify_hr_reply(text)
+    if kind != "reply":
+        return kind
+    if not any(tok in (text or "") for tok in _AMBIGUOUS_TOKENS):
+        return "reply"
+    key = hashlib.sha1((text or "").encode("utf-8")).hexdigest()
+    if key in _CLASSIFY_CACHE:
+        return _CLASSIFY_CACHE[key]
+    out = "reply"
+    try:
+        from ..llm.deepseek import chat_json, parse_json_object
+
+        prompt = ("判断这条 HR 消息是否是在拒绝岗位机会（不匹配/不合适/已招满/暂不考虑）。"
+                  "只输出 JSON：{\"label\":\"reply\" 或 \"reject\"}。普通沟通、约面试、要资料都是 reply。")
+        res = await asyncio.wait_for(
+            chat_json(prompt, (text or "")[:1000], what="HR回复分类", max_tokens=120),
+            timeout=6,
+        )
+        data = parse_json_object(res.text, what="HR回复分类")
+        if isinstance(data, dict) and str(data.get("label") or "").lower() == "reject":
+            out = None
+    except Exception:  # noqa: BLE001 - 分类失败不阻断同步，宁愿让用户确认
+        logger.info("HR 分类模型失败，按 reply 兜底：%s", (text or "")[:60])
+    _CLASSIFY_CACHE[key] = out
+    if len(_CLASSIFY_CACHE) > 512:
+        _CLASSIFY_CACHE.clear()
+    return out
 
 
 @router.post("/sync")
