@@ -2182,15 +2182,30 @@ async function loadPrepCard(jobId, resumeId) {
       ? `<a class="btn" href="${esc(t.file_url)}" target="_blank" rel="noopener">下载定制简历</a> <span class="hint">已生成，下载后由你本人确认是否上传平台</span>`
       : (t.create_url ? `<button class="primary" data-wb-tailor="1">生成定制简历</button> <span class="hint">只生成 Word，不自动上传平台；可能需 20–150 秒</span>` : '<span class="hint">没有可用简历</span>');
     const warn = (d.warnings || []).length ? `<div class="hint" style="color:var(--warn)">注意：${esc(d.warnings.join('；'))}</div>` : '';
+    const structBtn = t.create_url ? ' <button class="ghost" data-wb-structured="1">生成结构化版（HTML/PDF/Word）</button>' : '';
     const whyHtml = why && why.observation ? `<div class="hint" style="margin:4px 0">为什么推荐/没投：${esc(why.observation)}</div>` : '';
     div.innerHTML = `<h3>投递前确认卡</h3><p>${esc(d.summary || '')}</p>${whyHtml}${warn}
-      <div class="row wrap" style="gap:8px;align-items:center">${actions}</div>
+      <div class="row wrap" style="gap:8px;align-items:center">${actions}${structBtn}</div>
+      <div id="wb-structured-result" class="hint" style="margin-top:8px"></div>
       <p class="hint" style="margin-top:8px">${esc(d.note || '')}</p>`;
     const btn = div.querySelector('[data-wb-tailor]');
     if (btn) btn.onclick = async () => {
       btn.disabled = true; btn.textContent = '生成中…（20–150 秒）';
       try { await api(t.create_url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ hints: [] }) }); await loadWorkbench(jobId); }
       catch (e) { alert('生成失败：' + e.message); btn.disabled = false; btn.textContent = '生成定制简历'; }
+    };
+    const sb = div.querySelector('[data-wb-structured]');
+    if (sb) sb.onclick = async () => {
+      const box = div.querySelector('#wb-structured-result');
+      sb.disabled = true; sb.textContent = '结构化生成中…（20–150 秒）'; box.textContent = '';
+      try {
+        const r = await api(`/api/resumes/${d.resume_id}/structured/${jobId}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ use_llm: true, hints: [] }) });
+        const links = [r.files && r.files.html_url ? `<a href="${esc(r.files.html_url)}" target="_blank" rel="noopener">预览 HTML</a>` : '',
+          r.files && r.files.pdf_url ? `<a href="${esc(r.files.pdf_url)}" target="_blank" rel="noopener">下载 PDF</a>` : '',
+          r.files && r.files.docx_url ? `<a href="${esc(r.files.docx_url)}" target="_blank" rel="noopener">下载 Word</a>` : ''].filter(Boolean).join(' · ');
+        box.innerHTML = `<b>结构化版已生成</b>（模板重排，不是原版式；改动采纳 ${(r.changes || []).length} 条，拒绝 ${(r.rejected || []).length} 条，PDF：${esc(r.pdf_via || '')}）<br>${links}`;
+        sb.disabled = false; sb.textContent = '重新生成结构化版';
+      } catch (e) { box.textContent = '结构化生成失败：' + e.message; sb.disabled = false; sb.textContent = '生成结构化版（HTML/PDF/Word）'; }
     };
     body.appendChild(div);
   } catch (e) { /* 确认卡失败不影响工作台主内容 */ }

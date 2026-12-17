@@ -87,3 +87,39 @@ async def check_tailored(resume_id: int, job_id: int) -> dict:
         "_phone": basic.get("phone"),
     }
     return check_docx(path, blocks, job=ctx, basic=basic)
+
+
+class StructuredTailorRequest(BaseModel):
+    use_llm: bool = True
+    hints: list[str] = Field(default_factory=list)
+
+
+@router.post("/{resume_id}/structured/{job_id}")
+async def structured_tailor(resume_id: int, job_id: int, payload: StructuredTailorRequest | None = None) -> dict:
+    """结构化简历模式：模型 → HTML 预览 / PDF 打印 / DOCX 模板三端输出。"""
+    from ..rewrite.structured_resume import generate_structured
+    try:
+        return await generate_structured(
+            resume_id, job_id,
+            use_llm=True if payload is None else payload.use_llm,
+            hints=(payload.hints if payload else None),
+        )
+    except ValueError as exc:
+        raise HTTPException(status_code=404, detail=str(exc)) from exc
+    except Exception as exc:  # noqa: BLE001
+        logger.exception("结构化简历生成失败")
+        raise HTTPException(status_code=500, detail=f"结构化简历生成失败：{exc}") from exc
+
+
+@router.get("/{resume_id}/structured/{job_id}/file/{kind}")
+async def structured_file(resume_id: int, job_id: int, kind: str) -> FileResponse:
+    from ..rewrite.structured_resume import STRUCT_DIR
+    if kind not in ("html", "pdf", "docx"):
+        raise HTTPException(status_code=404, detail="不支持的文件类型")
+    path = STRUCT_DIR / f"resume{resume_id}-job{job_id}-structured.{kind}"
+    if not path.exists():
+        raise HTTPException(status_code=404, detail="还没有生成结构化简历")
+    media = {"html": "text/html; charset=utf-8",
+             "pdf": "application/pdf",
+             "docx": "application/vnd.openxmlformats-officedocument.wordprocessingml.document"}[kind]
+    return FileResponse(path, media_type=media, filename=f"resume{resume_id}-job{job_id}-structured.{kind}")
