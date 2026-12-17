@@ -209,6 +209,13 @@ def part_live() -> None:
             "SELECT coalesce(max(id), 0) FROM user_profile_history"
         ).fetchone()[0]
         max_conv = conn.execute("SELECT coalesce(max(id), 0) FROM conversation").fetchone()[0]
+        # agent_memory 也要记：2026-12-18 实测「以后只找佛山的岗位」这句话现在会
+        # 被 understand.classify 走约束路由 → 写 agent_memory.only_city 佛山。
+        # 不还原的话，这条只在佛山 的记录会长期把 cycle 的候选城市压成 [佛山]，
+        # 广州/深圳 263 个岗位全被 city gate 拦掉，任务永远 7/10 不动。
+        max_mem = conn.execute(
+            "SELECT coalesce(max(id), 0) FROM agent_memory"
+        ).fetchone()[0]
 
         client = TestClient(app)
         resp = client.post(
@@ -253,6 +260,11 @@ def part_live() -> None:
                 "DELETE FROM conversation_message WHERE conversation_id > %s", (max_conv,)
             )
             conn.execute("DELETE FROM conversation WHERE id > %s", (max_conv,))
+            # agent_memory 里这次新写的约束（only_city 佛山）也要还原
+            try:
+                conn.execute("DELETE FROM agent_memory WHERE id > %s", (max_mem,))
+            except Exception:  # noqa: BLE001 - 表不存在（未启用 agent 黑板）就忽略
+                pass
             conn.commit()
             print("  （已还原画像与会话数据）")
         except Exception as exc:  # noqa: BLE001

@@ -529,6 +529,23 @@ def classify_hr_reply(text: str) -> str | None:
     return detect_hr_kind(text) or "reply"
 
 
+# BOSS 点「立即沟通」后平台会自动替我们发出一句默认招呼语（账号里设的默认）。2026-12-18 实测：
+# 聊天记录被扩展读成 role=HR → 后端当成「HR 回复了」生成 hr_action →
+# 待确认面板里出现 4 条假的「HR 回复」，内容是「您好，可以占用您一点时间，我想进一步了解一下这个职位」。
+# 它不是 HR 说的话，是我们自己发出的。
+_PLATFORM_AUTO_GREETING_MARKERS = (
+    "可以占用您一点时间，我想进一步了解一下这个职位",
+    "可以占用您一点时间，我想进一步了解这个职位",
+    "可以占用您一点时间",   # 账号里可能配置了变体，前两段是实测原文
+)
+
+
+def is_platform_auto_greeting(text: str) -> bool:
+    """这是平台自动替我们发出的默认招呼语吗？"""
+    t = (text or "").strip()
+    return any(m in t for m in _PLATFORM_AUTO_GREETING_MARKERS)
+
+
 REPLY_TPL = {
     "reply": "好的，收到，谢谢您的回复。我这边了解一下，稍后回复您。",
     "resume": "好的，这就把附件简历发给您，请查收，有任何问题随时联系我，谢谢！",

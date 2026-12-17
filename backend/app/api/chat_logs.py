@@ -81,6 +81,27 @@ _CLASSIFY_CACHE: dict[str, str | None] = {}
 _AMBIGUOUS_TOKENS = ("合适", "匹配", "考虑", "招满", "岗位", "机会", "抱歉", "遗憾", "谢谢", "录用", "名额")
 
 
+def _looks_like_our_message(text: str, own_messages: set[str], ap_store) -> bool:
+    """这条被标成 HR 的消息其实是我们自己发出去的吗？
+
+    两种来源（2026-12-18 实测，在 BOSS 上点「立即沟通」后平台会自动替我们发一句）：
+      1. 平台默认招呼语模板（is_platform_auto_greeting）
+      2. 我们给这个岗位发过的 greet_queue 话术（逐字匹配，或开头 12 字匹配）
+    """
+    t = (text or "").strip()
+    if not t:
+        return False
+    if ap_store.is_platform_auto_greeting(t):
+        return True
+    if own_messages:
+        if t in own_messages:
+            return True
+        head = t[:12]
+        if any(own.startswith(head) or t.startswith(own[:12]) for own in own_messages if own):
+            return True
+    return False
+
+
 async def _classify_hr_reply(text: str) -> str | None:
     """规则优先；只在可能涉及拒绝/模糊语义时用一次短超时模型判别，失败按 reply 兜底。
 
@@ -145,6 +166,24 @@ async def sync_chat_logs(payload: ChatLogSync) -> dict:
             # 只存标题不做 LLM 抽取，所以不花钱
             job_id = _ensure_skeleton_job(conn, payload.job_title)
             logger.info("聊天同步自动建档 job=%s title=%s", job_id, payload.job_title)
+
+        # 我们自己发出去的话（2026-12-18 修）
+        #   实测：点「立即沟通」后 BOSS 会自动替我们发出一句默认招呼语
+        #   「您好，可以占用您一点时间，我想进一步了解一下这个职位」，
+        #   扩展把它读成了 role=HR → 后端当成"HR 回复了" → 4 条 hr_action 待确认，
+        #   全部是假 HR 回复。
+        #   现在按两条规则纠回来：① 平台默认招呼语模板；② 我们给这个岗位发过的 greet 话术。
+        own_messages: set[str] = set()
+        if job_id is not None:
+            try:
+                rows = conn.execute(
+                    "SELECT message FROM greet_queue WHERE job_id = %s AND message IS NOT NULL",
+                    (job_id,),
+                ).fetchall()
+                own_messages = {str(r[0]).strip() for r in rows if r and r[0]}
+            except Exception:  # noqa: BLE001 - 查不到话术不影响同步
+                logger.debug("读取 greet_queue 话术失败（忽略）", exc_info=True)
+
         saved = 0
         added_hr = 0
         added_me = 0
@@ -158,6 +197,10 @@ async def sync_chat_logs(payload: ChatLogSync) -> dict:
             if role != "我" and ap_store.is_platform_notice(text):
                 skipped_notice += 1
                 continue
+            # 自己发出去的（平台默认招呼语 / 我们的 greet 话术）被读成 HR → 纠回「我」
+            if role != "我" and _looks_like_our_message(text, own_messages, ap_store):
+                logger.info("聊天同步：把疑似 HR 的自身消息改判为「我」：%r", text[:50])
+                role = "我"
             cur = conn.execute(
                 """
                 INSERT INTO chat_log (platform, page_url, job_title, job_id, role, content)

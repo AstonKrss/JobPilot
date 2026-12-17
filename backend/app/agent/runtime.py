@@ -227,6 +227,10 @@ async def _search(run: Run, tasks: list[dict], pages: int) -> None:
                 run.say(f"{city} 连续 2 个词没有新岗位，换下一个城市")
                 break
             pg = min(pages, max(1, run.budget.boss_left()))
+            # 把「当前正在搜哪个城市哪个词」推成事件 stage（2026-12-18）：
+            # 只推「搜索岗位」四个字的话，右栏在整轮搜索期间一直停在同一行，
+            # 用户不知道 agent 正在干什么。
+            run.say(f"正在搜索 {city}「{t['keyword']}」…", stage=f"搜索岗位 · {city}「{t['keyword']}」")
             r = await actions.call("boss_search", {"url": t["url"], "city": city, "keyword": t["keyword"], "pages": pg},
                                    run_id=run.id, timeout=60 + pg * 45)
             run.budget.used_boss += int(r.get("pages") or pg)
@@ -254,9 +258,11 @@ async def _search(run: Run, tasks: list[dict], pages: int) -> None:
 async def _enrich(run: Run, items: list[dict]) -> int:
     run.say(f"补全 {min(len(items), run.budget.enrich)} 个岗位详情", stage="补全")
     done = 0
-    for it in items[: run.budget.enrich]:
+    for idx, it in enumerate(items[: run.budget.enrich], start=1):
         if run.budget.exhausted():
             break
+        run.say(f"补全详情 {idx}/{min(len(items), run.budget.enrich)}（job#{it.get('job_id')}）…",
+                stage=f"补全 · {idx}/{min(len(items), run.budget.enrich)}")
         r = await actions.call("boss_job_detail", {"url": it["url"]}, run_id=run.id, timeout=90)
         run.budget.used_boss += 1
         if _risky(r):
@@ -286,11 +292,13 @@ async def _greet(run: Run) -> None:
         return
     run.say(f"打招呼（{len(items)} 个）", stage="打招呼")
     stop = None
-    for it in items:
+    for n, it in enumerate(items, start=1):
         if stop:
             with get_pool().connection() as conn:
                 store.report_greet(conn, it["id"], "failed", f"本轮停止：{stop}")
             continue
+        title = (it.get("title") or "")[:24]
+        run.say(f"正在打招呼 {n}/{len(items)}：{title}…", stage=f"打招呼 · {title}")
         r = await actions.call("boss_greet", {"url": it["url"], "message": it["message"], "greet_id": it["id"]},
                                run_id=run.id, timeout=120)
         run.budget.used_boss += 1

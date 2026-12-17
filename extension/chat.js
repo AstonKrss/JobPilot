@@ -73,6 +73,19 @@
     'h3',
   ];
 
+  // BOSS 点「立即沟通」后平台会自动替我们发出这条默认招呼语；它常显示在
+  // 会话里，和 HR 的气泡样式一样。2026-12-18 实测被读成 role=HR → 后端当成
+  // 「HR 回复了」，待确认面板出现 4 条假 HR 回复。
+  const PLATFORM_AUTO_GREETING_MARKERS = [
+    '可以占用您一点时间，我想进一步了解一下这个职位',
+    '可以占用您一点时间，我想进一步了解这个职位',
+    '可以占用您一点时间',
+  ];
+  function isPlatformAutoGreeting(text) {
+    const t = String(text || '').trim();
+    return PLATFORM_AUTO_GREETING_MARKERS.some((m) => t.includes(m));
+  }
+
   // 聊天页里的“区块标题”不是岗位名（2026-12-17 修）。
   // 实测：BOSS 聊天页右侧有「你与该职位竞争者PK情况」小卡，选择器
   // [class*="job-title"] / h3 会先命中它 —— 结果 chat_log 30 条消息、
@@ -247,7 +260,8 @@
         const lines = text.split('\n').map((s) => s.trim()).filter((s) => s && !isNoiseLine(s));
         const content = lines[lines.length - 1] || '';
         if (content.length < 1) return;
-        const self = /myself|self|right|is-me|mine/.test(node.className || '');
+        const self = /myself|self|right|is-me|mine/.test(node.className || '')
+          || isPlatformAutoGreeting(content);
         out.push({ role: self ? '我' : 'HR', text: content.slice(0, 200) });
       });
       if (out.length) break;
@@ -342,7 +356,7 @@
       // 左右位置判说话人：自己发的气泡靠右
       const rect = el.getBoundingClientRect();
       const center = rect.left + rect.width / 2;
-      const self = rect.width > 0 && center > mid;
+      const self = (rect.width > 0 && center > mid) || isPlatformAutoGreeting(text);
       out.push({ role: self ? '我' : 'HR', text });
     }
     return out;

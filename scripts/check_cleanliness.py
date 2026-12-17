@@ -48,11 +48,21 @@ def part_platform_notice() -> None:
     hrm = [
         "你好呀~方便发一份你的简历过来吗？",
         "明天下午方便面试吗？",
-        "您好，可以占用您一点时间，我想进一步了解一下这个职位[愉快]",
     ]
     for t in hrm:
         ok(not st.is_platform_notice(t), f"正常 HR 消息不被误判：{t[:22]}")
         ok(st.classify_hr_reply(t) is not None, f"正常 HR 消息仍会入队列：{t[:22]}")
+
+
+def part_platform_auto_greeting() -> None:
+    """BOSS 自动替我们发出的默认招呼语不是 HR 回复（2026-12-18 实测）。"""
+    from app.autopilot import store as st
+
+    template = "您好，可以占用您一点时间，我想进一步了解一下这个职位[愉快]"
+    ok(st.is_platform_auto_greeting(template), "默认招呼语被识别为平台自动发出的")
+    ok(not st.is_platform_auto_greeting("你好呀~方便发一份你的简历过来吗？"),
+       "真正的 HR 消息不被误判为默认招呼语")
+    ok(not st.is_platform_auto_greeting("明天下午方便面试吗？"), "真 HR 面试邀约不被误判")
 
 
 def part_title_filter() -> None:
@@ -80,6 +90,7 @@ def part_hr_reply_classification() -> None:
 
 def main() -> int:
     part_platform_notice()
+    part_platform_auto_greeting()
     part_title_filter()
     part_hr_reply_classification()
     total = passed + len(failures)
