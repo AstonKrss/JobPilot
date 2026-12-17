@@ -91,6 +91,19 @@ def _risky(res: dict) -> str | None:
     return None
 
 
+def _is_login_only(res: dict) -> bool:
+    """这个失败只是「未登录」，不是平台风控。
+
+    2026-12-17 实测：greet 返回 login 走了 mark_risk → 3 小时冷却。
+    用户只是登录掉了，重新登录 1 分钟就能继续，不该被锁到半夜。
+    判据：文本里有 login/登录 且没有 captcha/验证/异常/安全 这些真正的风控词。
+    """
+    txt = " ".join(str(res.get(k) or "") for k in ("error", "note", "reason"))
+    has_login = ("login" in txt) or ("登录" in txt)
+    has_risk = any(w in txt for w in ("captcha", "验证", "异常", "安全"))
+    return has_login and not has_risk
+
+
 async def _cycle(run: Run, label: str) -> dict:
     from ..autopilot import cycle
     res = await cycle.run_cycle(trigger=f"agent:{label}", dry_run=run.dry_run)
@@ -225,6 +238,11 @@ async def _search(run: Run, tasks: list[dict], pages: int) -> None:
             run.say(f"{city}「{t['keyword']}」新增 {added}/{r.get('scanned', 0)}" + (f"（{r['note']}）" if r.get("note") else ""))
             risk = _risky(r) if not r.get("ok") or r.get("risk") else None
             if risk or r.get("risk"):
+                if _is_login_only(r):
+                    # 登录失效 ≠ 风控：只停本轮，不写冷却（2026-12-17 修）
+                    run.say("未登录 BOSS：停止本轮搜索，请重新登录后再试（不记风控冷却）",
+                            stage="风控", level="error")
+                    return
                 with get_pool().connection() as conn:
                     until = state.mark_risk(conn, "boss", risk or r.get("note") or "风控")
                 run.say(f"BOSS 风控，冷却到 {until.astimezone(state.TZ):%H:%M}，停止搜索", stage="风控", level="error")
@@ -242,6 +260,9 @@ async def _enrich(run: Run, items: list[dict]) -> int:
         r = await actions.call("boss_job_detail", {"url": it["url"]}, run_id=run.id, timeout=90)
         run.budget.used_boss += 1
         if _risky(r):
+            if _is_login_only(r):
+                run.say("未登录 BOSS：停止补全（不记风控冷却）", level="error")
+                break
             with get_pool().connection() as conn:
                 state.mark_risk(conn, "boss", _risky(r))
             run.say("补全时遇到验证/登录墙，停止", level="error")
@@ -280,9 +301,16 @@ async def _greet(run: Run) -> None:
             err = r.get("note")
         elif err in ("login", "captcha", "quota"):
             stop = err
-            if err != "quota":
+            if err == "captcha":
+                # 真正的风控（安全验证）→ 冷却 3 小时
                 with get_pool().connection() as conn:
-                    state.mark_risk(conn, "boss", f"打招呼时 {err}")
+                    state.mark_risk(conn, "boss", "打招呼时 captcha")
+            elif err == "login":
+                # 未登录 ≠ 平台风控（2026-12-17 修）
+                #   实测：greet 返回 login 也走 mark_risk → 冷却 3 小时；
+                #   用户只是登录掉了，重新登录 1 分钟后就能继续，却被系统锁到半夜。
+                #   所以 login 只停这一轮打招呼，不动 platform_health 的冷却。
+                run.say("未登录 BOSS：请打开浏览器重新登录后再试（不记风控冷却）", level="error")
             run.say({"login": "未登录 BOSS", "captcha": "触发安全验证", "quota": "今日沟通次数已用完"}[err] + "，停止打招呼",
                     level="error")
         with get_pool().connection() as conn:
