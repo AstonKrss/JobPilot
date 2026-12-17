@@ -245,6 +245,11 @@
         bb.onclick = async () => { try { const d = await api('/api/brief/today'); msg('bot', d.text); } catch (e) { sys('简报加载失败：' + e.message, 'err'); } };
         chips.append(bb);
       }
+      if (chips && !chips.querySelector('[data-diag]')) {
+        const db = document.createElement('button'); db.dataset.diag = '1'; db.textContent = '扩展诊断';
+        db.onclick = async () => { try { const d = await api('/api/autopilot/extension-health'); msg('bot', d.summary); } catch (e) { sys('诊断失败：' + e.message, 'err'); } };
+        chips.append(db);
+      }
       if (chips && s.text && !chips.querySelector('[data-suggested]')) {
         const b = document.createElement('button');
         b.dataset.suggested = '1';

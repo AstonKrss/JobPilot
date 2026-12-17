@@ -207,3 +207,51 @@ async def similar_jobs(
         "applied": sum(1 for i in items if i["status"] not in (None, "candidate")),
         "replied": sum(1 for i in items if i["replied"]),
     }
+
+
+@router.get("/prep-card")
+async def prep_card(job_id: int, resume_id: int | None = None) -> dict:
+    """投递前确认卡：只读汇总匹配判断、招呼状态与定制简历状态，不自动投递/上传。"""
+    from pathlib import Path as _Path
+    from ..db import repo
+    from ..agent import state as bb
+    from ..rewrite.tailor import TAILOR_DIR
+
+    with get_pool().connection() as conn:
+        rid = resume_id or repo.get_default_resume_id(conn)
+        job = repo.get_job_profile(conn, job_id) or {}
+        d = bb.decision_of(conn, job_id, rid) if rid else None
+        try:
+            g = conn.execute(
+                "SELECT status, message, error FROM greet_queue WHERE job_id=%s ORDER BY id DESC LIMIT 1",
+                (job_id,),
+            ).fetchone()
+        except Exception:
+            g = None
+    title = job.get("title") or f"岗位 #{job_id}"
+    verdict = (d or {}).get("verdict") or "未判断"
+    reason = (d or {}).get("reason") or ""
+    path = TAILOR_DIR / f"resume{rid}-job{job_id}.docx" if rid else None
+    tailored = bool(path and _Path(path).exists())
+    greet = None
+    if g:
+        greet = {"status": g[0], "message": g[1] if len(g) > 1 else None,
+                 "error": g[2] if len(g) > 2 else None}
+    warnings = []
+    if d and str(d.get("verdict")) in ("reject", "blocked", "skip"):
+        warnings.append("匹配判断不是通过，建议先确认是否值得投")
+    if not tailored:
+        warnings.append("还没有为该岗位生成定制简历（可在确认卡里生成，不会自动上传平台）")
+    if greet and greet.get("status") == "failed":
+        warnings.append("上次打招呼失败：" + str(greet.get("error") or "未知原因"))
+    summary = f"{title}｜匹配：{verdict}{('（' + reason[:80] + '）') if reason else ''}｜定制简历：{'已生成' if tailored else '未生成'}"
+    return {
+        "job_id": job_id, "resume_id": rid, "title": title, "company": job.get("company") or "",
+        "city": job.get("city") or "", "decision": d, "greet": greet,
+        "tailored": {"exists": tailored,
+                     "file_url": f"/api/resumes/{rid}/tailored/{job_id}/file" if tailored else None,
+                     "check_url": f"/api/resumes/{rid}/tailored/{job_id}/check" if tailored else None,
+                     "create_url": f"/api/resumes/{rid}/tailor/{job_id}" if rid else None},
+        "warnings": warnings, "summary": summary,
+        "note": "确认卡只读汇总，不会自动发送或替换平台简历；需你在工作台/平台确认。",
+    }

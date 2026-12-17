@@ -5,7 +5,6 @@ import logging
 from datetime import datetime
 
 from fastapi import APIRouter
-from fastapi import APIRouter as _APIRouter
 
 from ..db.pool import get_pool
 from ..autopilot import mission as mission_mod, store, suggest

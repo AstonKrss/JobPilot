@@ -2161,10 +2161,36 @@ async function loadWorkbench(jobId) {
 
     statusEl.textContent = '';
     renderWorkbench(jobId, job, matches, appRes, chatlogs, nextStep, similar);
+    loadPrepCard(jobId, resumeId);
   } catch (e) {
     statusEl.textContent = e.message;
     body.innerHTML = '';
   }
+}
+
+async function loadPrepCard(jobId, resumeId) {
+  const body = document.getElementById('wb-body');
+  if (!body) return;
+  try {
+    const d = await api(`/api/workbench/prep-card?job_id=${jobId}${resumeId ? '&resume_id=' + resumeId : ''}`);
+    const old = document.getElementById('wb-prep-card'); if (old) old.remove();
+    const div = document.createElement('div'); div.className = 'panel'; div.id = 'wb-prep-card';
+    const t = d.tailored || {};
+    const actions = t.exists
+      ? `<a class="btn" href="${esc(t.file_url)}" target="_blank" rel="noopener">下载定制简历</a> <span class="hint">已生成，下载后由你本人确认是否上传平台</span>`
+      : (t.create_url ? `<button class="primary" data-wb-tailor="1">生成定制简历</button> <span class="hint">只生成 Word，不自动上传平台；可能需 20–150 秒</span>` : '<span class="hint">没有可用简历</span>');
+    const warn = (d.warnings || []).length ? `<div class="hint" style="color:var(--warn)">注意：${esc(d.warnings.join('；'))}</div>` : '';
+    div.innerHTML = `<h3>投递前确认卡</h3><p>${esc(d.summary || '')}</p>${warn}
+      <div class="row wrap" style="gap:8px;align-items:center">${actions}</div>
+      <p class="hint" style="margin-top:8px">${esc(d.note || '')}</p>`;
+    const btn = div.querySelector('[data-wb-tailor]');
+    if (btn) btn.onclick = async () => {
+      btn.disabled = true; btn.textContent = '生成中…（20–150 秒）';
+      try { await api(t.create_url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ hints: [] }) }); await loadWorkbench(jobId); }
+      catch (e) { alert('生成失败：' + e.message); btn.disabled = false; btn.textContent = '生成定制简历'; }
+    };
+    body.appendChild(div);
+  } catch (e) { /* 确认卡失败不影响工作台主内容 */ }
 }
 
 const GAP_STATUS_LABEL = { can_explain: '能讲清', used_shallow: '用过但不深', never: '没接触', none: '未评' };

@@ -371,6 +371,31 @@ class ProgressReq(BaseModel):
     data: dict | None = None
 
 
+@router.get("/extension-health")
+def extension_health() -> dict:
+    """扩展与采集自诊断：扩展在线/运行状态 + 最近轮次失败信息 + 待执行动作数。"""
+    from ..agent import actions
+    with get_pool().connection() as conn:
+        ext = store.ext_status(conn)
+        runs = store.last_runs(conn, limit=5)
+        try:
+            pending = actions.pending_count(conn)
+        except Exception:
+            pending = 0
+    failed = [r for r in runs if (r.get("status") or "") == "failed"]
+    checks = []
+    if not ext.get("online"):
+        checks.append("扩展离线：确认浏览器已加载扩展、打开 BOSS 聊天/岗位页并检查扩展弹窗的后端地址")
+    if ext.get("running"):
+        checks.append("扩展正在运行一轮，稍候再看进度")
+    if failed:
+        checks.append("最近失败：" + (failed[0].get("error") or "请查看 Autopilot 日志"))
+    if not checks:
+        checks.append("扩展在线，最近一轮未见失败")
+    return {"extension": ext, "last_runs": runs, "pending_actions": pending,
+            "checks": checks, "summary": "扩展诊断：" + "；".join(checks)}
+
+
 @router.post("/ext/progress")
 def ext_progress(req: ProgressReq) -> dict:
     """扩展每走一步上报一次，右栏实时显示。"""
