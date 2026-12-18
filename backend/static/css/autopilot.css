@@ -150,6 +150,7 @@
 .apx-pill { font-size: 11.5px; padding: 2px 9px; border-radius: 999px; background: rgba(23,23,28,.05); color: var(--a-t2); display: inline-flex; align-items: center; gap: 5px; font-weight: 500; }
 .apx-pill::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: currentColor; opacity: .75; }
 .apx-pill.sent { color: var(--a-ok); background: var(--a-ok-weak); }
+.apx-pill.partial { color: var(--a-amber); background: var(--a-amber-weak); }
 .apx-pill.replied { color: var(--a-amber); background: var(--a-amber-weak); }
 .apx-pill.failed { color: var(--a-red); background: var(--a-red-weak); }
 .apx-pill.pending, .apx-pill.claimed { color: var(--a-acc); background: var(--a-acc-weak); }

@@ -702,6 +702,9 @@ CREATE TABLE IF NOT EXISTS task_queue (
     started_at   TIMESTAMPTZ,
     finished_at  TIMESTAMPTZ
 );
+-- 运行心跳（2026-12-18 复核 P1-8）：长任务每写一次进度就刷新一次；
+-- worker 用它判断 running 行是不是真的还活着（卡死的任务按心跳超时回收）。
+ALTER TABLE task_queue ADD COLUMN IF NOT EXISTS heartbeat_at TIMESTAMPTZ;
 -- 领取路径只扫 pending：部分索引让 claim 在大队列下依然 O(少量行)
 CREATE INDEX IF NOT EXISTS idx_task_queue_claim
     ON task_queue (status, created_at) WHERE status = 'pending';

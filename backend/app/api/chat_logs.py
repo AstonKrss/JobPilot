@@ -79,35 +79,41 @@ def _ensure_skeleton_job(conn, job_title: str) -> int:
 
 _CLASSIFY_CACHE: dict[str, str | None] = {}
 _AMBIGUOUS_TOKENS = ("合适", "匹配", "考虑", "招满", "岗位", "机会", "抱歉", "遗憾", "谢谢", "录用", "名额")
+# 一次同步最多花在模型分类上的总预算（秒）。同步是扩展自动触发的，不能被模型拖住
+SYNC_CLASSIFY_BUDGET_S = 8.0
 
 
 def _looks_like_our_message(text: str, own_messages: set[str], ap_store) -> bool:
     """这条被标成 HR 的消息其实是我们自己发出去的吗？
 
     两种来源（2026-12-18 实测，在 BOSS 上点「立即沟通」后平台会自动替我们发一句）：
-      1. 平台默认招呼语模板（is_platform_auto_greeting）
-      2. 我们给这个岗位发过的 greet_queue 话术（逐字匹配，或开头 12 字匹配）
+      1. 平台默认招呼语模板（is_platform_auto_greeting，整句规范化相等）
+      2. 我们给这个岗位真正发出去过的 greet_queue 话术（status sent/partial）
+         或 chat_log 里已记录为「我」的消息 —— 规范化后**整句**相等
+
+    2026-12-18 复核 P1-4：原来的「前 12 字相同就算自己」会把
+    「您好，我看到贵司在招AI工程师，请问还在招吗」这种 HR 正常回复
+    误判成自己发的。前缀相同不是同一句话，必须整句相等。
     """
-    t = (text or "").strip()
+    from ..autopilot import chat_rules
+
+    t = chat_rules.norm_text(text)
     if not t:
         return False
-    if ap_store.is_platform_auto_greeting(t):
+    if ap_store.is_platform_auto_greeting(text):
         return True
     if own_messages:
-        if t in own_messages:
-            return True
-        head = t[:12]
-        if any(own.startswith(head) or t.startswith(own[:12]) for own in own_messages if own):
-            return True
+        return any(chat_rules.norm_text(own) == t for own in own_messages if own)
     return False
 
 
-async def _classify_hr_reply(text: str) -> str | None:
+async def _classify_hr_reply(text: str, deadline: float | None = None) -> str | None:
     """规则优先；只在可能涉及拒绝/模糊语义时用一次短超时模型判别，失败按 reply 兜底。
 
     注意：这里第一行必须调**同步规则分类**（ap_store.classify_hr_reply），
     原实现写成了 await _classify_hr_reply(text) 自己调自己 —— 无限递归，
     一旦走到这里就会 RecursionError（2026-12-17 修）。
+    deadline（time.monotonic()）用于限制整次同步的模型等待总预算（P2-13）。
     """
     from ..autopilot import store as ap_store
 
@@ -121,15 +127,27 @@ async def _classify_hr_reply(text: str) -> str | None:
     key = hashlib.sha1((text or "").encode("utf-8")).hexdigest()
     if key in _CLASSIFY_CACHE:
         return _CLASSIFY_CACHE[key]
+    if deadline is not None:
+        import time as _time
+
+        left = deadline - _time.monotonic()
+        if left <= 0.2:
+            logger.info("HR 分类总预算用完，按 reply 兜底：%s", (text or "")[:60])
+            return "reply"
     out = "reply"
     try:
         from ..llm.deepseek import chat_json, parse_json_object
 
         prompt = ("判断这条 HR 消息是否是在拒绝岗位机会（不匹配/不合适/已招满/暂不考虑）。"
                   "只输出 JSON：{\"label\":\"reply\" 或 \"reject\"}。普通沟通、约面试、要资料都是 reply。")
+        timeout = 6.0
+        if deadline is not None:
+            import time as _time
+
+            timeout = max(0.5, min(timeout, deadline - _time.monotonic()))
         res = await asyncio.wait_for(
             chat_json(prompt, (text or "")[:1000], what="HR回复分类", max_tokens=120),
-            timeout=6,
+            timeout=timeout,
         )
         data = parse_json_object(res.text, what="HR回复分类")
         if isinstance(data, dict) and str(data.get("label") or "").lower() == "reject":
@@ -152,12 +170,41 @@ async def sync_chat_logs(payload: ChatLogSync) -> dict:
     #   实测：BOSS 聊天页右侧「你与该职位竞争者PK情况」小卡被扩展泛化选择器
     #   当成了岗位标题，导致 30 条 chat_log + 2 条 hr_action 全挂在一个假岗位下。
     #   后端也是最后一道关：不合法的标题直接拒收（不让它进库/建骨架岗位）。
-    from ..autopilot import store as ap_store
+    # 2026-12-18 复核 P0-3：
+    #   · 没有标题时不再写 job_title=NULL 的孤儿记录（原来会悄悄入库）
+    #   · 拒收时明确返回 skipped + hint，扩展侧能看到为什么没同步
+    from ..autopilot import chat_rules, store as ap_store
 
-    if payload.job_title and not ap_store.is_valid_chat_title(payload.job_title):
+    if not (payload.job_title or "").strip():
+        logger.info("聊天同步忽略无标题消息（%d 条）", len(messages))
+        return {"saved": 0, "total": 0, "skipped": "missing_title",
+                "hint": "没读到岗位标题，这条会话未入库（可在聊天页点诊断看标题选择器）"}
+    if not ap_store.is_valid_chat_title(payload.job_title):
         logger.info("聊天同步忽略疑似区块标题：%r", payload.job_title)
         return {"saved": 0, "total": 0, "skipped": "invalid_title",
-                "job_title": payload.job_title}
+                "job_title": payload.job_title,
+                "hint": f"标题「{payload.job_title}」不像岗位名，已跳过（避免污染聊天记录）"}
+
+    # 2026-12-18 复核 P2-13：模型分类移出数据库事务。
+    # 原来在 `with connection()` 的循环里逐条 await（每条最多 6 秒），
+    # 同步请求会长时间占着连接池连接。现在先分类（总预算 8 秒），再一次性落库。
+    pre_kind: dict[int, str | None] = {}
+    import time as _time
+
+    classify_deadline = _time.monotonic() + SYNC_CLASSIFY_BUDGET_S
+    for i, m in enumerate(messages):
+        role = (m.get("role") or "HR").strip()
+        text = (m.get("text") or "").strip()
+        if role == "我":
+            continue
+        if (ap_store.is_platform_notice(text) or ap_store.is_platform_auto_greeting(text)
+                or chat_rules.is_ui_noise(text)):
+            continue
+        try:
+            pre_kind[i] = await _classify_hr_reply(text, deadline=classify_deadline)
+        except Exception:  # noqa: BLE001 - 识别失败按普通回复兜底
+            logger.exception("HR 请求识别失败（忽略）")
+            pre_kind[i] = "reply"
 
     with get_pool().connection() as conn:
         job_id = _match_job_id(conn, payload.job_title)
@@ -172,15 +219,23 @@ async def sync_chat_logs(payload: ChatLogSync) -> dict:
         #   「您好，可以占用您一点时间，我想进一步了解一下这个职位」，
         #   扩展把它读成了 role=HR → 后端当成"HR 回复了" → 4 条 hr_action 待确认，
         #   全部是假 HR 回复。
-        #   现在按两条规则纠回来：① 平台默认招呼语模板；② 我们给这个岗位发过的 greet 话术。
+        #   现在按两条规则纠回来：① 平台默认招呼语模板；② 我们给这个岗位真正发出去过的话术。
+        #   2026-12-18 复核 P1-4：只取已发送（sent/partial）的 greet 话术 + 已记录的「我」消息，
+        #   未发送/失败/跳过的话术不算 —— 没发出去的话不可能出现在聊天里。
         own_messages: set[str] = set()
         if job_id is not None:
             try:
                 rows = conn.execute(
-                    "SELECT message FROM greet_queue WHERE job_id = %s AND message IS NOT NULL",
+                    "SELECT message FROM greet_queue WHERE job_id = %s "
+                    "AND status IN ('sent','partial') AND message IS NOT NULL",
                     (job_id,),
                 ).fetchall()
                 own_messages = {str(r[0]).strip() for r in rows if r and r[0]}
+                rows = conn.execute(
+                    "SELECT content FROM chat_log WHERE job_id = %s AND role = '我'",
+                    (job_id,),
+                ).fetchall()
+                own_messages |= {str(r[0]).strip() for r in rows if r and r[0]}
             except Exception:  # noqa: BLE001 - 查不到话术不影响同步
                 logger.debug("读取 greet_queue 话术失败（忽略）", exc_info=True)
 
@@ -189,12 +244,12 @@ async def sync_chat_logs(payload: ChatLogSync) -> dict:
         added_me = 0
         last_hr = ""
         skipped_notice = 0
-        for m in messages:
+        for i, m in enumerate(messages):
             role = (m.get("role") or "HR").strip()
             text = (m.get("text") or "").strip()
-            # 平台系统提示（【求职护航提示】等）不是 HR 说的话：
-            # 不写进聊天记录、不计数、更不会生成 hr_action（2026-12-17 修）
-            if role != "我" and ap_store.is_platform_notice(text):
+            # 平台系统提示（【求职护航提示】等）和聊天页 UI 按钮文案不是 HR 说的话：
+            # 不写进聊天记录、不计数、更不会生成 hr_action（2026-12-17 修 / 12-18 补 UI 噪音）
+            if role != "我" and (ap_store.is_platform_notice(text) or chat_rules.is_ui_noise(text)):
                 skipped_notice += 1
                 continue
             # 自己发出去的（平台默认招呼语 / 我们的 greet 话术）被读成 HR → 纠回「我」
@@ -221,7 +276,7 @@ async def sync_chat_logs(payload: ChatLogSync) -> dict:
                     last_hr = text
                     # HR 回复（非拒绝/不匹配）与要简历/电话/微信/约面试都进「等你同意」，不自动回复/答应
                     try:
-                        kind = await _classify_hr_reply(text)
+                        kind = pre_kind.get(i)
                         if kind:
                             ap_store.add_hr_action(
                                 conn, job_id=job_id, job_title=payload.job_title,
@@ -249,6 +304,7 @@ async def sync_chat_logs(payload: ChatLogSync) -> dict:
         "added_me": added_me,
         "last_hr": last_hr[:120],
         "job_title": payload.job_title,
+        "skipped_notice": skipped_notice,
     }
 
 

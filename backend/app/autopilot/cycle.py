@@ -270,6 +270,9 @@ async def run_cycle(trigger: str = "manual", notify=None, dry_run: bool = False)
             })
         picks.sort(key=lambda p: -p["fit"])
         # 写回黑板：每个送去判断的岗位都留下结论，下一轮不再重判
+        # 2026-12-18 复核 P1-8：模型没返回的岗位不再写 verdict='failed'。
+        #   原来写 failed（TTL 6 小时）→ 网关抖动一次，25 个岗位 6 小时不再被选，
+        #   用户看到的候选数突然掉一大截。没判就是没判，留空下一轮自然会再选中。
         if not dry_run:
             picked = {p["job_id"] for p in picks}
             rows = []
@@ -278,7 +281,7 @@ async def run_cycle(trigger: str = "manual", notify=None, dry_run: bool = False)
                 if r.job_id in picked:
                     rows.append({"job_id": r.job_id, "verdict": "greet", "fit": v and v["fit"], "reason": v and v["reason"]})
                 elif v is None:
-                    rows.append({"job_id": r.job_id, "verdict": "failed", "reason": "模型这一批没返回结果"})
+                    continue
                 else:
                     ff = round(v["fit"] * (0.6 + 0.4 * v["confidence"]), 1)
                     why = "资历不符" if v["seniority_mismatch"] else (f"匹配 {ff} 低于门槛 {min_fit:g}" if ff < min_fit else (v["verdict"] or "模型判断跳过"))

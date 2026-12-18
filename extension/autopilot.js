@@ -173,11 +173,17 @@
    *   B. 点「立即沟通」→ 详情页右侧直接出现聊天输入框 → 当场发送
    * 已经沟通过的岗位按钮是「继续沟通」，直接跳过，不重复打扰 HR。
    */
-  async function greetNow(message) {
+  async function greetNow(message, retry = false) {
     const b = blocker();
     if (b) return { ok: false, reason: b };
     const { start, cont } = findChatButton();
-    if (!start && cont) return { ok: true, already: true, note: '此前已沟通过' };
+    if (!start && cont) {
+      if (!retry) return { ok: true, already: true, note: '此前已沟通过' };
+      // 补发自定义话术（P1-6）：上次只发出了平台默认招呼语，按钮已变成「继续沟通」。
+      // 不重复点「立即沟通」（那会再发一次默认招呼语），直接进聊天页发话术。
+      cont.click();
+      return { ok: true, navigating: true, note: '已沟通过，补发自定义话术' };
+    }
     if (!start) return { ok: false, reason: 'no_button' };
 
     await sleep(rand(600, 1400));
@@ -241,7 +247,7 @@
       return true;
     }
     if (msg.type === 'ap-greet') {
-      greetNow(String(msg.message || '')).then(reply).catch((e) => reply({ ok: false, reason: String(e) }));
+      greetNow(String(msg.message || ''), Boolean(msg.retry)).then(reply).catch((e) => reply({ ok: false, reason: String(e) }));
       return true;
     }
     if (msg.type === 'ap-chat-send') {

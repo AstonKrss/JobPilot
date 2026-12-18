@@ -1,11 +1,11 @@
 {
-  "generated_at": "2026-12-17T22:11:28+0800",
+  "generated_at": "2026-12-18T16:01:32+0800",
   "total_suites": 33,
   "passed_suites": 33,
   "failed_suites": 0,
   "assertions": {
-    "passed": 2770,
-    "total": 2770
+    "passed": 2843,
+    "total": 2843
   },
   "results": [
     {
@@ -89,7 +89,7 @@
       "cmd": "scripts/check_jd_text.py",
       "status": "passed",
       "exit_code": 0,
-      "duration_s": 1.2,
+      "duration_s": 1.1,
       "counts": [
         2056,
         2056
@@ -123,7 +123,7 @@
       "cmd": "scripts/check_ats.py",
       "status": "passed",
       "exit_code": 0,
-      "duration_s": 1.3,
+      "duration_s": 1.2,
       "counts": [
         35,
         35
@@ -157,16 +157,16 @@
       "cmd": "scripts/check_after.py",
       "status": "passed",
       "exit_code": 0,
-      "duration_s": 22.4,
+      "duration_s": 22.0,
       "counts": [
         27,
         27
       ],
       "tail": [
-        "2026-12-17 22:07:20,457 WARNING psycopg.pool: couldn't stop thread 'pool-1-worker-2' within 5.0 seconds",
-        "2026-12-17 22:07:20,457 WARNING psycopg.pool: hint: you can try to call 'close()' explicitly or to use the pool as context manager",
-        "2026-12-17 22:07:25,471 WARNING psycopg.pool: couldn't stop thread 'pool-1-scheduler' within 5.0 seconds",
-        "2026-12-17 22:07:25,471 WARNING psycopg.pool: hint: you can try to call 'close()' explicitly or to use the pool as context manager"
+        "2026-12-18 15:57:58,757 WARNING psycopg.pool: couldn't stop thread 'pool-1-worker-2' within 5.0 seconds",
+        "2026-12-18 15:57:58,757 WARNING psycopg.pool: hint: you can try to call 'close()' explicitly or to use the pool as context manager",
+        "2026-12-18 15:58:03,764 WARNING psycopg.pool: couldn't stop thread 'pool-1-scheduler' within 5.0 seconds",
+        "2026-12-18 15:58:03,764 WARNING psycopg.pool: hint: you can try to call 'close()' explicitly or to use the pool as context manager"
       ]
     },
     {
@@ -174,16 +174,16 @@
       "cmd": "scripts/check_fuzz.py",
       "status": "passed",
       "exit_code": 0,
-      "duration_s": 68.4,
+      "duration_s": 55.1,
       "counts": [
         33,
         33
       ],
       "tail": [
-        "2026-12-17 22:08:28,876 WARNING psycopg.pool: couldn't stop thread 'pool-1-worker-2' within 5.0 seconds",
-        "2026-12-17 22:08:28,876 WARNING psycopg.pool: hint: you can try to call 'close()' explicitly or to use the pool as context manager",
-        "2026-12-17 22:08:33,888 WARNING psycopg.pool: couldn't stop thread 'pool-1-scheduler' within 5.0 seconds",
-        "2026-12-17 22:08:33,888 WARNING psycopg.pool: hint: you can try to call 'close()' explicitly or to use the pool as context manager"
+        "2026-12-18 15:58:53,777 WARNING psycopg.pool: couldn't stop thread 'pool-1-worker-2' within 5.0 seconds",
+        "2026-12-18 15:58:53,778 WARNING psycopg.pool: hint: you can try to call 'close()' explicitly or to use the pool as context manager",
+        "2026-12-18 15:58:58,789 WARNING psycopg.pool: couldn't stop thread 'pool-1-scheduler' within 5.0 seconds",
+        "2026-12-18 15:58:58,790 WARNING psycopg.pool: hint: you can try to call 'close()' explicitly or to use the pool as context manager"
       ]
     },
     {
@@ -191,7 +191,7 @@
       "cmd": "scripts/check_failover.py",
       "status": "passed",
       "exit_code": 0,
-      "duration_s": 21.2,
+      "duration_s": 21.3,
       "counts": [
         13,
         13
@@ -208,7 +208,7 @@
       "cmd": "scripts/check_eval_harness.py",
       "status": "passed",
       "exit_code": 0,
-      "duration_s": 0.9,
+      "duration_s": 0.7,
       "counts": [
         12,
         12
@@ -225,7 +225,7 @@
       "cmd": "scripts/check_episode_recall.py",
       "status": "passed",
       "exit_code": 0,
-      "duration_s": 0.8,
+      "duration_s": 0.5,
       "counts": [
         12,
         12
@@ -242,7 +242,7 @@
       "cmd": "scripts/check_layout.py",
       "status": "passed",
       "exit_code": 0,
-      "duration_s": 0.5,
+      "duration_s": 0.4,
       "counts": [
         6,
         6
@@ -276,7 +276,7 @@
       "cmd": "scripts/check_autopilot.py",
       "status": "passed",
       "exit_code": 0,
-      "duration_s": 1.4,
+      "duration_s": 1.1,
       "counts": null,
       "tail": [
         "PASS 资历不符 fit 封顶 40",
@@ -290,16 +290,16 @@
       "cmd": "scripts/check_cleanliness.py",
       "status": "passed",
       "exit_code": 0,
-      "duration_s": 0.5,
+      "duration_s": 1.5,
       "counts": [
-        30,
-        30
+        102,
+        102
       ],
       "tail": [
-        "PASS  微信 → wechat",
-        "PASS  拒绝不算 HR 待办",
-        "PASS  普通沟通 → reply",
-        "30/30 通过"
+        "PASS  UI 噪音不生成 hr_action",
+        "PASS  P0-3：空标题/区块标题/文件名标题返回 skipped + hint",
+        "PASS  P0-3：空标题/区块标题不写孤儿 chat_log",
+        "102/102 通过"
       ]
     },
     {
@@ -307,7 +307,7 @@
       "cmd": "scripts/check_dialogue.py",
       "status": "passed",
       "exit_code": 0,
-      "duration_s": 21.5,
+      "duration_s": 21.1,
       "counts": [
         26,
         26
@@ -324,7 +324,7 @@
       "cmd": "scripts/check_runtime.py",
       "status": "passed",
       "exit_code": 0,
-      "duration_s": 0.7,
+      "duration_s": 0.6,
       "counts": [
         23,
         23
@@ -341,7 +341,7 @@
       "cmd": "scripts/check_plan_rewire.py",
       "status": "passed",
       "exit_code": 0,
-      "duration_s": 1.1,
+      "duration_s": 1.0,
       "counts": [
         6,
         6
@@ -358,7 +358,7 @@
       "cmd": "scripts/check_recall.py",
       "status": "passed",
       "exit_code": 0,
-      "duration_s": 22.1,
+      "duration_s": 22.2,
       "counts": [
         26,
         26
@@ -375,7 +375,7 @@
       "cmd": "scripts/check_semantic.py",
       "status": "passed",
       "exit_code": 0,
-      "duration_s": 1.1,
+      "duration_s": 1.0,
       "counts": [
         53,
         53
@@ -392,16 +392,16 @@
       "cmd": "scripts/check_memory_wired.py",
       "status": "passed",
       "exit_code": 0,
-      "duration_s": 22.0,
+      "duration_s": 21.9,
       "counts": [
         65,
         65
       ],
       "tail": [
-        "2026-12-17 22:10:02,790 WARNING psycopg.pool: couldn't stop thread 'pool-1-worker-2' within 5.0 seconds",
-        "2026-12-17 22:10:02,791 WARNING psycopg.pool: hint: you can try to call 'close()' explicitly or to use the pool as context manager",
-        "2026-12-17 22:10:07,805 WARNING psycopg.pool: couldn't stop thread 'pool-1-scheduler' within 5.0 seconds",
-        "2026-12-17 22:10:07,805 WARNING psycopg.pool: hint: you can try to call 'close()' explicitly or to use the pool as context manager"
+        "2026-12-18 16:00:27,379 WARNING psycopg.pool: couldn't stop thread 'pool-1-worker-2' within 5.0 seconds",
+        "2026-12-18 16:00:27,379 WARNING psycopg.pool: hint: you can try to call 'close()' explicitly or to use the pool as context manager",
+        "2026-12-18 16:00:32,383 WARNING psycopg.pool: couldn't stop thread 'pool-1-scheduler' within 5.0 seconds",
+        "2026-12-18 16:00:32,383 WARNING psycopg.pool: hint: you can try to call 'close()' explicitly or to use the pool as context manager"
       ]
     },
     {
@@ -411,8 +411,8 @@
       "exit_code": 0,
       "duration_s": 20.8,
       "counts": [
-        20,
-        20
+        21,
+        21
       ],
       "tail": [
         "couldn't stop thread 'pool-1-worker-2' within 5.0 seconds",
@@ -426,7 +426,7 @@
       "cmd": "scripts/check_gap.py",
       "status": "passed",
       "exit_code": 0,
-      "duration_s": 21.3,
+      "duration_s": 21.2,
       "counts": [
         23,
         23
@@ -443,16 +443,16 @@
       "cmd": "scripts/check_discover.py",
       "status": "passed",
       "exit_code": 0,
-      "duration_s": 1.8,
+      "duration_s": 1.9,
       "counts": [
         49,
         49
       ],
       "tail": [
+        "[PASS] 认不出的城市返回 None",
+        "[PASS] seed_urls 覆盖三平台 × 两城",
         "[PASS] seed_urls 每条带 platform/city/url",
-        "49/49 通过",
-        "[STDERR]",
-        "清理僵死的 discover_run：[79]"
+        "49/49 通过"
       ]
     },
     {
@@ -460,7 +460,7 @@
       "cmd": "scripts/check_mcp.py",
       "status": "passed",
       "exit_code": 0,
-      "duration_s": 3.4,
+      "duration_s": 3.7,
       "counts": [
         11,
         11
@@ -477,7 +477,7 @@
       "cmd": "scripts/check_tailor_pii.py",
       "status": "passed",
       "exit_code": 0,
-      "duration_s": 1.3,
+      "duration_s": 1.4,
       "counts": [
         6,
         6
@@ -494,11 +494,11 @@
       "cmd": "scripts/check_pdf_convert.py data/fixtures/resumes/standard.pdf",
       "status": "passed",
       "exit_code": 0,
-      "duration_s": 0.9,
+      "duration_s": 1.1,
       "counts": null,
       "tail": [
         "[INFO] (1/1) Page 1",
-        "[INFO] Terminated in 0.08s.",
+        "[INFO] Terminated in 0.12s.",
         "[INFO] PDF 转 DOCX 完成：9 段（正文 9 / 表格 0）",
         "[INFO] 已修正转换后排版 8 处（表格 8 + 段落合并 0）"
       ]
@@ -508,7 +508,7 @@
       "cmd": "scripts/check_embed_cache.py",
       "status": "passed",
       "exit_code": 0,
-      "duration_s": 1.1,
+      "duration_s": 1.2,
       "counts": null,
       "tail": [
         "第一次编码后: 2437 条（新增 4）",
@@ -522,7 +522,7 @@
       "cmd": "scripts/check_search.py",
       "status": "passed",
       "exit_code": 0,
-      "duration_s": 1.1,
+      "duration_s": 1.3,
       "counts": [
         50,
         50
@@ -539,7 +539,7 @@
       "cmd": "scripts/check_api.py",
       "status": "passed",
       "exit_code": 0,
-      "duration_s": 29.3,
+      "duration_s": 7.1,
       "counts": [
         26,
         26

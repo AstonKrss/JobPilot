@@ -398,7 +398,7 @@
     const running = r.running;
     $('#ws-stage').textContent = running ? (r.stage || '运行中') : (r.enabled ? '空闲' : '已暂停');
     const ext = r.extension || {};
-    $('#ws-sub').textContent = `${ext.online ? '扩展在线' : '扩展离线'}${r.last_run ? ' · 上一轮 ' + tm(r.last_run.started_at) : ''}`;
+    $('#ws-sub').textContent = `${ext.online ? '扩展在线' : '扩展离线'}${ext.version ? ' v' + ext.version : ''}${r.last_run ? ' · 上一轮 ' + tm(r.last_run.started_at) : ''}`;
     $('#ws-dot').className = 'ws-dot ' + (running ? 'run' : r.enabled ? 'idle' : 'off');
     $('#ws-pill').textContent = running ? '运行中' : r.enabled ? '自动' : '已暂停'; $('#ws-pill').className = 'ws-pill ' + (running ? 'run' : r.enabled ? 'on' : 'off');
     $('#ws-toggle').innerHTML = r.enabled ? IC.pause + '暂停' : IC.play + '开启';

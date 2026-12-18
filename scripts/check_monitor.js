@@ -80,6 +80,7 @@ function bootChat(html) {
   const chromeMock = makeChrome();
   w.chrome = chromeMock.api;
   w.__JOB_AGENT_TEST__ = true;
+  w.eval(fs.readFileSync(path.join(EXT, 'rules.js'), 'utf8'));
   w.eval(fs.readFileSync(path.join(EXT, 'chat.js'), 'utf8'));
   return { w, api: w.__jobAgentChatTest, listeners: chromeMock.listeners, calls: chromeMock.calls };
 }

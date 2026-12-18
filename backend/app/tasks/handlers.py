@@ -157,7 +157,7 @@ async def _agent_run_handler(task: dict, progress: ProgressFn) -> dict:
     """阶段 2：后端编排的一整轮（搜索 → 判断 → 补全 → 打招呼 → HR）。"""
     from ..agent import runtime
 
-    return await runtime.execute(trigger=(task.get("payload") or {}).get("trigger", "queue"))
+    return await runtime.execute(trigger=(task.get("payload") or {}).get("trigger", "queue"), progress=progress)
 
 
 async def _agent_plan_execute_handler(task: dict, progress: ProgressFn) -> dict:

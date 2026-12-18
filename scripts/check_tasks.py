@@ -117,7 +117,7 @@ def main() -> int:
         tid5 = queue.enqueue(conn, "check_tasks_noop", {})
         queue.claim(conn, "worker-zombie")
         conn.execute(
-            "UPDATE task_queue SET started_at = now() - interval '30 minutes' WHERE id = %s",
+            "UPDATE task_queue SET started_at = now() - interval '30 minutes', heartbeat_at = now() - interval '30 minutes' WHERE id = %s",
             (tid5,),
         )
         conn.commit()
@@ -127,6 +127,20 @@ def main() -> int:
               f"requeued={requeued}")
         check("重排时清空 worker 与 started_at",
               t5.get("worker_id") is None and t5.get("started_at") is None)
+        queue.finish(conn, tid5, {})  # 收掉它，别让下一次 claim 又领到它
+
+        # P1-8：心跳新鲜的长任务不能被误回收
+        tid6 = queue.enqueue(conn, "check_tasks_noop", {})
+        queue.claim(conn, "worker-alive")
+        conn.execute(
+            "UPDATE task_queue SET started_at = now() - interval '30 minutes', heartbeat_at = now() WHERE id = %s",
+            (tid6,),
+        )
+        conn.commit()
+        requeued6 = queue.requeue_stale(conn, settings.tasks_stale_after_s)
+        t6 = queue.get_task(conn, tid6)
+        check("心跳新鲜的长任务不被 stale 回收", t6["status"] == "running", f"status={t6['status']}")
+        queue.finish(conn, tid6, {})
 
         print("\n== ⑥ 接线断言：解析迁移与白名单 ==")
         resumes_src = (ROOT / "backend" / "app" / "api" / "resumes.py").read_text(encoding="utf-8")

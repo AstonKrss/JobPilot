@@ -55,6 +55,15 @@ class ReportReq(BaseModel):
     error: str | None = None
 
 
+class RetryPartialReq(BaseModel):
+    ids: list[int] | None = None
+
+
+class ReleaseGreetsReq(BaseModel):
+    ids: list[int]
+    note: str | None = None
+
+
 @router.get("/goal")
 def get_goal() -> dict:
     with get_pool().connection() as conn:
@@ -168,6 +177,22 @@ def report(greet_id: int, req: ReportReq) -> dict:
     if res is None:
         raise HTTPException(status_code=404, detail="任务不存在")
     return res
+
+
+@router.post("/greets/retry-partial")
+def retry_partial(req: RetryPartialReq | None = None) -> dict:
+    """把「只发了平台默认招呼语」的岗位重新放回队列，补发自定义话术（P1-6）。"""
+    with get_pool().connection() as conn:
+        n = store.retry_partial_greets(conn, req.ids if req else None)
+    return {"updated": n}
+
+
+@router.post("/greets/release")
+def release_greets(req: ReleaseGreetsReq) -> dict:
+    """把本轮领取但未执行的打招呼任务还回 pending（登录/验证码/额度中止时，P1-7）。"""
+    with get_pool().connection() as conn:
+        n = store.release_greets(conn, req.ids, req.note or "")
+    return {"released": n}
 
 
 class HrDecision(BaseModel):
@@ -291,10 +316,10 @@ def run_now() -> dict:
 
 
 @router.get("/ext/poll")
-def ext_poll(running: bool = False) -> dict:
+def ext_poll(running: bool = False, version: str | None = None) -> dict:
     from ..agent import actions
     with get_pool().connection() as conn:
-        r = store.poll_run(conn, running)
+        r = store.poll_run(conn, running, version)
         r["actions"] = actions.pending_count(conn) > 0
         # 阶段 2：run-now 已由后端 runtime 处理；只有 AGENT_LEGACY 模式才让扩展自己跑旧流程
         r["legacy"] = AGENT_LEGACY
@@ -374,25 +399,34 @@ class ProgressReq(BaseModel):
 @router.get("/extension-health")
 def extension_health() -> dict:
     """扩展与采集自诊断：扩展在线/运行状态 + 最近轮次失败信息 + 待执行动作数。"""
-    from ..agent import actions
+    from ..agent import actions, state as bb
     with get_pool().connection() as conn:
         ext = store.ext_status(conn)
         runs = store.last_runs(conn, limit=5)
+        lock = actions.lock_status(conn)
+        boss = bb.health(conn, "boss")
         try:
             pending = actions.pending_count(conn)
         except Exception:
             pending = 0
     failed = [r for r in runs if (r.get("status") or "") == "failed"]
+    timeout_runs = [r for r in runs if "timeout" in str(r.get("error") or "").lower()]
     checks = []
     if not ext.get("online"):
         checks.append("扩展离线：确认浏览器已加载扩展、打开 BOSS 聊天/岗位页并检查扩展弹窗的后端地址")
     if ext.get("running"):
         checks.append("扩展正在运行一轮，稍候再看进度")
+    if lock.get("running"):
+        checks.append(f"后端有一轮正在跑（锁到 {str(lock.get('until') or '')[11:16]}）")
+    if timeout_runs:
+        checks.append("最近一轮超时被强制结束：" + (timeout_runs[0].get("error") or ""))
     if failed:
         checks.append("最近失败：" + (failed[0].get("error") or "请查看 Autopilot 日志"))
+    if boss.get("cooling"):
+        checks.append(f"BOSS 冷却中（到 {str(boss.get('cooldown_until') or '')[11:16]}）")
     if not checks:
         checks.append("扩展在线，最近一轮未见失败")
-    return {"extension": ext, "last_runs": runs, "pending_actions": pending,
+    return {"extension": ext, "last_runs": runs, "pending_actions": pending, "lock": lock,
             "checks": checks, "summary": "扩展诊断：" + "；".join(checks)}
 
 
@@ -413,15 +447,17 @@ def live_feed(after: int = 0) -> dict:
         sent = store.sent_today(conn)
         ext = store.ext_status(conn)
         runs = store.last_runs(conn, 1)
-        from ..agent import state as bb
+        from ..agent import actions as _actions, state as bb
+        lock = _actions.lock_status(conn)
         boss = bb.health(conn, "boss")
         mem = bb.active_memory(conn)
     last_stage = next((e["stage"] for e in reversed(ev) if e.get("stage")), None)
     return {
         "events": ev,
-        "running": bool((ext or {}).get("running")) or bool(runs and runs[0].get("status") == "running"),
+        "running": bool((ext or {}).get("running")) or bool(lock.get("running")) or bool(runs and runs[0].get("status") == "running"),
         "stage": last_stage,
         "extension": ext,
+        "lock": lock,
         "quota": {"sent": sent, "cap": eff["daily_greet"], "unlimited": eff["daily_greet_unlimited"]},
         "enabled": eff.get("enabled"),
         "last_run": runs[0] if runs else None,

@@ -794,46 +794,60 @@ async function apEnrich(tabId, items, log) {
 async function apGreet(tabId, log) {
   let sent = 0;
   let stop = null;
+  const remaining = [];
   const claim = await backendCall('/api/autopilot/greets/claim', 'POST', { limit: AP_MAX_GREETS_PER_RUN }).catch(() => null);
   const items = (claim && claim.items) || [];
   for (const it of items) {
     if (stop) {
-      // 本轮已停：把领到的任务还回去（不记失败）
-      await backendCall(`/api/autopilot/greets/${it.id}/report`, 'POST', { status: 'failed', error: `本轮停止：${stop}` }).catch(() => {});
+      // 本轮已停：把领到的任务还回去（不记失败）—— P1-7
+      remaining.push(it.id);
       continue;
     }
     await apOpen(it.url, tabId);
-    let res = await chrome.tabs.sendMessage(tabId, { type: 'ap-greet', message: it.message }).catch(() => null);
+    let res = await chrome.tabs.sendMessage(tabId, { type: 'ap-greet', message: it.message, retry: !!it.retry }).catch(() => null);
     if (res && res.ok && res.navigating) {
       // 默认招呼语已发出，页面跳到了聊天页：在那边追加我们的话术
       await waitForComplete(tabId, 30000);
       await sleep(4000 + Math.random() * 2000); // 聊天页会话列表与输入框是异步渲染的（实测 2.5s 不够）
       await apEnsureScript(tabId);
-      let sent = await chrome.tabs.sendMessage(tabId, { type: 'ap-chat-send', message: it.message }).catch(() => null);
-      if (!sent || !sent.ok) {
+      let s = await chrome.tabs.sendMessage(tabId, { type: 'ap-chat-send', message: it.message }).catch(() => null);
+      if (!s || !s.ok) {
         await sleep(4000);
         await apEnsureScript(tabId);
-        sent = await chrome.tabs.sendMessage(tabId, { type: 'ap-chat-send', message: it.message }).catch(() => null);
+        s = await chrome.tabs.sendMessage(tabId, { type: 'ap-chat-send', message: it.message }).catch(() => null);
       }
-      res = sent && sent.ok ? { ok: true } : { ok: true, note: `已发平台默认招呼语，追加话术失败：${(sent && sent.reason) || 'no_response'}` };
+      // P1-6：自定义话术没发出去 ≠ 成功。单独返回 partial，由后端记成
+      // partial 状态（看板提示 + 允许补发），不能冒充 sent。
+      res = s && s.ok ? { ok: true } : { ok: true, partial: true, reason: (s && s.reason) || 'no_response' };
     }
     let status = 'failed';
     let error = null;
     if (res && res.ok) {
-      status = res.already ? 'skipped' : 'sent';
-      error = res.note || null;
-      if (status === 'sent') sent += 1;
+      if (res.partial) {
+        status = 'partial';
+        error = `只发出平台默认招呼语，自定义话术未发出：${res.reason || 'no_response'}`;
+      } else {
+        status = res.already ? 'skipped' : 'sent';
+        error = res.note || null;
+        if (status === 'sent') sent += 1;
+      }
     } else {
       error = (res && res.reason) || 'no_response';
       if (['login', 'captcha', 'quota'].includes(error)) {
         stop = error;
+        remaining.push(it.id);
         log.push({ login: '未登录 BOSS', captcha: '触发安全验证', quota: '今日沟通次数已用完' }[error] + '，停止打招呼');
       }
     }
-    await backendCall(`/api/autopilot/greets/${it.id}/report`, 'POST', { status, error }).catch(() => {});
+    if (status !== 'failed' || !['login', 'captcha', 'quota'].includes(error || '')) {
+      await backendCall(`/api/autopilot/greets/${it.id}/report`, 'POST', { status, error }).catch(() => {});
+    }
     await sleep(8000 + Math.random() * 12000);
   }
-  return { sent, claimed: items.length, stop };
+  if (remaining.length) {
+    await backendCall('/api/autopilot/greets/release', 'POST', { ids: remaining }).catch(() => {});
+  }
+  return { sent, claimed: items.length, stop, released: remaining.length };
 }
 
 async function runAutopilot(trigger = 'alarm') {
@@ -1062,15 +1076,18 @@ async function axRun(a) {
   }
   if (k === 'boss_greet') {
     const tab = await axTabFor(g.url, false);
-    let res = await chrome.tabs.sendMessage(tab, { type: 'ap-greet', message: g.message }).catch(() => null);
+    let res = await chrome.tabs.sendMessage(tab, { type: 'ap-greet', message: g.message, retry: !!g.retry }).catch(() => null);
     if (res && res.ok && res.navigating) {
       await waitForComplete(tab, 30000); await sleep(4000 + Math.random() * 2000); await apEnsureScript(tab);
       let s = await chrome.tabs.sendMessage(tab, { type: 'ap-chat-send', message: g.message }).catch(() => null);
       if (!s || !s.ok) { await sleep(4000); await apEnsureScript(tab); s = await chrome.tabs.sendMessage(tab, { type: 'ap-chat-send', message: g.message }).catch(() => null); }
-      res = s && s.ok ? { ok: true } : { ok: true, note: `已发平台默认招呼语，追加话术失败：${(s && s.reason) || 'no_response'}` };
+      // P1-6：自定义话术没发出去 → partial，不能冒充 sent
+      res = s && s.ok ? { ok: true } : { ok: true, partial: true, reason: (s && s.reason) || 'no_response' };
     }
     if (!res) return { ok: false, error: 'no_response' };
-    return res.ok ? { ok: true, already: !!res.already, note: res.note || null } : { ok: false, error: res.reason || 'failed' };
+    if (!res.ok) return { ok: false, error: res.reason || 'failed' };
+    if (res.partial) return { ok: true, partial: true, reason: res.reason || 'no_response', already: !!res.already };
+    return { ok: true, already: !!res.already, note: res.note || null };
   }
   if (k === 'boss_reply_hr') {
     const tab = await axTabFor(BOSS_CHAT_URL, false);
@@ -1110,7 +1127,8 @@ async function axLoop() {
 
 async function apPoll() {
   try {
-    const r = await backendCall(`/api/autopilot/ext/poll?running=${apRunning || axBusy}`, 'GET');
+    const ver = chrome.runtime.getManifest ? chrome.runtime.getManifest().version : '';
+    const r = await backendCall(`/api/autopilot/ext/poll?running=${apRunning || axBusy}&version=${encodeURIComponent(ver || '')}`, 'GET');
     if (r && r.actions) axLoop();                       // 阶段 2：后端编排，扩展执行
     else if (r && r.run && r.legacy && !apRunning) runAutopilot('web');   // 兜底：旧流程
   } catch { /* 后端没开就下次再问 */ }

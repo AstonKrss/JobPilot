@@ -33,6 +33,10 @@ from . import actions, state
 
 logger = logging.getLogger(__name__)
 
+# 整轮硬超时（秒）。P1-8：模型网关 2026-12-18 实测单次调用 775 秒，
+# 旧逻辑没有总超时，一轮卡了 50 分钟。25 分钟足够完成搜索+判断+补全+打招呼。
+RUN_TIMEOUT_S = 25 * 60
+
 
 @dataclass
 class Budget:
@@ -58,11 +62,13 @@ class Budget:
 
 
 class Run:
-    def __init__(self, trigger: str, dry_run: bool = False):
+    def __init__(self, trigger: str, dry_run: bool = False, progress=None):
         self.id = f"r{int(time.time())}-{uuid.uuid4().hex[:4]}"
         self.trigger = trigger
         self.dry_run = dry_run
         self.budget = Budget()
+        self._progress = progress
+        self._bg: set = set()
         self.summary: dict = {"run": self.id, "trigger": trigger, "added": 0, "enriched": 0,
                               "queued": 0, "greeted": 0, "hr_done": 0, "steps": []}
 
@@ -74,6 +80,22 @@ class Run:
                 live.add(conn, text, stage=stage, level=level, source="agent", data={"run": self.id})
         except Exception:  # noqa: BLE001
             pass
+        # P1-8：把每一条阶段消息同步成 task_queue.progress（原来是空的），
+        # 让任务列表能看到这一轮跑到哪了；progress 回调本身带协作式取消检查
+        if self._progress is not None:
+            async def _emit() -> None:
+                try:
+                    await self._progress(text)
+                except Exception:  # noqa: BLE001 - 进度/取消信号失败不影响主流程
+                    pass
+
+            try:
+                t = asyncio.get_running_loop().create_task(_emit())
+                # 持有引用直到完成，避免任务在执行中被回收（asyncio 只保留弱引用）
+                self._bg.add(t)
+                t.add_done_callback(self._bg.discard)
+            except RuntimeError:
+                pass
 
     def step(self, name: str, **info) -> None:
         self.summary["steps"].append({"step": name, **info})
@@ -113,20 +135,52 @@ async def _cycle(run: Run, label: str) -> dict:
     return res
 
 
-async def execute(trigger: str = "schedule", dry_run: bool = False) -> dict:
-    """跑一轮。拿不到单轮锁直接返回（不叠跑）。"""
-    run = Run(trigger, dry_run)
+async def execute(trigger: str = "schedule", dry_run: bool = False, progress=None) -> dict:
+    """跑一轮。拿不到单轮锁直接返回（不叠跑）。
+
+    P1-8（2026-12-18 复核）：整轮硬超时 RUN_TIMEOUT_S（默认 25 分钟），
+    运行中每 30 秒续一次锁（防止 40 分钟锁到期后和手动触发叠跑）。
+    2026-12-18 实测：模型网关挂起时一轮跑了 50 分钟，锁 40 分钟过期后又跑了 9 分 44 秒。
+    """
+    run = Run(trigger, dry_run, progress=progress)
     with get_pool().connection() as conn:
         if not actions.acquire_lock(conn, run.id):
             return {"ok": False, "skipped": "busy", "note": "已有一轮在跑"}
+
+    # 锁续期 + 心跳：每 30 秒把 agent_lock.until 往后推 15 分钟
+    lock_stop = asyncio.Event()
+
+    async def _renew_loop() -> None:
+        while not lock_stop.is_set():
+            try:
+                await asyncio.wait_for(lock_stop.wait(), timeout=30)
+            except asyncio.TimeoutError:
+                try:
+                    with get_pool().connection() as conn:
+                        actions.renew_lock(conn, run.id, minutes=15)
+                except Exception:  # noqa: BLE001 - 续期失败不中断本轮
+                    logger.debug("agent_lock 续期失败", exc_info=True)
+
+    renew_task = asyncio.create_task(_renew_loop())
     try:
-        return await _execute(run)
+        return await asyncio.wait_for(_execute(run), timeout=RUN_TIMEOUT_S)
+    except asyncio.TimeoutError:
+        run.say(f"本轮超过 {int(RUN_TIMEOUT_S // 60)} 分钟未完成，强制结束（模型网关或扩展无响应）",
+                stage="完成", level="error")
+        run.summary["error"] = f"timeout after {int(RUN_TIMEOUT_S)}s"
+        return {"ok": False, "timeout": True, **run.summary}
     except Exception as exc:  # noqa: BLE001
         logger.exception("runtime 失败")
         run.say(f"本轮出错：{type(exc).__name__}: {exc}", stage="完成", level="error")
         run.summary["error"] = str(exc)
         return {"ok": False, **run.summary}
     finally:
+        lock_stop.set()
+        renew_task.cancel()
+        try:
+            await renew_task
+        except (asyncio.CancelledError, Exception):  # noqa: BLE001
+            pass
         with get_pool().connection() as conn:
             actions.expire_run(conn, run.id)
             actions.release_lock(conn, run.id)
@@ -292,23 +346,33 @@ async def _greet(run: Run) -> None:
         return
     run.say(f"打招呼（{len(items)} 个）", stage="打招呼")
     stop = None
+    remaining: list[int] = []
     for n, it in enumerate(items, start=1):
         if stop:
-            with get_pool().connection() as conn:
-                store.report_greet(conn, it["id"], "failed", f"本轮停止：{stop}")
+            # 2026-12-18 复核 P1-7：登录/验证码/额度中止时，剩余条目必须还回
+            # pending —— 原来 report_greet('failed') 把它们打成终态，重新登录后
+            # 这批岗位永远不会再发（enqueue_greet 又是 ON CONFLICT DO NOTHING）。
+            remaining.append(it["id"])
             continue
         title = (it.get("title") or "")[:24]
         run.say(f"正在打招呼 {n}/{len(items)}：{title}…", stage=f"打招呼 · {title}")
-        r = await actions.call("boss_greet", {"url": it["url"], "message": it["message"], "greet_id": it["id"]},
+        r = await actions.call("boss_greet", {"url": it["url"], "message": it["message"], "greet_id": it["id"],
+                                              "retry": bool(it.get("retry"))},
                                run_id=run.id, timeout=120)
         run.budget.used_boss += 1
         status = "failed"
         err = r.get("error") or r.get("reason")
         if r.get("ok"):
-            status = "skipped" if r.get("already") else "sent"
-            err = r.get("note")
+            if r.get("partial"):
+                # P1-6：只发出了平台默认招呼语，自定义话术没追上
+                status = "partial"
+                err = r.get("reason") or r.get("note") or "只发出平台默认招呼语"
+            else:
+                status = "skipped" if r.get("already") else "sent"
+                err = r.get("note")
         elif err in ("login", "captcha", "quota"):
             stop = err
+            remaining.append(it["id"])
             if err == "captcha":
                 # 真正的风控（安全验证）→ 冷却 3 小时
                 with get_pool().connection() as conn:
@@ -321,12 +385,20 @@ async def _greet(run: Run) -> None:
                 run.say("未登录 BOSS：请打开浏览器重新登录后再试（不记风控冷却）", level="error")
             run.say({"login": "未登录 BOSS", "captcha": "触发安全验证", "quota": "今日沟通次数已用完"}[err] + "，停止打招呼",
                     level="error")
-        with get_pool().connection() as conn:
-            store.report_greet(conn, it["id"], status, err)
+        if status != "failed" or err not in ("login", "captcha", "quota"):
+            with get_pool().connection() as conn:
+                store.report_greet(conn, it["id"], status, err)
         if status == "sent":
             run.summary["greeted"] += 1
+        elif status == "partial":
+            run.summary["partial"] = run.summary.get("partial", 0) + 1
         await _pause(8, 20)
-    run.step("greet", sent=run.summary["greeted"], stop=stop)
+    if remaining:
+        with get_pool().connection() as conn:
+            n = store.release_greets(conn, remaining, f"本轮停止：{stop}")
+        run.say(f"本轮停止：{stop}，剩余 {n} 个打招呼任务已放回队列（不记失败）", level="warn")
+    run.step("greet", sent=run.summary["greeted"], partial=run.summary.get("partial", 0), stop=stop,
+             released=len(remaining))
 
 
 async def _handle_hr(run: Run) -> None:

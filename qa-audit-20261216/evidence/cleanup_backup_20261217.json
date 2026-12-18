@@ -7,7 +7,12 @@
    "job_title": "你与该职位竞争者PK情况",
    "job_id": 224,
    "role": "我",
-   "content": "您好，可以占用您一点时间，我想进一步了解一下这个职位",
+   "content": {
+    "redacted": true,
+    "sha256_16": "1ffebb4e13de43cf",
+    "len": 26,
+    "head": "您好，可以占…"
+   },
    "synced_at": "2026-12-14 19:14:55.225933+08:00"
   },
   {
@@ -17,7 +22,12 @@
    "job_title": "你与该职位竞争者PK情况",
    "job_id": 224,
    "role": "HR",
-   "content": "查看详细分析",
+   "content": {
+    "redacted": true,
+    "sha256_16": "60f0eb96a90917de",
+    "len": 6,
+    "head": "查看详细分析"
+   },
    "synced_at": "2026-12-14 19:14:55.225933+08:00"
   },
   {
@@ -27,7 +37,12 @@
    "job_title": "你与该职位竞争者PK情况",
    "job_id": 224,
    "role": "我",
-   "content": "你好可以回复一下吗 发给简历辛苦查看👀一下",
+   "content": {
+    "redacted": true,
+    "sha256_16": "5e09f773bdad4f73",
+    "len": 21,
+    "head": "你好可以回复…"
+   },
    "synced_at": "2026-12-14 19:14:55.225933+08:00"
   },
   {
@@ -37,7 +52,12 @@
    "job_title": "你与该职位竞争者PK情况",
    "job_id": 224,
    "role": "HR",
-   "content": "4、该岗位主要进行APP功能测试，如遇项目发版，会有加班的情况，如介意此情况请勿投递。",
+   "content": {
+    "redacted": true,
+    "sha256_16": "5b7d68a4b64eb588",
+    "len": 43,
+    "head": "4、该岗位主…"
+   },
    "synced_at": "2026-12-14 19:14:55.225933+08:00"
   },
   {
@@ -47,7 +67,12 @@
    "job_title": "你与该职位竞争者PK情况",
    "job_id": 224,
    "role": "HR",
-   "content": "感谢您的投递，当前岗位与您经历匹配度有限，后续有合适机会可以再联系，期待合作，也祝您一切顺利。",
+   "content": {
+    "redacted": true,
+    "sha256_16": "0377a61edb250ad4",
+    "len": 47,
+    "head": "感谢您的投递…"
+   },
    "synced_at": "2026-12-14 19:15:20.848985+08:00"
   },
   {
@@ -57,7 +82,12 @@
    "job_title": "你与该职位竞争者PK情况",
    "job_id": 224,
    "role": "HR",
-   "content": "附件简历请求已发送",
+   "content": {
+    "redacted": true,
+    "sha256_16": "eeaec2ed3c30d562",
+    "len": 9,
+    "head": "附件简历请求…"
+   },
    "synced_at": "2026-12-14 19:15:34.837738+08:00"
   },
   {
@@ -67,7 +97,12 @@
    "job_title": "你与该职位竞争者PK情况",
    "job_id": 224,
    "role": "HR",
-   "content": "点击预览附件简历",
+   "content": {
+    "redacted": true,
+    "sha256_16": "85dd5bb030dc7587",
+    "len": 8,
+    "head": "点击预览附件…"
+   },
    "synced_at": "2026-12-14 19:15:34.837738+08:00"
   },
   {
@@ -77,7 +112,12 @@
    "job_title": "你与该职位竞争者PK情况",
    "job_id": 224,
    "role": "我",
-   "content": "您好，我对Java实习生（AI方向）岗位很感兴趣。我有SpringBoot后端项目经验，也做过RAG检索链路优化，熟悉向量检索与重排，希望能有机会参与贵司的AI方向开发。",
+   "content": {
+    "redacted": true,
+    "sha256_16": "3441e65a12eca8d6",
+    "len": 85,
+    "head": "您好，我对J…"
+   },
    "synced_at": "2026-12-15 15:40:57.876087+08:00"
   },
   {
@@ -87,7 +127,12 @@
    "job_title": "你与该职位竞争者PK情况",
    "job_id": 224,
    "role": "我",
-   "content": "您好，我对 AI 开发实习工程师岗位感兴趣。我用 SpringBoot 和 MySQL 做过个人博客项目，并用 Docker 部署，也做过 RAG 检索相关的智能求职项目，希望能有机会进一步交流。",
+   "content": {
+    "redacted": true,
+    "sha256_16": "c90bda5eaeb73efd",
+    "len": 98,
+    "head": "您好，我对 …"
+   },
    "synced_at": "2026-12-15 15:42:13.263335+08:00"
   },
   {
@@ -97,7 +142,12 @@
    "job_title": "你与该职位竞争者PK情况",
    "job_id": 224,
    "role": "我",
-   "content": "您好，我对软件测试实习生岗位感兴趣。我在系统工程师实习中负责过需求分析、测试用例编写与功能验证，也熟悉Python和Git，希望能有机会参与贵司的测试工作，期待您的回复。",
+   "content": {
+    "redacted": true,
+    "sha256_16": "be132a3121044bab",
+    "len": 85,
+    "head": "您好，我对软…"
+   },
    "synced_at": "2026-12-15 15:42:41.032575+08:00"
   },
   {
@@ -107,7 +157,12 @@
    "job_title": "你与该职位竞争者PK情况",
    "job_id": 224,
    "role": "我",
-   "content": "您好，我对Java实习生岗位感兴趣。我做过基于SpringBoot的个人博客项目，涉及MySQL分页与索引优化、Redis缓存治理和RabbitMQ异步消息，也在实习中参与过需求梳理与测试验证，希望能有机会进一步沟通。",
+   "content": {
+    "redacted": true,
+    "sha256_16": "2f5093c087379254",
+    "len": 109,
+    "head": "您好，我对J…"
+   },
    "synced_at": "2026-12-15 15:43:16.402451+08:00"
   },
   {
@@ -117,7 +172,12 @@
    "job_title": "你与该职位竞争者PK情况",
    "job_id": 224,
    "role": "我",
-   "content": "您好，我对Java开发工程师就业见习岗感兴趣。我熟悉Java和SpringBoot，做过个人博客项目，用MySQL、Redis、RabbitMQ实现了缓存和异步消息处理，期待有机会进一步交流，谢谢。",
+   "content": {
+    "redacted": true,
+    "sha256_16": "15f86784c3a2126a",
+    "len": 99,
+    "head": "您好，我对J…"
+   },
    "synced_at": "2026-12-15 15:43:53.203599+08:00"
   },
   {
@@ -127,7 +187,12 @@
    "job_title": "你与该职位竞争者PK情况",
    "job_id": 224,
    "role": "我",
-   "content": "您好，我对 AI Agent 实习工程师岗位感兴趣。我做过 JobPilot 智能求职 Agent，负责 RAG 混合召回与 Rerank 链路优化，也在实习中参与整理 Agent Skill 工作流与知识库，希望能有机会进一步交流。",
+   "content": {
+    "redacted": true,
+    "sha256_16": "fc5ce61df975c76f",
+    "len": 117,
+    "head": "您好，我对 …"
+   },
    "synced_at": "2026-12-16 01:18:31.659879+08:00"
   },
   {
@@ -137,7 +202,12 @@
    "job_title": "你与该职位竞争者PK情况",
    "job_id": 224,
    "role": "我",
-   "content": "您好，我对 AI Agent 开发实习生岗位感兴趣。我做过 JobPilot 智能求职 Agent，负责 RAG 混合召回与 Rerank 优化，也在实习中参与 Agent Skill 工作流整理，期待有机会进一步沟通。",
+   "content": {
+    "redacted": true,
+    "sha256_16": "a28b7944a4271948",
+    "len": 110,
+    "head": "您好，我对 …"
+   },
    "synced_at": "2026-12-16 01:19:02.655462+08:00"
   },
   {
@@ -147,7 +217,12 @@
    "job_title": "你与该职位竞争者PK情况",
    "job_id": 224,
    "role": "我",
-   "content": "您好，我对AI应用/FDE实习生岗位感兴趣。我做过智能求职决策Agent项目，负责RAG检索链路优化，实现向量与关键词混合召回并用Rerank排序，也参与整理过Agent工作流程。希望能有机会进一步交流。",
+   "content": {
+    "redacted": true,
+    "sha256_16": "4b18000f6f80531a",
+    "len": 102,
+    "head": "您好，我对A…"
+   },
    "synced_at": "2026-12-16 03:15:33.760895+08:00"
   },
   {
@@ -157,7 +232,12 @@
    "job_title": "你与该职位竞争者PK情况",
    "job_id": 224,
    "role": "我",
-   "content": "您好，我对AI Agent研发实习生岗位很感兴趣。我做过一个智能求职决策Agent项目，用Python和FastAPI搭建了RAG检索链路，结合向量与关键词混合召回并做重排优化，也设计了分层记忆管理机制。希望能有机会进一步交流。",
+   "content": {
+    "redacted": true,
+    "sha256_16": "0bf26529f7d44999",
+    "len": 114,
+    "head": "您好，我对A…"
+   },
    "synced_at": "2026-12-16 03:16:07.767295+08:00"
   },
   {
@@ -167,7 +247,12 @@
    "job_title": "你与该职位竞争者PK情况",
    "job_id": 224,
    "role": "我",
-   "content": "您好，我对 AI 工程师实习岗很感兴趣。我在 JobPilot 项目中做过 RAG 检索链路优化，包括文档切片、混合召回与 Rerank，也参与整理过 Agent 工作流程与知识库，Python 可独立开发。期待有机会进一步交流。",
+   "content": {
+    "redacted": true,
+    "sha256_16": "47f2f025621ef9e1",
+    "len": 115,
+    "head": "您好，我对 …"
+   },
    "synced_at": "2026-12-16 03:16:41.767212+08:00"
   },
   {
@@ -177,7 +262,12 @@
    "job_title": "你与该职位竞争者PK情况",
    "job_id": 224,
    "role": "我",
-   "content": "您好，看到您在招AI Agent开发，很感兴趣。我是在读学生，主要用Java、Python、C做过项目，和岗位方向比较贴近，方便的话想进一步沟通，可以发简历给您，谢谢！",
+   "content": {
+    "redacted": true,
+    "sha256_16": "eadb58a0d095e96a",
+    "len": 84,
+    "head": "您好，看到您…"
+   },
    "synced_at": "2026-12-16 03:17:18.760818+08:00"
   },
   {
@@ -187,7 +277,12 @@
    "job_title": "你与该职位竞争者PK情况",
    "job_id": 224,
    "role": "HR",
-   "content": "你好呀~方便发一份你的简历过来吗？",
+   "content": {
+    "redacted": true,
+    "sha256_16": "fbe194f63edbca26",
+    "len": 17,
+    "head": "你好呀~方便…"
+   },
    "synced_at": "2026-12-16 10:56:30.752596+08:00"
   },
   {
@@ -197,7 +292,12 @@
    "job_title": "你与该职位竞争者PK情况",
    "job_id": 224,
    "role": "HR",
-   "content": "同意",
+   "content": {
+    "redacted": true,
+    "sha256_16": "905819e2e3a059a0",
+    "len": 2,
+    "head": "同意"
+   },
    "synced_at": "2026-12-16 10:56:30.759276+08:00"
   },
   {
@@ -207,7 +307,12 @@
    "job_title": "你与该职位竞争者PK情况",
    "job_id": 224,
    "role": "我",
-   "content": "你好",
+   "content": {
+    "redacted": true,
+    "sha256_16": "670d9743542cae3e",
+    "len": 2,
+    "head": "你好"
+   },
    "synced_at": "2026-12-16 15:55:20.225882+08:00"
   },
   {
@@ -217,7 +322,12 @@
    "job_title": "你与该职位竞争者PK情况",
    "job_id": 224,
    "role": "我",
-   "content": "可以了解一下吗",
+   "content": {
+    "redacted": true,
+    "sha256_16": "55863dae031c7149",
+    "len": 7,
+    "head": "可以了解一下…"
+   },
    "synced_at": "2026-12-16 15:55:20.225882+08:00"
   },
   {
@@ -227,7 +337,12 @@
    "job_title": "你与该职位竞争者PK情况",
    "job_id": 224,
    "role": "我",
-   "content": "可以给你发个简历吗",
+   "content": {
+    "redacted": true,
+    "sha256_16": "a1b6de233659c319",
+    "len": 9,
+    "head": "可以给你发个…"
+   },
    "synced_at": "2026-12-16 15:56:15.972090+08:00"
   },
   {
@@ -237,7 +352,12 @@
    "job_title": "你与该职位竞争者PK情况",
    "job_id": 224,
    "role": "我",
-   "content": "您好，我对AI应用开发（后端/数据方向）实习岗位感兴趣。我掌握Java、Python，做过SpringBoot后端项目，熟悉MySQL、PostgreSQL和Linux部署，也做过RAG检索相关实践，希望能有机会进一步交流。",
+   "content": {
+    "redacted": true,
+    "sha256_16": "282c1edbb4b303d4",
+    "len": 112,
+    "head": "您好，我对A…"
+   },
    "synced_at": "2026-12-16 17:09:29.758934+08:00"
   },
   {
@@ -247,7 +367,12 @@
    "job_title": "你与该职位竞争者PK情况",
    "job_id": 224,
    "role": "我",
-   "content": "您好，我对业务智能体Agent方向的AI应用开发岗位感兴趣。我在实习中参与整理Agent Skill工作流程与知识库，也独立设计过智能求职决策Agent的模块架构与RAG检索链路。期待有机会进一步交流。",
+   "content": {
+    "redacted": true,
+    "sha256_16": "cea28a5fae1847e4",
+    "len": 101,
+    "head": "您好，我对业…"
+   },
    "synced_at": "2026-12-16 17:10:01.767338+08:00"
   },
   {
@@ -257,7 +382,12 @@
    "job_title": "你与该职位竞争者PK情况",
    "job_id": 224,
    "role": "我",
-   "content": "您好，我对AI全栈开发工程师（Agent智能体方向）岗位感兴趣。我做过智能求职决策Agent项目，负责RAG检索链路优化与记忆管理机制设计，熟悉Python后端开发，期待与您进一步交流。",
+   "content": {
+    "redacted": true,
+    "sha256_16": "a700d83e3742dfb3",
+    "len": 93,
+    "head": "您好，我对A…"
+   },
    "synced_at": "2026-12-16 17:10:41.764048+08:00"
   },
   {
@@ -267,7 +397,12 @@
    "job_title": "你与该职位竞争者PK情况",
    "job_id": 224,
    "role": "我",
-   "content": "您好，我对AI应用全栈开发工程师实习岗感兴趣。我做过智能求职决策Agent，用Python和FastAPI搭建RAG检索链路，结合向量与关键词混合召回并做重排；也做过SpringBoot博客项目，涉及MySQL优化和Redis缓存治理。期待有机会进一步交流。",
+   "content": {
+    "redacted": true,
+    "sha256_16": "a82f3c23971d7efc",
+    "len": 129,
+    "head": "您好，我对A…"
+   },
    "synced_at": "2026-12-16 17:11:15.760926+08:00"
   },
   {
@@ -277,7 +412,12 @@
    "job_title": "你与该职位竞争者PK情况",
    "job_id": 224,
    "role": "我",
-   "content": "您好，我对AI应用开发工程师岗位感兴趣。我做过智能求职决策Agent项目，用Python和FastAPI搭建RAG检索链路，实现向量与关键词混合召回并用Rerank优化排序，也熟悉Agent工作流设计。期待有机会进一步交流。",
+   "content": {
+    "redacted": true,
+    "sha256_16": "940c10f112e02d21",
+    "len": 112,
+    "head": "您好，我对A…"
+   },
    "synced_at": "2026-12-16 17:11:53.765533+08:00"
   },
   {
@@ -287,7 +427,12 @@
    "job_title": "你与该职位竞争者PK情况",
    "job_id": 224,
    "role": "我",
-   "content": "您好，我对测试实习生岗位很感兴趣。我曾在实习中根据需求文档梳理测试项、编写用例并参与功能验证。期待能与您沟通交流。",
+   "content": {
+    "redacted": true,
+    "sha256_16": "788dacb77c3be8ad",
+    "len": 57,
+    "head": "您好，我对测…"
+   },
    "synced_at": "2026-12-17 09:09:11.223282+08:00"
   }
  ],
@@ -298,8 +443,18 @@
    "job_title": "你与该职位竞争者PK情况",
    "kind": "resume",
    "status": "claimed",
-   "hr_text": "你好呀~方便发一份你的简历过来吗？",
-   "reply": "好的，这就把附件简历发给您，请查收，有任何问题随时联系我，谢谢！"
+   "hr_text": {
+    "redacted": true,
+    "sha256_16": "fbe194f63edbca26",
+    "len": 17,
+    "head": "你好呀~方便…"
+   },
+   "reply": {
+    "redacted": true,
+    "sha256_16": "ea448fabf629c16e",
+    "len": 32,
+    "head": "好的，这就把…"
+   }
   },
   {
    "id": 2,
@@ -307,8 +462,18 @@
    "job_title": "电控软件测试员",
    "kind": "reply",
    "status": "failed",
-   "hr_text": "您好，可以占用您一点时间，我想进一步了解一下这个职位[愉快]",
-   "reply": "好的，收到，谢谢您的回复。我这边了解一下，稍后回复您。"
+   "hr_text": {
+    "redacted": true,
+    "sha256_16": "911592660c5167af",
+    "len": 30,
+    "head": "您好，可以占…"
+   },
+   "reply": {
+    "redacted": true,
+    "sha256_16": "a977b4f7c357323b",
+    "len": 27,
+    "head": "好的，收到，…"
+   }
   }
  ]
 }

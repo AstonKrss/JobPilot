@@ -50,6 +50,7 @@ def claim(conn, worker_id: str = WORKER_ID) -> dict | None:
             worker_id = %s,
             attempts = attempts + 1,
             started_at = now(),
+            heartbeat_at = now(),
             progress = NULL
          WHERE id = (
             SELECT id FROM task_queue
@@ -111,11 +112,20 @@ def fail(conn, task_id: int, message: str, *, requeue: bool) -> None:
 
 def mark_progress(conn, task_id: int, text: str) -> None:
     """写进度。同一事务顺带检查协作式取消：已取消则抛 TaskCancelled。"""
-    conn.execute("UPDATE task_queue SET progress = %s WHERE id = %s", (text[:300], task_id))
+    conn.execute(
+        "UPDATE task_queue SET progress = %s, heartbeat_at = now() WHERE id = %s",
+        (text[:300], task_id),
+    )
     row = conn.execute("SELECT status FROM task_queue WHERE id = %s", (task_id,)).fetchone()
     conn.commit()
     if row and row[0] == "cancelled":
         raise TaskCancelled(f"任务 #{task_id} 已被用户取消")
+
+
+def heartbeat(conn, task_id: int) -> None:
+    """只刷新心跳，不动进度文案（长任务在等模型/等扩展时由 runner 定时调用）。"""
+    conn.execute("UPDATE task_queue SET heartbeat_at = now() WHERE id = %s AND status = 'running'", (task_id,))
+    conn.commit()
 
 
 class TaskCancelled(Exception):
@@ -149,19 +159,21 @@ def cancel(conn, task_id: int) -> dict:
 
 
 def requeue_stale(conn, stale_after_s: float) -> int:
-    """把上个进程遗留的 running 行重排 pending。
+    """把上个进程遗留 / 心跳中断的 running 行重排 pending。
 
     在 worker 启动时调用（单机部署下，任何 running 行都意味着上个进程
-    没有正常收尾）。返回重排数量。
+    没有正常收尾）；2026-12-18 复核 P1-8 起同时看 heartbeat_at ——
+    还在正常写进度的长任务（心跳新鲜）不会被误回收。
+    返回重排数量。
     """
     row = conn.execute(
         """
         WITH moved AS (
             UPDATE task_queue SET status = 'pending', worker_id = NULL,
-                   started_at = NULL, progress = '服务重启后重新排队',
+                   started_at = NULL, heartbeat_at = NULL, progress = '服务重启后重新排队',
                    error = '上个进程未完成，已自动恢复'
              WHERE status = 'running'
-               AND started_at < now() - (%s || ' seconds')::interval
+               AND COALESCE(heartbeat_at, started_at) < now() - (%s || ' seconds')::interval
             RETURNING id
         ) SELECT count(*) FROM moved
         """,

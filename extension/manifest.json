@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "小新求职",
-  "version": "0.26.0",
+  "version": "0.26.1",
   "description": "蜡笔小新陪找工作：自动按你的简历在 BOSS 找合适岗位、判断值不值得投、自动打招呼，并盯住 HR 回复。数据只留在本机。",
   "icons": {
     "16": "icon16.png",
@@ -62,6 +62,7 @@
         "http://*.zhaopin.cn/*"
       ],
       "js": [
+        "rules.js",
         "chat.js"
       ],
       "run_at": "document_idle",

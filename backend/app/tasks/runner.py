@@ -39,6 +39,26 @@ async def _run_one(task: dict, conn) -> None:
         # 协作式取消：写进度时顺带检查 cancelled，已取消则抛信号中止 handler
         await asyncio.to_thread(queue.mark_progress, conn, task_id, text)
 
+    # P1-8：运行中心跳。handler 可能卡在等模型/等扩展很久，后台每 15 秒
+    # 刷一次 heartbeat_at，worker 的卡死回收就不会把活着的任务误判成僵尸。
+    # 用独立连接：conn 正被 handler 的 progress 线程使用，不能共享。
+    from ..db.pool import get_pool as _get_pool
+
+    hb_stop = asyncio.Event()
+
+    async def _heartbeat_loop() -> None:
+        while not hb_stop.is_set():
+            try:
+                with _get_pool().connection() as hb_conn:
+                    queue.heartbeat(hb_conn, task_id)
+            except Exception:  # noqa: BLE001 - 心跳失败不影响主流程
+                pass
+            try:
+                await asyncio.wait_for(hb_stop.wait(), timeout=15)
+            except asyncio.TimeoutError:
+                pass
+
+    hb_task = asyncio.create_task(_heartbeat_loop())
     try:
         result = await handler(task, progress)
         queue.finish(conn, task_id, result)
@@ -54,6 +74,13 @@ async def _run_one(task: dict, conn) -> None:
         logger.exception("任务 #%s [%s] 失败", task_id, task["type"])
         requeue = task["attempts"] < task["max_attempts"]
         queue.fail(conn, task_id, str(exc)[:500], requeue=requeue)
+    finally:
+        hb_stop.set()
+        hb_task.cancel()
+        try:
+            await hb_task
+        except (asyncio.CancelledError, Exception):  # noqa: BLE001
+            pass
 
 
 async def worker_loop() -> None:
@@ -68,11 +95,23 @@ async def worker_loop() -> None:
 
     last_scheduled_check = 0.0
     last_autopilot_check = 0.0
+    last_stale_check = 0.0
     while True:
         try:
             # 定时发现：间隔到点且没有 pending/running 的 discover 任务时自动入队
             interval_h = settings.tasks_scheduled_discover_h
             now = time.monotonic()
+            if now - last_stale_check > 60:
+                # P1-8：运行中周期性回收心跳中断的 running 行（不只启动时回收一次）。
+                # 心跳新鲜的长任务不会被误伤（心跳每 15 秒刷一次）。
+                last_stale_check = now
+                try:
+                    with get_pool().connection() as conn:
+                        n = queue.requeue_stale(conn, settings.tasks_stale_after_s)
+                    if n:
+                        logger.warning("回收了 %d 个心跳中断的 running 任务", n)
+                except Exception:  # noqa: BLE001 - 回收失败不影响主循环
+                    logger.exception("running 任务回收失败（忽略）")
             if interval_h and interval_h > 0 and now - last_scheduled_check > 60:
                 last_scheduled_check = now
                 _maybe_schedule_discover(interval_h)

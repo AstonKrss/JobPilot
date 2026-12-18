@@ -9,7 +9,7 @@
   if (!root) return;
 
   const esc = (t) => String(t ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-  const STATUS = { review: '待你确认', pending: '已同意·排队中', claimed: '发送中', sent: '已打招呼', failed: '失败', skipped: '之前聊过' };
+  const STATUS = { review: '待你确认', pending: '已同意·排队中', claimed: '发送中', sent: '已打招呼', partial: '只发了默认招呼语', failed: '失败', skipped: '之前聊过' };
   const REASON = {
     login: '未登录 BOSS', captcha: '触发安全验证', quota: '今日沟通上限', no_button: '页面没有「立即沟通」',
     no_input: '没找到输入框', fill_failed: '话术填写失败', send_not_confirmed: '发送未确认', no_response: '扩展无响应',
@@ -83,11 +83,13 @@
 
     const ex = d.extension || {};
     $('apx-updated').textContent = (ex.running ? '扩展正在跑 · ' : ex.online ? '扩展在线 · ' : '扩展离线 · ')
+      + (ex.version ? `v${ex.version} · ` : '')
       + (d.runs && d.runs[0] ? `上一轮 ${ago(d.runs[0].started_at)}` : '还没跑过');
     if (ex.running) $('apx-live').className = 'apx-live busy';
     const replied = s.replied || 0;
     $('apx-headline').innerHTML = s.sent_total
       ? `已向 <em>${s.sent_total}</em> 个岗位打招呼，<strong>${replied}</strong> 个 HR 回复了你`
+        + (s.partial ? ` <span class="apx-sub">（另有 ${s.partial} 个只发了默认招呼语）</span>` : '')
       : g.enabled ? (s.pending ? `已选好 <em>${s.pending}</em> 个岗位，等扩展发出招呼` : '正在替你找合适的岗位') : 'Autopilot 已暂停';
     $('apx-toggle').innerHTML = g.enabled
       ? '<svg viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></svg>暂停'
@@ -114,17 +116,19 @@
 
   function renderFeed() {
     const items = (state.data && state.data.greets) || [];
-    const counts = { all: items.length, replied: 0, sent: 0, review: 0, pending: 0, failed: 0 };
+    const counts = { all: items.length, replied: 0, sent: 0, review: 0, pending: 0, failed: 0, partial: 0 };
     items.forEach((g) => {
       const b = bucket(g);
       if (b === 'replied') { counts.replied += 1; counts.sent += 1; } else if (counts[b] != null) counts[b] += 1;
     });
+    // partial（只发了平台默认招呼语）也计入「已打招呼」，但单独标出数量
+    counts.sent += counts.partial;
     Object.entries(counts).forEach(([k, v]) => { const el = $(`f-${k}`); if (el) el.textContent = v; });
 
     const q = state.q.trim().toLowerCase();
     let list = items.filter((g) => {
       const b = bucket(g);
-      if (state.filter === 'sent' && !(b === 'sent' || b === 'replied')) return false;
+      if (state.filter === 'sent' && !(b === 'sent' || b === 'replied' || b === 'partial')) return false;
       if (state.filter !== 'all' && state.filter !== 'sent' && b !== state.filter) return false;
       if (q && !`${g.title} ${g.company} ${g.city}`.toLowerCase().includes(q)) return false;
       return true;
@@ -143,6 +147,10 @@
       const label = g.status === 'skipped' && g.error && !/已沟通/.test(g.error) ? '已跳过' : (STATUS[g.status] || g.status);
       const pills = [`<span class="apx-pill ${esc(g.status)}">${esc(label)}</span>`];
       if (g.status === 'skipped' && g.error && !/已沟通/.test(g.error)) pills.push(`<span class="apx-pill">${esc(g.error)}</span>`);
+      if (g.status === 'partial') {
+        pills.push(`<span class="apx-pill failed">${esc(g.error || '自定义话术未发出')}</span>`);
+        pills.push(`<button class="apx-pill" data-retry-partial="${g.id}" style="cursor:pointer">补发自定义话术</button>`);
+      }
       if (g.hr_replies) pills.push(`<span class="apx-pill replied">HR 回复 ${g.hr_replies}</span>`);
       if (g.status === 'failed' && g.error) pills.push(`<span class="apx-pill failed">${esc(REASON[g.error] || g.error)}</span>`);
       if (g.salary_raw) pills.push(`<span class="apx-pill">${esc(g.salary_raw)}</span>`);
@@ -527,6 +535,20 @@
     let qt; $('apx-q').addEventListener('input', (e) => { clearTimeout(qt); qt = setTimeout(() => { state.q = e.target.value; renderFeed(); }, 120); });
 
     $('apx-list').addEventListener('click', async (e) => {
+      const retry = e.target.closest('[data-retry-partial]');
+      if (retry) {
+        e.stopPropagation();
+        retry.disabled = true;
+        try {
+          const r = await call('/api/autopilot/greets/retry-partial', {
+            method: 'POST', headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ ids: [Number(retry.dataset.retryPartial)] }),
+          });
+          toast(r.updated ? '已放回队列，下一轮补发自定义话术' : '没有可补发的记录', r.updated ? 'ok' : 'err');
+          load(true);
+        } catch (err) { toast('操作失败：' + err.message, 'err'); retry.disabled = false; }
+        return;
+      }
       const copy = e.target.closest('[data-copy]');
       if (copy) {
         e.stopPropagation();

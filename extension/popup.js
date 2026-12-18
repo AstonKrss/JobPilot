@@ -47,6 +47,12 @@ async function check() {
 async function restore() {
   const stored = await chrome.storage.local.get('baseUrl');
   document.getElementById('base').value = stored.baseUrl || DEFAULT_BASE;
+  // 扩展版本显示在 popup 标题下：unpacked 扩展不会自动更新，用户/诊断要能对上版本（P2-12）
+  try {
+    const tag = document.querySelector('.brand i');
+    const ver = chrome.runtime.getManifest ? chrome.runtime.getManifest().version : '';
+    if (tag && ver) tag.textContent = `本地求职副驾 · v${ver}`;
+  } catch { /* 忽略 */ }
 }
 
 document.getElementById('save').addEventListener('click', async () => {
@@ -70,7 +76,7 @@ document.getElementById('inject').addEventListener('click', async () => {
   try {
     await chrome.scripting.executeScript({
       target: { tabId: tab.id, allFrames: false },
-      files: ['lib.js', 'content.js', 'chat.js'],
+      files: ['lib.js', 'rules.js', 'content.js', 'chat.js'],
     });
     setStatus('已尝试注入。看页面右下角；仍然没有就点「诊断页面结构」把信息发我', 'ok');
     window.close();

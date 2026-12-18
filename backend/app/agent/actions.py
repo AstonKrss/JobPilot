@@ -143,6 +143,17 @@ def acquire_lock(conn, holder: str, minutes: int = 40) -> bool:
     return row is not None
 
 
+def renew_lock(conn, holder: str, minutes: int = 15) -> bool:
+    """运行中心跳续期（P1-8）。只续自己持有的锁，不抢别人的。"""
+    ensure(conn)
+    cur = conn.execute(
+        "UPDATE agent_lock SET until=now() + make_interval(mins => %s) WHERE id=1 AND holder=%s",
+        (minutes, holder),
+    )
+    conn.commit()
+    return cur.rowcount > 0
+
+
 def release_lock(conn, holder: str) -> None:
     ensure(conn)
     conn.execute("UPDATE agent_lock SET holder=NULL, until=NULL WHERE id=1 AND holder=%s", (holder,))

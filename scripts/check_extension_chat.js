@@ -76,6 +76,7 @@ function boot(html, url = 'https://i.zhaopin.com/im?sessionId=abc') {
     storage: { local: { get: async () => ({}), set: async () => ({}) } },
   };
   w.__JOB_AGENT_TEST__ = true;
+  w.eval(fs.readFileSync(path.join(ROOT, 'extension', 'rules.js'), 'utf8'));
   w.eval(fs.readFileSync(path.join(ROOT, 'extension', 'chat.js'), 'utf8'));
   return w.__jobAgentChatTest;
 }
@@ -161,6 +162,95 @@ const liepinWithInput = boot(
 );
 if (liepinWithInput.chatReady()) ok('c.liepin.com 有 textarea 时 chatReady 成立');
 else bad('c.liepin.com 有 textarea 时 chatReady 成立', '未识别到输入框');
+
+// ---------- 4b. 岗位标题过滤 / 默认招呼语反例（2026-12-18 复核 P0-2/P0-3） ----------
+
+// 区块标题 + 推荐卡里的假标题 + 真正岗位卡：readJobTitle 必须跳过前两类
+const titlePolluted = boot(`
+<div class="chat">
+  <h3>职位详情</h3>
+  <h3>任职要求</h3>
+  <h3>你与该职位竞争者PK情况</h3>
+  <h3>查看详细分析</h3>
+  <div class="recommend-list"><h3>Java后端开发工程师</h3></div>
+  <div class="job-card">
+    <h3>AI Agent 工程师实习生</h3>
+    <span>深圳 · 15-25K</span>
+  </div>
+  <textarea></textarea>
+</div>`);
+const pickedTitle = titlePolluted.readJobTitle();
+if (pickedTitle === 'AI Agent 工程师实习生') ok('readJobTitle 跳过区块标题/推荐卡，取到岗位卡标题');
+else bad('readJobTitle 跳过区块标题/推荐卡，取到岗位卡标题', `实际: ${JSON.stringify(pickedTitle)}`);
+
+const titleOnlyUi = boot(`
+<div class="chat">
+  <h3>职位详情</h3><h3>任职要求</h3><h3>沟通记录</h3><h3>工作地点</h3>
+  <h3>举报该职位</h3><h3>聊天记录</h3><h3>查看详细分析</h3><h3>BOSS直聘</h3>
+  <textarea></textarea>
+</div>`);
+const noneTitle = titleOnlyUi.readJobTitle();
+if (noneTitle === '') ok('readJobTitle 全是 UI 区块词时返回空（不误当岗位名）');
+else bad('readJobTitle 全是 UI 区块词时返回空', `实际: ${JSON.stringify(noneTitle)}`);
+
+const R = titlePolluted.rules;
+for (const t of ['职位详情', '任职要求', '沟通记录', '工作地点', '举报该职位', '聊天记录', '查看详细分析', 'BOSS直聘',
+  '软件工程师.pdf', '附件简历.docx', '简历.PDF']) {
+  if (!R.isRealJobTitle(t)) ok(`isRealJobTitle 拒绝 UI 标题/文件名：${t}`);
+  else bad(`isRealJobTitle 拒绝 UI 标题/文件名：${t}`, '返回 true');
+}
+if (R.isRealJobTitle('AI Agent 工程师实习生')) ok('isRealJobTitle 接受正常岗位名');
+else bad('isRealJobTitle 接受正常岗位名', '返回 false');
+
+// 聊天页 UI 噪音（查看详细分析/附件简历请求已发送…）不是 HR 说的话（2026-12-18 生产实测）
+for (const t of ['查看详细分析', '附件简历请求已发送', '点击预览附件简历', '对方已同意，您的附件简历已发送给对方']) {
+  if (R.isUiNoise(t)) ok(`isUiNoise 识别 UI 文案：${t}`);
+  else bad(`isUiNoise 识别 UI 文案：${t}`, '返回 false');
+}
+if (!R.isUiNoise('有团餐，自费3.5元一顿')) ok('isUiNoise 不误杀正常 HR 消息');
+else bad('isUiNoise 不误杀正常 HR 消息', '返回 true');
+
+const noisePage = boot(`
+<div class="chat">
+  <div class="chat-message-list">
+    <div class="message-item"><div class="text">Hello，看了你的简历</div></div>
+    <div class="message-item"><div class="text">查看详细分析</div></div>
+    <div class="message-item"><div class="text">附件简历请求已发送</div></div>
+    <div class="message-item"><div class="text">对方已查看了您的附件简历</div></div>
+    <div class="message-item"><div class="text">有团餐，自费3.5元一顿</div></div>
+  </div>
+  <div class="chat-input"><textarea></textarea></div>
+</div>`);
+const noiseMsgs = noisePage.readBySelectors();
+if (noiseMsgs.length === 2 && noiseMsgs.every((m) => !R.isUiNoise(m.text))) {
+  ok('readBySelectors 过滤 UI 噪音，只留真实对话');
+} else {
+  bad('readBySelectors 过滤 UI 噪音，只留真实对话', JSON.stringify(noiseMsgs));
+}
+
+// 默认招呼语只能整句相等；HR 的礼貌问句不能当自己的
+const greetingPage = boot(`
+<div class="chat">
+  <div class="chat-message-list">
+    <div class="message-item"><div class="text">您好，可以占用您一点时间吗？</div></div>
+    <div class="message-item"><div class="text">可以占用您一点时间，先了解一下您的项目经历吗？</div></div>
+    <div class="message-item"><div class="text">您好，可以占用您一点时间，我想进一步了解一下这个职位[愉快]</div></div>
+  </div>
+  <div class="chat-input"><textarea></textarea></div>
+</div>`);
+const greetMsgs = greetingPage.readBySelectors();
+if (greetMsgs.length === 3 && greetMsgs[0].role === 'HR' && greetMsgs[1].role === 'HR' && greetMsgs[2].role === '我') {
+  ok('HR 礼貌问句留作 HR；整句默认招呼语才判成「我」');
+} else {
+  bad('HR 礼貌问句留作 HR；整句默认招呼语才判成「我」', JSON.stringify(greetMsgs));
+}
+if (!R.isPlatformAutoGreeting('您好，可以占用您一点时间吗？')
+    && !R.isPlatformAutoGreeting('可以占用您一点时间，先了解一下您的项目经历吗？')
+    && R.isPlatformAutoGreeting('您好，可以占用您一点时间，我想进一步了解一下这个职位[愉快]')) {
+  ok('isPlatformAutoGreeting 精确匹配模板（不看子串）');
+} else {
+  bad('isPlatformAutoGreeting 精确匹配模板（不看子串）', '判定结果不符');
+}
 
 // ---------- 5. content.js 在聊天页不该挂岗位面板 ----------
 // 实测在 c.liepin.com 上，content.js 挂了「批量抓取」——那不是岗位列表页，

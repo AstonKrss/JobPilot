@@ -12,7 +12,7 @@
   if (globalThis.__jobAgentChatReady) return;
   globalThis.__jobAgentChatReady = true;
 
-  const VERSION = '0.7.0';
+  const VERSION = '0.7.1';
   const API_TIMEOUT = 90000;
   // 聊天框是 SPA 异步渲染的，document_idle 时可能还没出来。
   // 之前是"注入即挂 UI"，换到现在按 URL 全站注入后，必须先等页面长出聊天框
@@ -73,35 +73,14 @@
     'h3',
   ];
 
-  // BOSS 点「立即沟通」后平台会自动替我们发出这条默认招呼语；它常显示在
-  // 会话里，和 HR 的气泡样式一样。2026-12-18 实测被读成 role=HR → 后端当成
-  // 「HR 回复了」，待确认面板出现 4 条假 HR 回复。
-  const PLATFORM_AUTO_GREETING_MARKERS = [
-    '可以占用您一点时间，我想进一步了解一下这个职位',
-    '可以占用您一点时间，我想进一步了解这个职位',
-    '可以占用您一点时间',
-  ];
-  function isPlatformAutoGreeting(text) {
-    const t = String(text || '').trim();
-    return PLATFORM_AUTO_GREETING_MARKERS.some((m) => t.includes(m));
-  }
-
-  // 聊天页里的“区块标题”不是岗位名（2026-12-17 修）。
-  // 实测：BOSS 聊天页右侧有「你与该职位竞争者PK情况」小卡，选择器
-  // [class*="job-title"] / h3 会先命中它 —— 结果 chat_log 30 条消息、
-  // hr_action 2 条全挂在这个假岗位下。
-  const TITLE_BLOCKLIST = [
-    '竞争者PK情况', '与职位竞争者', '猜你喜欢', '你可能喜欢', '相关推荐',
-    '为你推荐', '推荐职位', '热门职位', '相似职位', '职位推荐', '看了又看',
-    '竞争力分析', '分析报告', '面试题', '公司介绍', '企业介绍',
-  ];
-  function isRealJobTitle(text) {
-    const t = (text || '').trim();
-    if (!t || t.length < 2 || t.length > 48) return false;
-    if (TITLE_BLOCKLIST.some((b) => t.includes(b))) return false;
-    if (t.endsWith('情况') && t.includes('职位')) return false;
-    return true;
-  }
+  // 平台提示 / 区块标题 / 默认招呼语规则统一来自 rules.js（由后端
+  // backend/app/autopilot/chat_rules.py 生成，P2-9 单一来源）。
+  // 不再在这里手写词表 —— 之前 Python/JS 各一份，已经漂移过。
+  const RULES = globalThis.__JOB_AGENT_RULES__ || {};
+  const isPlatformNotice = (text) => (RULES.isPlatformNotice ? RULES.isPlatformNotice(text) : false);
+  const isUiNoise = (text) => (RULES.isUiNoise ? RULES.isUiNoise(text) : false);
+  const isPlatformAutoGreeting = (text) => (RULES.isPlatformAutoGreeting ? RULES.isPlatformAutoGreeting(text) : false);
+  const isRealJobTitle = (text) => (RULES.isRealJobTitle ? RULES.isRealJobTitle(text) : Boolean((text || '').trim()));
 
   const host = (() => {
     const h = location.hostname.replace(/^www\./, '');
@@ -260,9 +239,10 @@
         const lines = text.split('\n').map((s) => s.trim()).filter((s) => s && !isNoiseLine(s));
         const content = lines[lines.length - 1] || '';
         if (content.length < 1) return;
+        if (isPlatformNotice(content) || isUiNoise(content)) return;
         const self = /myself|self|right|is-me|mine/.test(node.className || '')
           || isPlatformAutoGreeting(content);
-        out.push({ role: self ? '我' : 'HR', text: content.slice(0, 200) });
+        out.push({ role: self ? '我' : 'HR', text: content.slice(0, 400) });
       });
       if (out.length) break;
     }
@@ -351,7 +331,8 @@
         .map((s) => s.trim())
         .filter((s) => s && !isNoiseLine(s));
       if (!lines.length) continue;
-      const text = lines.join(' ').slice(0, 200);
+      const text = lines.join(' ').slice(0, 400);
+      if (isPlatformNotice(text) || isUiNoise(text)) continue;
       // 时间戳和按钮已经滤掉，剩下的整块就是一条消息。
       // 左右位置判说话人：自己发的气泡靠右
       const rect = el.getBoundingClientRect();
@@ -374,13 +355,47 @@
     return readMessages().length > 0;
   }
 
+  // 泛化选择器（h3）命中推荐区标题的风险：2026-12-18 复核 P0-3 实测
+  // 页面里任意 h3 都可能被当成岗位名。所以 h3 必须落在岗位卡/岗位面板附近，
+  // 或者旁边有薪资格式，才接受。
+  function isJobishAncestor(node) {
+    for (let n = node.parentElement; n && n !== document.body; n = n.parentElement) {
+      const cls = `${String(n.className || '')} ${String(n.id || '')}`;
+      if (/job|position|chat-job|job-detail|job-info|job-card/i.test(cls)) return true;
+    }
+    return false;
+  }
+
+  function inRecommendBlock(node) {
+    return Boolean(node.closest && node.closest(
+      '[class*="recommend"], [class*="similar"], [class*="guess"], [class*="related"], [class*="hot-job"], [class*="competitor"]'
+    ));
+  }
+
+  function looksLikeJobCard(node) {
+    let n = node;
+    for (let i = 0; i < 3 && n && n !== document.body; i++, n = n.parentElement) {
+      // 列表容器（一个容器里塞着多个 h3）不是岗位卡
+      const headings = n.querySelectorAll ? n.querySelectorAll('h3').length : 0;
+      if (headings > 1) return false;
+      const t = (n.innerText || '').slice(0, 400);
+      if (/\d+\s*[-–~]\s*\d+\s*[Kk千万]/.test(t)) return true;
+      if (/\d+\s*元\s*\/\s*天/.test(t)) return true;
+      if (/·\s*(深圳|广州|北京|上海|杭州|佛山|东莞|成都|武汉|南京|苏州)/.test(t)) return true;
+    }
+    return false;
+  }
+
   function readJobTitle() {
     for (const sel of TITLE_SELECTORS) {
       // 同一个选择器可能命中多个节点（例如多个 h3）——必须逐个看，
       // 不能只看第一个：第一个可能正是「你与该职位竞争者PK情况」这种区块标题
       for (const node of document.querySelectorAll(sel)) {
+        if (inRecommendBlock(node)) continue;
         const text = (node.innerText || '').trim();
-        if (isRealJobTitle(text)) return text;
+        if (!isRealJobTitle(text)) continue;
+        if (sel === 'h3' && !isJobishAncestor(node) && !looksLikeJobCard(node)) continue;
+        return text;
       }
     }
     return '';
@@ -542,14 +557,20 @@
     try {
       // 同步聊天记录到后端（工作台要展示「跟这家 HR 聊到哪了」）。
       // 后端按 (平台, 岗位标题, 角色, 内容) 去重，重复同步不会翻倍。
-      // 失败静默：同步失败不该挡住本次生成回复
+      // 失败静默：同步失败不该挡住本次生成回复；但后端明确拒收（标题不合法）
+      // 时要让用户看到原因，不能像以前那样静默丢数据（复核 P0-3）
       try {
-        await callApi('/api/chat-logs/sync', {
+        const sr = await callApi('/api/chat-logs/sync', {
           platform: location.hostname,
           page_url: location.href,
           job_title: title || null,
           messages: messages.map((m) => ({ role: m.role, text: m.text })),
         });
+        if (sr && sr.skipped) {
+          lastSyncNote = `${sr.skipped}：${sr.hint || ''}`;
+          const warn = el('div', 'msg err', `聊天记录未入库：${sr.hint || sr.skipped}`);
+          body.prepend(warn);
+        }
       } catch { /* 忽略同步失败 */ }
 
       const data = await callApi('/api/reply/suggest', {
@@ -654,6 +675,7 @@
       lines.push(`岗位候选 ${sel} -> ${n} 个 / 首个体 ${len} 字`);
     }
     lines.push(`readJobContext 结果: ${readJobContext().length} 字`);
+    if (lastSyncNote) lines.push(`最近一次同步: ${lastSyncNote}`);
     return lines.join('\n');
   }
 
@@ -701,6 +723,7 @@
   let autoSyncTimer = null;
   let liveObserver = null;
   let liveDebounce = null;
+  let lastSyncNote = '';   // 最近一次同步被拒的原因（如标题不像岗位名），诊断里能看到
 
   async function syncTick() {
     try {
@@ -708,12 +731,13 @@
       const title = readJobTitle();
       // 没读到消息就跳过：可能是会话没选、也可能页面在切换中
       if (!messages.length) return;
-      await callApi('/api/chat-logs/sync', {
+      const r = await callApi('/api/chat-logs/sync', {
         platform: location.hostname,
         page_url: location.href,
         job_title: title || null,
         messages: messages.map((m) => ({ role: m.role, text: m.text })),
       });
+      lastSyncNote = (r && r.skipped) ? `${r.skipped}：${r.hint || ''}` : '';
     } catch {
       // 定时任务失败不打扰用户：后端没启动、扩展刚更新都会走到这里
     }
@@ -819,6 +843,7 @@
       job_title: title || null,
       messages: messages.map((m) => ({ role: m.role, text: m.text })),
     });
+    lastSyncNote = (data && data.skipped) ? `${data.skipped}：${data.hint || ''}` : '';
     return { messages: messages.length, title, ...data };
   }
 
@@ -897,8 +922,11 @@
   // 而结构识别这种逻辑恰恰最需要能离线断言
   if (globalThis.__JOB_AGENT_TEST__) {
     globalThis.__jobAgentChatTest = {
-      readMessages, readByLayout, readBySelectors, diagnose, looksLikeChatPage, chatReady,
+      readMessages, readByLayout, readBySelectors, readJobTitle, diagnose, looksLikeChatPage, chatReady,
       unreadNodes,
+      rules: {
+        isRealJobTitle, isPlatformAutoGreeting, isPlatformNotice, isUiNoise,
+      },
     };
   }
 

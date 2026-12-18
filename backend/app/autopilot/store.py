@@ -48,7 +48,7 @@ CREATE TABLE IF NOT EXISTS greet_queue (
     reason      TEXT,
     message     TEXT NOT NULL,
     status      TEXT NOT NULL DEFAULT 'pending'
-                CHECK (status IN ('review','pending','claimed','sent','failed','skipped')),
+                CHECK (status IN ('review','pending','claimed','sent','partial','failed','skipped')),
     attempts    INT  NOT NULL DEFAULT 0,
     error       TEXT,
     run_id      BIGINT,
@@ -71,9 +71,12 @@ CREATE TABLE IF NOT EXISTS autopilot_run (
 CREATE INDEX IF NOT EXISTS idx_autopilot_run_time ON autopilot_run (started_at DESC);
 
 -- 人工确认：新入队的招呼先停在 review，用户在看板上同意后才变 pending 给扩展发
+-- partial（2026-12-18 复核 P1-6）：平台默认招呼语发出去了，但自定义话术追加失败。
+-- 不能算 sent（用户以为个性化话术已发），也不能算 failed（岗位确实联系上了）；
+-- 单列状态，看板提示「只发了默认招呼语」并允许重发自定义话术。
 ALTER TABLE greet_queue DROP CONSTRAINT IF EXISTS greet_queue_status_check;
 ALTER TABLE greet_queue ADD CONSTRAINT greet_queue_status_check
-    CHECK (status IN ('review','pending','claimed','sent','failed','skipped'));
+    CHECK (status IN ('review','pending','claimed','sent','partial','failed','skipped'));
 ALTER TABLE autopilot_goal ADD COLUMN IF NOT EXISTS require_approval BOOLEAN NOT NULL DEFAULT FALSE;
 -- 用户决定（2026-12-15）：打招呼不需要确认；只有 HR 要简历/联系方式等"交出个人信息"的动作才需要
 ALTER TABLE autopilot_goal ALTER COLUMN require_approval SET DEFAULT FALSE;
@@ -84,6 +87,9 @@ ALTER TABLE autopilot_goal ADD COLUMN IF NOT EXISTS run_requested_at TIMESTAMPTZ
 ALTER TABLE autopilot_goal ADD COLUMN IF NOT EXISTS ext_seen_at TIMESTAMPTZ;
 ALTER TABLE autopilot_goal ADD COLUMN IF NOT EXISTS ext_running BOOLEAN NOT NULL DEFAULT FALSE;
 ALTER TABLE autopilot_goal ADD COLUMN IF NOT EXISTS pages_per_keyword INT NOT NULL DEFAULT 3;
+-- 扩展上报自己的版本号（2026-12-18 复核 P2-12）：unpacked 扩展不会自动更新，
+-- 诊断里能看到用户实际加载的是哪一版，否则改了代码也看不出有没有生效。
+ALTER TABLE autopilot_goal ADD COLUMN IF NOT EXISTS ext_version TEXT;
 
 -- HR 请求：HR 在聊天里要简历 / 电话 / 微信 / 约面试时，先停在这里等用户同意
 CREATE TABLE IF NOT EXISTS hr_action (
@@ -231,8 +237,9 @@ def contacted_job_ids(conn) -> set[int]:
 
 def sent_today(conn) -> int:
     ensure_schema(conn)
+    # partial 也占用了 BOSS 当天的沟通次数（平台默认招呼语已发出），计入额度
     row = conn.execute(
-        "SELECT count(*) FROM greet_queue WHERE status = 'sent' "
+        "SELECT count(*) FROM greet_queue WHERE status IN ('sent','partial') "
         "AND done_at >= date_trunc('day', now())"
     ).fetchone()
     return int(row[0])
@@ -278,13 +285,16 @@ def claim_greets(conn, limit: int) -> list[dict]:
             SELECT id FROM greet_queue WHERE status = 'pending'
              ORDER BY fit DESC NULLS LAST, id LIMIT %s
              FOR UPDATE SKIP LOCKED)
-        RETURNING id, job_id, url, title, company, message
+        RETURNING id, job_id, url, title, company, message, attempts
         """,
         (limit,),
     ).fetchall()
     conn.commit()
     return [
-        {"id": r[0], "job_id": r[1], "url": r[2], "title": r[3], "company": r[4], "message": r[5]}
+        {"id": r[0], "job_id": r[1], "url": r[2], "title": r[3], "company": r[4], "message": r[5],
+         # 第二次领取（attempts > 1）说明上次可能只发出了平台默认招呼语（partial）
+         # 或 claimed 超时；扩展看到 already=true 时应继续把自定义话术发出去
+         "retry": int(r[6] or 0) > 1}
         for r in rows
     ]
 
@@ -312,7 +322,7 @@ def review_greets(conn, ids: list[int], action: str, message: str | None = None)
 
 def report_greet(conn, greet_id: int, status: str, error: str | None = None) -> dict | None:
     ensure_schema(conn)
-    if status not in ("sent", "failed", "skipped"):
+    if status not in ("sent", "partial", "failed", "skipped"):
         raise ValueError(f"非法状态：{status}")
     row = conn.execute(
         """
@@ -325,13 +335,16 @@ def report_greet(conn, greet_id: int, status: str, error: str | None = None) -> 
         conn.rollback()
         return None
     job_id = int(row[0])
-    if status == "sent":
-        # 打过招呼 = 进入跟踪：概览/工作台/跟进提醒都基于 application
+    if status in ("sent", "partial"):
+        # 打过招呼 = 进入跟踪：概览/工作台/跟进提醒都基于 application。
+        # partial（只发出平台默认招呼语，自定义话术没追上）也算联系上了 ——
+        # 岗位确实已沟通，但状态要如实标 partial，不能冒充 sent（P1-6）。
         existing = conn.execute("SELECT id FROM application WHERE job_id = %s", (job_id,)).fetchone()
         if existing is None:
+            note = "Autopilot 自动打招呼" if status == "sent" else "Autopilot 已发平台默认招呼语（自定义话术未发出）"
             cur = conn.execute(
                 "INSERT INTO application (job_id, status, note) VALUES (%s, 'applied', %s) RETURNING id",
-                (job_id, "Autopilot 自动打招呼"),
+                (job_id, note),
             )
             app_id = cur.fetchone()[0]
             conn.execute(
@@ -340,6 +353,51 @@ def report_greet(conn, greet_id: int, status: str, error: str | None = None) -> 
             )
     conn.commit()
     return {"id": greet_id, "job_id": job_id, "status": status}
+
+
+def release_greets(conn, ids: list[int], note: str = "") -> int:
+    """把已领取（claimed）但本轮没执行的打招呼任务还回 pending。
+
+    2026-12-18 复核 P1-7：原来 login/captcha/quota 中止时，剩余条目被
+    report_greet('failed') 打成终态，重新登录后这批岗位永远不再发。
+    还回 pending 不计失败、不增加 attempts，下一轮自然继续。
+    """
+    ensure_schema(conn)
+    if not ids:
+        return 0
+    cur = conn.execute(
+        """
+        UPDATE greet_queue
+           SET status = 'pending', claimed_at = NULL, attempts = GREATEST(attempts - 1, 0)
+         WHERE id = ANY(%s) AND status = 'claimed'
+        """,
+        (list(ids),),
+    )
+    conn.commit()
+    return cur.rowcount
+
+
+def retry_partial_greets(conn, ids: list[int] | None = None) -> int:
+    """把「只发了平台默认招呼语」的 partial 重新放回 pending 重发自定义话术。
+
+    2026-12-18 复核 P1-6：partial 不是失败（岗位已沟通，不重复点「立即沟通」），
+    但自定义话术还没发出去。重发时扩展会看到 already=true，应走「继续沟通」
+    直接进聊天页发话术；这里只负责状态回到 pending。
+    """
+    ensure_schema(conn)
+    if ids:
+        cur = conn.execute(
+            "UPDATE greet_queue SET status = 'pending', claimed_at = NULL, error = NULL "
+            "WHERE id = ANY(%s) AND status = 'partial'",
+            (list(ids),),
+        )
+    else:
+        cur = conn.execute(
+            "UPDATE greet_queue SET status = 'pending', claimed_at = NULL, error = NULL "
+            "WHERE status = 'partial'"
+        )
+    conn.commit()
+    return cur.rowcount
 
 
 def list_greets(conn, limit: int = 100) -> list[dict]:
@@ -386,6 +444,7 @@ def stats(conn) -> dict:
         "by_status": by_status,
         "review": by_status.get("review", 0),
         "sent_total": by_status.get("sent", 0),
+        "partial": by_status.get("partial", 0),
         "sent_today": sent_today(conn),
         "replied": int(replied or 0),
         "pending": by_status.get("pending", 0) + by_status.get("claimed", 0),
@@ -440,58 +499,24 @@ def _is_resume_request(t: str) -> bool:
     return False
 
 
-# 平台系统通知（不是 HR 说的话）——不能进 HR 回复分类，更不能建 hr_action。
-# 2026-12-17 实测：BOSS 在聊天流里插了「【求职护航提示】您正在沟通工程师、技术开发类岗位…」
-# 被 classify_hr_reply 当成 HR 回复，生成了 hr_action id=3（还被扩展执行失败）。
-_PLATFORM_NOTICE_MARKERS = (
-    "求职护航提示", "求职护航", "安全提示", "风险提示", "温馨提示",
-    "平台提示", "系统提示", "系统通知", "官方提示", "防骗提示",
-    "付费培训", "培训后包就业", "付费学习", "培训贷",
-    "请勿相信", "请注意保护个人及财产安全", "举报该职位",
-)
+# 平台提示 / 区块标题 / 默认招呼语的词表已收敛到 chat_rules.py（2026-12-18 复核 P2-9）：
+# 后端与扩展共用一份，扩展那份由 scripts/sync_extension_rules.py 生成。
+# 这里保留原函数名，调用方不用改。
+from . import chat_rules as _rules  # noqa: E402
+
+_PLATFORM_NOTICE_MARKERS = _rules.PLATFORM_NOTICE_MARKERS
+_TITLE_BLOCKLIST = _rules.TITLE_BLOCKLIST
+_PLATFORM_AUTO_GREETING_MARKERS = _rules.PLATFORM_AUTO_GREETING_TEMPLATES
 
 
 def is_platform_notice(text: str) -> bool:
     """这条“HR 消息”其实是招聘平台的系统提示。"""
-    t = (text or "").strip()
-    if not t:
-        return False
-    if t.startswith("【") and t.find("】") <= 16:
-        # 【xxx提示】这类方括号前缀基本都是平台插入的提示
-        return True
-    if any(m in t for m in _PLATFORM_NOTICE_MARKERS):
-        return True
-    # 极长的“安全提醒”文案（通常 > 150 字且不带称呼）也基本是系统插入
-    if len(t) > 150 and "您好" not in t and "你好" not in t:
-        if any(w in t for w in ("请注意", "财产安全", "诈骗", "警惕")):
-            return True
-    return False
-
-
-# 聊天页里的“区块标题”不是岗位标题。
-# 2026-12-17 实测：BOSS 聊天页右侧出现「你与该职位竞争者PK情况」小卡，
-# 扩展的泛化选择器 [class*="job-title"] / h3 把它当成岗位名，导致
-# chat_log 里 30 条消息、hr_action 2 条全部挂在一个假岗位下。
-_TITLE_BLOCKLIST = (
-    "竞争者PK情况", "与职位竞争者", "猜你喜欢", "你可能喜欢", "相关推荐",
-    "为你推荐", "推荐职位", "热门职位", "相似职位", "职位推荐", "看了又看",
-    "竞争力分析", "分析报告", "面试题", "公司介绍", "企业介绍",
-)
+    return _rules.is_platform_notice(text)
 
 
 def is_valid_chat_title(title: str | None) -> bool:
     """看起来像不像一个真实的岗位标题（而不是页面上的推荐区块标题）。"""
-    t = (title or "").strip()
-    if not t or len(t) < 2 or len(t) > 48:
-        return False
-    if any(b in t for b in _TITLE_BLOCKLIST):
-        return False
-    # 纯符号 / 纯数字 / 像按钮的短词不算岗位名
-    if all(not ch.isalnum() for ch in t):
-        return False
-    if t.endswith("情况") and "职位" in t:
-        return False
-    return True
+    return _rules.is_valid_chat_title(title)
 
 
 def detect_hr_kind(text: str) -> str | None:
@@ -533,17 +558,11 @@ def classify_hr_reply(text: str) -> str | None:
 # 聊天记录被扩展读成 role=HR → 后端当成「HR 回复了」生成 hr_action →
 # 待确认面板里出现 4 条假的「HR 回复」，内容是「您好，可以占用您一点时间，我想进一步了解一下这个职位」。
 # 它不是 HR 说的话，是我们自己发出的。
-_PLATFORM_AUTO_GREETING_MARKERS = (
-    "可以占用您一点时间，我想进一步了解一下这个职位",
-    "可以占用您一点时间，我想进一步了解这个职位",
-    "可以占用您一点时间",   # 账号里可能配置了变体，前两段是实测原文
-)
-
-
+# 判定规则在 chat_rules.py：只认整句相等（规范化后），不做「可以占用您一点时间」这种
+# 子串包含 —— 那会把 HR 的礼貌问句也误判成自己发的（2026-12-18 复核 P0-2）。
 def is_platform_auto_greeting(text: str) -> bool:
     """这是平台自动替我们发出的默认招呼语吗？"""
-    t = (text or "").strip()
-    return any(m in t for m in _PLATFORM_AUTO_GREETING_MARKERS)
+    return _rules.is_platform_auto_greeting(text)
 
 
 REPLY_TPL = {
@@ -571,6 +590,9 @@ def add_hr_action(conn, *, job_id, job_title, page_url, kind, hr_text) -> bool:
 
 def list_hr_actions(conn, limit: int = 50) -> list[dict]:
     ensure_schema(conn)
+    # 2026-12-18 复核 P1-5：回收不能只在 claim 路径调用 —— 扩展离线/没有新 approved
+    # 动作时，旧的 claimed 会永久卡在看板上。看板每次读取都顺手回收一次。
+    reap_stale_hr_actions(conn)
     rows = conn.execute(
         """
         SELECT a.id, a.job_id, a.job_title, a.kind, a.hr_text, a.reply, a.status, a.error,
@@ -657,17 +679,18 @@ def request_run(conn) -> None:
     conn.commit()
 
 
-def poll_run(conn, running: bool) -> dict:
+def poll_run(conn, running: bool, version: str | None = None) -> dict:
     """扩展心跳：记录在线时间；有待执行的请求就取走（取走即清空，避免重复跑）。"""
     ensure_schema(conn)
     row = conn.execute(
         """
         UPDATE autopilot_goal SET ext_seen_at = now(), ext_running = %s,
+               ext_version = COALESCE(%s, ext_version),
                run_requested_at = CASE WHEN %s THEN run_requested_at ELSE NULL END
          WHERE id = 1
         RETURNING (SELECT run_requested_at FROM autopilot_goal WHERE id = 1)
         """,
-        (running, running),
+        (running, (version or "").strip()[:32] or None, running),
     ).fetchone()
     conn.commit()
     return {"run": bool(row and row[0]) and not running}
@@ -677,10 +700,11 @@ def ext_status(conn) -> dict:
     ensure_schema(conn)
     row = conn.execute(
         "SELECT ext_seen_at, ext_running, run_requested_at, "
-        "ext_seen_at > now() - interval '3 minutes' FROM autopilot_goal WHERE id = 1"
+        "ext_seen_at > now() - interval '3 minutes', ext_version FROM autopilot_goal WHERE id = 1"
     ).fetchone()
     return {
         "online": bool(row[3]), "running": bool(row[1]),
         "seen_at": row[0].isoformat() if row[0] else None,
         "requested_at": row[2].isoformat() if row[2] else None,
+        "version": row[4],
     }

@@ -29,6 +29,11 @@ logger = logging.getLogger(__name__)
 
 PROMPT_VERSION = "greet-v1"
 BATCH = 5
+# 2026-12-18 复核 P1-8：模型网关单次调用可能挂几分钟（实测 775 秒），
+# 原来每批 5 个、最多 5 批、每批自带 6 次重试，可以把一轮拖到 50 分钟。
+# 现在：单批硬超时 180 秒；整次判断总预算 420 秒，用完剩余岗位留到下一轮。
+BATCH_TIMEOUT_S = 180.0
+JUDGE_BUDGET_S = 420.0
 
 SYSTEM = """你是一位资深技术招聘顾问，替求职者判断岗位是否值得在 BOSS 直聘上主动打招呼，并写打招呼语。
 
@@ -113,21 +118,36 @@ def _digest_key(profile: dict) -> str:
     return hashlib.sha256(json.dumps(profile, ensure_ascii=False, sort_keys=True).encode()).hexdigest()[:16]
 
 
-async def judge_batch(profile: dict, jobs: list[tuple[dict, str]], style: str) -> dict[int, dict]:
-    """jobs = [(job_dict, jd_text)]。返回 {job_id: 判定}。失败的批次返回空，不抛。"""
+async def judge_batch(
+    profile: dict, jobs: list[tuple[dict, str]], style: str, *, budget_s: float | None = None
+) -> dict[int, dict]:
+    """jobs = [(job_dict, jd_text)]。返回 {job_id: 判定}。失败的批次返回空，不抛。
+
+    总预算 budget_s（默认 JUDGE_BUDGET_S）用完就停：没判的岗位不写任何结论，
+    下一轮自然还会被选中，不会被记成 failed 挡 6 小时（P1-8）。
+    """
+    import asyncio
+    import time
+
     out: dict[int, dict] = {}
     digest = _profile_digest(profile)
     system = SYSTEM.format(style=style or "简洁真诚，不超过 80 字")
+    deadline = time.monotonic() + (JUDGE_BUDGET_S if budget_s is None else budget_s)
     for i in range(0, len(jobs), BATCH):
         chunk = jobs[i : i + BATCH]
+        remaining = deadline - time.monotonic()
+        if remaining < 5:
+            logger.warning("打招呼判定总预算用完，剩余 %d 个留待下一轮", len(jobs) - i)
+            break
         user = (
             f"<<<候选人>>>\n{digest}\n<<<候选人结束>>>\n\n"
             + "\n\n".join(f"<<<岗位>>>\n{_job_block(j, t)}\n<<<岗位结束>>>" for j, t in chunk)
             + f"\n\n（prompt={PROMPT_VERSION} profile={_digest_key(profile)}）"
         )
         try:
-            res = await chat_json(
-                system, user, what="打招呼判定", max_tokens=3000, cache_tag="autopilot_judge"
+            res = await asyncio.wait_for(
+                chat_json(system, user, what="打招呼判定", max_tokens=3000, cache_tag="autopilot_judge"),
+                timeout=min(BATCH_TIMEOUT_S, remaining),
             )
             data = parse_json_object(res.text, what="打招呼判定")
         except Exception as exc:  # noqa: BLE001 - 一批失败不影响其他批

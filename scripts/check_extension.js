@@ -81,7 +81,7 @@ function makeCtx(hostname) {
 
 const HOSTS = ['www.zhipin.com', 'www.liepin.com', 'www.zhaopin.com', 'sou.zhaopin.com', 'm.zhaopin.com'];
 for (const host of HOSTS) {
-  for (const files of [['lib.js', 'content.js'], ['lib.js', 'chat.js']]) {
+  for (const files of [['lib.js', 'content.js'], ['rules.js', 'chat.js']]) {
     const ctx = makeCtx(host);
     let err = null;
     for (const f of files) {
